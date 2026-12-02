@@ -316,7 +316,7 @@ def check_training_step(
         optimizer.step()
         if device == "cuda":
             torch.cuda.synchronize()  # GPU work is asynchronous; wait before reading the clock
-        return float(loss)
+        return float(loss.detach())
 
     try:
         step()  # warm-up, not timed

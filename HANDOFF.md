@@ -39,8 +39,8 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
   - Tests: 12 new in `tests/test_resnet_baseline.py`; 194 pass. Smoke runs (CPU, 1 epoch):
     `results/20261127T150858Z_resnet18_binary23_smoke` (fold 1, 3 fruit per box, 18 s) and
     `results/20261127T152800Z_resnet18_binary23_smoke` (4 folds, 6 per box, 2 min, ordinal step
-    ran). Their numbers mean nothing (1 epoch). Rough estimate: full run on the Mac CPU about
-    10 hours.
+    ran). Their numbers mean nothing (1 epoch). Preflight on the Mac (2 Dec): all 16 checks pass, 18 s per training step; one run on the Mac CPU 8.5 to 27.5 hours (old rough estimate: about
+    10 hours).
 - **Next step:** when Hugo gives workstation access: on the workstation `git pull`, `uv sync`,
   `nvidia-smi` (GPU free? driver supports CUDA 12.8 wheels?), fill `config/local.toml`, then
   `uv run python -m pearlatent.resnet_preflight` (2 Dec: paths, all volumes, loader with
@@ -48,7 +48,7 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
   hours estimate; watchdog stops it if stuck). Mixed precision (`--amp`) is float16 autocast
   without a gradient scaler and Hugo trains in float32: drop `--amp` if float32 fits in
   memory. Then in tmux a short check `uv run python -m pearlatent.resnet_baseline --folds 1 --epochs 2`,
-  then the full run `uv run python -m pearlatent.resnet_baseline --amp 2>&1 | tee resnet_run1.log`.
+  then the full run `uv run python -m pearlatent.resnet_baseline 2>&1 | tee resnet_run1.log`.
   Then run 2 the same way with `--target grades`. Copy the run folders to the Mac (weights
   stay out of git).
 - **Blocked on:** the workstation (Hugo arranges it) for the full ResNet-18 run.
