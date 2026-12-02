@@ -280,11 +280,6 @@ def _():
     return
 
 
-@app.cell
-def _():
-    return
-
-
 @app.cell(hide_code=True)
 def _(show_figure):
     show_figure(

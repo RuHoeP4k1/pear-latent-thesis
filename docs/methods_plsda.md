@@ -615,6 +615,29 @@ cleaner direction for the counterfactuals.
   size would remove nothing of it, and a rank correlation could be near 0 while the smallest
   and the largest fruit both score high. Options in `HANDOFF.md` question 62.
 
+**Read again with the measured sizes (2 December 2026, scratch).** The "size" and "stalk" of
+the table above are the old 128³ body voxels and stalk measure, which are mostly the stretch
+factor (section 20). Variant B was re-scored for the three latent rows at the LVs of the final
+stretch-EPO rows (3 / 2 / 2; same 315 fruit, folds and centring) and set beside the saved
+stretch-EPO runs (section 23, `EPO_STRETCH_RUN_DIRS`). Healthy 145, partial Spearman, score
+minus box median, 95 % box-bootstrap intervals; paired AUC difference = variant B minus
+stretch EPO.
+
+| Row (LVs) | AUC B / stretch | Paired B − stretch | Stretch given volume B / stretch | Real volume given stretch B / stretch | Stalk given volume B / stretch |
+|---|---|---|---|---|---|
+| Latent grid (3) | 0.886 / 0.889 | −0.002 (−0.005 to −0.000) | +0.05 / +0.03 | +0.19 / +0.17 | −0.13 / −0.11 |
+| Latent height-radius (2) | 0.911 / 0.924 | −0.014 (−0.024 to −0.003) | −0.07 / −0.01 | +0.24 / +0.30 | −0.04 / −0.09 |
+| Latent height-radius mean + SD (2) | 0.953 / 0.958 | −0.005 (−0.011 to +0.001) | −0.06 / −0.02 | +0.29 / +0.34 | −0.05 / −0.10 |
+
+Every stretch and stalk interval includes 0 for both variants (widest −0.38 to +0.30); every
+real-volume interval of the height-radius rows excludes 0 for both (lowest bound +0.10).
+
+Reading: both variants remove the stretch and stalk link and keep the real-size link, as
+expected from the near-identical directions (cosine 0.98, section 23). Variant B removes a
+little more of the real-size link (+0.29 against +0.34 on the mean + SD row; the intervals
+overlap) and costs a little AUC (clear on the height-radius row, −0.014). No reason to prefer
+variant B; this supports section 23's proposal that the stretch EPO replaces it.
+
 ## 18. Counterfactual steps along the EPO direction, and the mirrored step (20 November 2026, Ruben)
 
 **What.** Same procedure as section 14 (same 4 fruit, same decode), with the direction
@@ -660,14 +683,17 @@ reconstruction re-encoded 1.060, step re-encoded 0.429, got change −0.631. Kep
    steps of very different length (step length 34 to 135): the move comes from the round
    trip, not from the step.
 
-**Images** (long section, step minus plain reconstruction). Largest change: the outline
+**Images** (long section, step minus plain reconstruction). Largest area: the outline
 (brighter on one side, darker on the other: a change of shape). Then a bright patch at the
 stalk end: C23 towards healthy and K07 towards defective, at the far and mirrored steps.
-Smallest: the tissue: darker around the core of A03 towards defective, slightly brighter
-inside C23 towards healthy.
+The core also changes clearly when the difference is painted on the CT (story notebook 20,
+corrected 23 November 2026): C23 brighter inside towards healthy, K07 and A03 darker around
+the seed cavity towards defective; N17 hardly at all. (The first reading, "the core change is
+the smallest", came from the difference images alone and is withdrawn.)
 
 **Reading.** EPO removed one size axis from the model, but not what the decoded direction
-shows: outline and stalk still dominate, the core change is the smallest part. Not known: why
+shows: outline and stalk still cover the largest area, beside a clear core change in 3 of
+the 4 fruit. Not known: why
 only part of the step comes back. Either the decoder does not turn every change of `mu` into
 an image change, or the encoder does not return to the moved `mu`; these runs cannot tell the
 two apart. 4 fruit; examples only.
