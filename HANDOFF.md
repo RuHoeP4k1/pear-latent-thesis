@@ -5,65 +5,51 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
 
 ## Current state
 
-- **Date:** 2026-11-27 (Mac), second session of the day
-- **Phase:** ResNet-18 baseline: code written and smoke-run on the Mac; the full run waits for
-  the lab workstation. Next meeting with Hugo: about **8 December**. Ruben promised: the
-  preprocessing settled (done, first session of 27 November) and the ResNet-18 close to running
-  (code ready; full run blocked on the workstation). Material for Hugo: `notebooks/23_stretch_and_size.py`
-  (7 figures, `derived/figures/23_*.png`); the ResNet has no results to add to it.
-- **Done this session (commits 91ccd0d to 60cb023, pushed):**
-  - `src/pearlatent/resnet_baseline.py`: Hugo's `ResNet3D` (`train_clf_3d.py` at 183112f,
-    blocks 2-2-2-2) imported from his clone, not copied; `tqdm` added with `uv add` because that
-    file imports it. Open 2526 fruit without faulty volumes (315); repeat 1 of
-    `outer_folds.csv` (4 folds of 3 boxes); per fold 2 of the 9 training boxes drawn with seed
-    369 for early stopping (about 185 train, 50 validation, 77 test fruit); Hugo's defaults
-    (AdamW, learning rate 1e-4, cosine, at most 100 epochs, patience 20, best model only after
-    epoch 10, batch 16); no augmentation, no pseudo-labels. Output per run in
-    `results/<stamp>_resnet18_binary23/`: `oof_predictions.parquet`, `log_fold<k>.csv`,
-    `best_fold<k>.pth`, `fold_plan.csv`, `run.json`.
-  - Ordinal step of notebook 12 on the run 1 out-of-fold score (Ruben): `ordinal_step`,
-    `ordinal_for_run`, on the probability and on its log-odds; writes
-    `ordinal_predictions.parquet` and `ordinal_summary.csv` (all fruit and by cause). Rerun on a
-    copied run: `--ordinal-for results/<run>`. `grade_summary` moved into `pearlatent.ordinal`.
-    The network itself trains on `binary_23` only.
-  - Run 2 built (`--target grades`, Ruben: cumulative head): Hugo's `fc` replaced by one score
-    and 3 ordered thresholds (P(>= 1) >= P(>= 2) >= P(>= 3) by construction), loss the mean
-    binary cross-entropy over the thresholds; same folds, validation boxes and settings as run
-    1; writes grade probabilities per fruit, `grade_summary.csv` (all fruit and by cause), and
-    `probability` = P(>= 2) for the binary_23 AUC. Smoke run (4 folds, 1 epoch, 6 per box):
-    `results/20261127T163132Z_resnet18_grades_smoke`, ran end to end.
-  - Methods record `docs/methods_resnet.md` (28 Nov): design, network, training, both runs, with
-    worked examples; no results.
-  - Charter updated (Ruben): width 16; 2526 fruit only, no 2425; two runs: run 1 `binary_23`,
-    run 2 a network trained on the `defective` grades with an ordinal output.
-  - Tests: 12 new in `tests/test_resnet_baseline.py`; 194 pass. Smoke runs (CPU, 1 epoch):
-    `results/20261127T150858Z_resnet18_binary23_smoke` (fold 1, 3 fruit per box, 18 s) and
-    `results/20261127T152800Z_resnet18_binary23_smoke` (4 folds, 6 per box, 2 min, ordinal step
-    ran). Their numbers mean nothing (1 epoch). Preflight on the Mac (2 Dec): all 16 checks pass, 18 s per training step; one run on the Mac CPU 8.5 to 27.5 hours (old rough estimate: about
-    10 hours).
-- **Next step:** when Hugo gives workstation access: on the workstation `git pull`, `uv sync`,
-  `nvidia-smi` (GPU free? driver supports CUDA 12.8 wheels?), fill `config/local.toml`, then
-  `uv run python -m pearlatent.resnet_preflight` (2 Dec: paths, all volumes, loader with
-  timeout, peak GPU memory and time per step for both targets in float32 and mixed precision,
-  hours estimate; watchdog stops it if stuck). Mixed precision (`--amp`) is float16 autocast
-  without a gradient scaler and Hugo trains in float32: drop `--amp` if float32 fits in
-  memory. Then in tmux a short check `uv run python -m pearlatent.resnet_baseline --folds 1 --epochs 2`,
-  then the full run `uv run python -m pearlatent.resnet_baseline 2>&1 | tee resnet_run1.log`.
-  Then run 2 the same way with `--target grades`. Copy the run folders to the Mac (weights
-  stay out of git).
-- **Blocked on:** the workstation (Hugo arranges it) for the full ResNet-18 run.
-- **Done in the first session of 27 November (commits 4881db1 to c532094):** Hugo's 2526
-  originals unpacked (`ct_orig_dir_2526`), uniform rescaling verified; `pearlatent.real_size`
-  (stretch factor and real size), `pearlatent.stretch_check`; EPO on the measured stretch factor
-  for the latent rows (final latent height-radius mean + SD, 2 LVs: AUC 0.958, 0.946 to 0.968;
-  Med3D 0.958); methods sections 20 to 23; notebook 23; outcome of the 24 November meeting in
-  `docs/meeting_2026-11-24.md` section 8.
+- **Date:** 2026-12-02 (Mac)
+- **Phase:** ResNet-18 baseline: code ready, preflight check passes on the Mac; the full run
+  waits for the lab workstation (or, if Ruben decides, run 1 on the Mac CPU). Next meeting with
+  Hugo: about **Tuesday 8 December**; brief drafted in `docs/meeting_2026-12-08.md`, material
+  `notebooks/23_stretch_and_size.py` (7 figures, `derived/figures/23_*.png`).
+- **Done this session (commits f409d74 to 598cdcf, pushed):**
+  - `src/pearlatent/resnet_preflight.py` (+ 3 tests, 197 pass): paths, Hugo's clone at
+    183112f, all 315 volume files, data loader with a 120 s timeout, device and `nvidia-smi`,
+    a few training steps at batch 16 for both targets (float32, and mixed precision on CUDA)
+    with peak GPU memory and an hours estimate; a 15-minute watchdog. Nothing is saved.
+    Ruben ran it on the Mac: 16 PASS, 18 s per step; one run on the Mac CPU 8.5 to 27.5 hours
+    (31 to 100 epochs per fold; the old "about 10 hours" was the low end).
+  - Found: `--amp` is float16 autocast without a gradient scaler, and Hugo's `train_clf_3d.py`
+    trains in float32. The handoff commands now run without `--amp`; use it only if float32
+    does not fit in GPU memory.
+  - Methods section 18: "the core change is the smallest" withdrawn (core changes clearly in
+    C23, K07, A03; as the story of 23 November). Empty cell removed from notebook 20.
+  - Methods section 17: variant B (healthy PC 1) re-scored at LVs 3 / 2 / 2 and read with the
+    measured sizes (scratch, nothing saved): removes stretch and stalk like the stretch EPO,
+    keeps a little less real size, AUC slightly lower (mean + SD 0.953 against 0.958;
+    height-radius paired −0.014, −0.024 to −0.003). Supports the stretch EPO for the final rows.
+  - Brief for 8 December drafted (results R1 to R9, questions Q1 to Q4).
+  - `docs/NOTE_representation-alignment_2026-12-02.md`: optional extra, not in the plan
+    (Procrustes / CKA between latent, CT 32³ and Med3D; stitching a frozen Med3D PLS-DA onto
+    rotated latent scores), motivated by Cheng et al., "Plato's Key" (blog, 25 November 2026,
+    text language models only).
+- **Next step:** Ruben reads the brief `docs/meeting_2026-12-08.md` and settles section 7 (question
+  54, counterfactual flip threshold, whether to raise Q4). Then the ResNet: when Hugo gives
+  workstation access: on the workstation `git pull`, `uv sync`, `nvidia-smi` (GPU free? driver
+  supports the CUDA wheel?), fill `config/local.toml`, `uv run python -m
+  pearlatent.resnet_preflight`, then in tmux `uv run python -m pearlatent.resnet_baseline
+  --folds 1 --epochs 2`, then the full run `uv run python -m pearlatent.resnet_baseline 2>&1 |
+  tee resnet_run1.log`, then run 2 with `--target grades`. Copy the run folders to the Mac
+  (weights stay out of git). If there is no access by about Thursday 3 December and Ruben
+  wants run 1 numbers for the meeting: on the Mac, `caffeinate -i uv run python -m
+  pearlatent.resnet_baseline 2>&1 | tee resnet_run1.log` (8.5 to 27.5 hours).
+- **Blocked on:** the workstation (Hugo arranges it) for the full ResNet-18 runs.
 - **Still to do after the ResNet:** N-way PLS (charter row); counterfactuals again with the
   stretch-EPO direction (question 55); sealed test F, J, M once, all final rows.
-- **Fixed 2 Dec (3884c0f):** methods section 18 core-change reading; empty cell in notebook
-  20; variant B (section 17) reread with measured sizes: alike to stretch EPO, slightly lower
-  AUC, no reason to prefer it. Brief for the meeting of about 8 December not started.
-  Optional extra, not in the plan: `docs/NOTE_representation-alignment_2026-12-02.md`.
+- **ResNet-18 as built (27 November, `docs/methods_resnet.md`):** Hugo's `ResNet3D` imported
+  from his clone at 183112f, width 16, his training defaults, no augmentation, no
+  pseudo-labels; 315 open 2526 fruit; repeat 1 of `outer_folds.csv`; 2 validation boxes per
+  fold (seed 369). Run 1 `binary_23` (+ ordinal step of notebook 12 on its output), run 2
+  `defective` grades with a cumulative head. Smoke runs in `results/20261127T*_smoke`
+  (numbers meaningless). Sealed test: one network on the 12 open boxes, 2 for early stopping.
 - **Reference, still valid:**
   - Encoding run `20261013T171306Z_hugo_vae`: open part 940 fruit (346 2526, 594 2425);
     sealed part `derived/sealed/latents/...`, 153 fruit. CT at 32³ run `20261005T142026Z`.
@@ -348,6 +334,14 @@ For Ruben, added 27 Nov (ResNet-18):
     partial Spearman of `pearlatent.stretch_check` on its healthy-fruit out-of-fold scores after
     the full run?
 
+For Hugo (meeting 8 Dec), added 2 Dec:
+71. GPU memory and time per epoch of his own 3D ResNet runs on 128³ at batch 16? Decides
+    float32 or mixed precision (our `--amp` has no gradient scaler; brief Q2).
+
+For Ruben, added 2 Dec:
+72. Raise the representation-alignment note (`docs/NOTE_representation-alignment_2026-12-02.md`)
+    with Hugo as an optional section after the sealed test, or drop it? (brief Q4)
+
 ## Decided
 
 - 28 Nov (Ruben): for the sealed test F, J, M the ResNet is one network trained on the 12 open
@@ -451,6 +445,15 @@ stricter than grouping by box, so the splits stay valid; only the name is loose.
 ## Session log
 
 Newest first. One entry per session, three to six lines.
+
+### 2026-12-02 — ResNet preflight check, three fixes, brief for 8 December
+- Decided (Ruben): no ResNet run on the Mac yet (maybe tomorrow); the alignment idea only as a
+  note, not in the plan.
+- `pearlatent.resnet_preflight` written; Ruben ran it on the Mac: 16 PASS, 18 s per step, one
+  run 8.5 to 27.5 hours on CPU. `--amp` lacks a gradient scaler: run in float32 like Hugo.
+- Fixed: methods section 18 core reading; notebook 20 empty cell; variant B reread with
+  measured sizes (alike to stretch EPO, slightly lower AUC).
+- Brief `docs/meeting_2026-12-08.md` drafted; new questions 71 (Hugo) and 72 (Ruben).
 
 ### 2026-11-27 (second session) — ResNet-18 baseline written and smoke-run
 - Decided (Ruben): width 16; 2526 fruit only (no 2425); run 1 on `binary_23`, run 2 a network
