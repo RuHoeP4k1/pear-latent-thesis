@@ -16,10 +16,13 @@ nothing in it shows that 3D CT encoders behave the same way.
 
 ## Where it adds perspective
 
-One open result needs explaining: on `binary_23`, the PLS-DA area under the curve is 0.958 for
-Med3D, 0.938 for tissue features, 0.887 for Hugo's latent and 0.839 for the CT averaged to 32³
-(runs of 2 and 3 November 2026, `docs/methods_plsda.md`). Two questions about this follow from the
-alignment idea.
+Background: on `binary_23` the first PLS-DA rows gave an area under the curve of 0.958 for Med3D,
+0.938 for tissue features, 0.887 for Hugo's latent (full grid) and 0.839 for the CT averaged to
+32³ (runs of 2 and 3 November 2026). After EPO on the measured stretch factor, the final latent
+row (height-radius mean + SD, 2 latent variables) reaches 0.958 (0.946 to 0.968), level with
+Med3D (27 November 2026, `HANDOFF.md`; methods sections 20 to 23). So there is no longer a
+performance gap to explain. The open question is whether two representations with the same
+score use the same information. Two questions follow from the alignment idea.
 
 ### 1. What do the representations share?
 
@@ -39,10 +42,12 @@ How:
   orthogonalisation, `docs/methods_plsda.md` section 17). If the similarity drops sharply,
   the shared part was mostly size and shape.
 
-### 2. Does the latent hold Med3D's defect information in a less usable form?
+### 2. Do the latent and Med3D reach 0.958 with the same information?
 
-Question: is the gap between 0.958 and 0.887 information that is missing from the latent, or
-information that is present but arranged differently?
+Question: is the defect direction of one representation recoverable from the other by a rotation
+and a scale alone? If yes, the two encoders carry the same defect information in a rotated form.
+If no, they reach the same score by different routes (for example one by cavity contrast, the
+other by size-related risk), which the split by cause should show.
 
 How (stitching):
 - Fit the PLS-DA on the Med3D scores of the training boxes and freeze it.
@@ -52,9 +57,12 @@ How (stitching):
 - Compare these out-of-fold predictions with the latent's own PLS-DA, paired on the same fruit,
   split by cause (browning only, cavity only, both).
 
-Reading: if stitching reaches close to 0.958, the information is in the latent and the latent's
-own model fails to use it. If it stays at 0.887 or below, the information is not in the latent.
-In both cases a rotation is a strict test. A failure does not show that the information is absent
+- Use the final rows on both sides (latent height-radius mean + SD with the stretch EPO; Med3D),
+  so both start from 0.958.
+
+Reading: if the stitched predictions stay close to 0.958 and agree fruit by fruit with Med3D's
+own, the two share the defect information. If they drop, each encoder uses information the other
+does not hold in the same form. A rotation is a strict test. A failure does not show that the information is absent
 in a form a more flexible map could recover.
 
 ## Limits
