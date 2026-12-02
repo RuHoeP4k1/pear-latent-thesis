@@ -42,8 +42,12 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
     ran). Their numbers mean nothing (1 epoch). Rough estimate: full run on the Mac CPU about
     10 hours.
 - **Next step:** when Hugo gives workstation access: on the workstation `git pull`, `uv sync`,
-  `nvidia-smi` (GPU free? driver supports CUDA 12.8 wheels?), fill `config/local.toml`, then in
-  tmux a short check `uv run python -m pearlatent.resnet_baseline --folds 1 --epochs 2 --amp`,
+  `nvidia-smi` (GPU free? driver supports CUDA 12.8 wheels?), fill `config/local.toml`, then
+  `uv run python -m pearlatent.resnet_preflight` (2 Dec: paths, all volumes, loader with
+  timeout, peak GPU memory and time per step for both targets in float32 and mixed precision,
+  hours estimate; watchdog stops it if stuck). Mixed precision (`--amp`) is float16 autocast
+  without a gradient scaler and Hugo trains in float32: drop `--amp` if float32 fits in
+  memory. Then in tmux a short check `uv run python -m pearlatent.resnet_baseline --folds 1 --epochs 2`,
   then the full run `uv run python -m pearlatent.resnet_baseline --amp 2>&1 | tee resnet_run1.log`.
   Then run 2 the same way with `--target grades`. Copy the run folders to the Mac (weights
   stay out of git).
@@ -56,9 +60,10 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
   `docs/meeting_2026-11-24.md` section 8.
 - **Still to do after the ResNet:** N-way PLS (charter row); counterfactuals again with the
   stretch-EPO direction (question 55); sealed test F, J, M once, all final rows.
-- **Still to fix:** methods section 18 says "the core change is the smallest" (the story is
-  corrected); an empty cell at line 284 of `notebooks/20_story.py`; the variant-B results of
-  section 17 were read with the old 128³ size measure.
+- **Fixed 2 Dec (3884c0f):** methods section 18 core-change reading; empty cell in notebook
+  20; variant B (section 17) reread with measured sizes: alike to stretch EPO, slightly lower
+  AUC, no reason to prefer it. Brief for the meeting of about 8 December not started.
+  Optional extra, not in the plan: `docs/NOTE_representation-alignment_2026-12-02.md`.
 - **Reference, still valid:**
   - Encoding run `20261013T171306Z_hugo_vae`: open part 940 fruit (346 2526, 594 2425);
     sealed part `derived/sealed/latents/...`, 153 fruit. CT at 32³ run `20261005T142026Z`.
