@@ -43,7 +43,8 @@ fit for 15 LVs. TensorLy stops after two sweeps when there is one response.
 
 ## 4. Cross-validation error
 
-Lowest RMSECV over 1 to 15 LVs (at that number of LVs), runs `20261206T1643*` and `T1644*`:
+Lowest RMSECV over 1 to 15 LVs (at that number of LVs), runs `20261206T184356Z` to
+`T184423Z` (from committed code; predictions identical to the first runs of that day):
 
 | Input | EPO | N-PLS | Ordinary PLS |
 |---|---|---|---|
@@ -107,4 +108,3 @@ spread), later LVs are corrections on the first and are not read this way.
 ## 6. Still to do
 
 - Charter checks for the grid: core crop, random rotation of the test fruit.
-- The runs were made from uncommitted code (`dirty: true`); repeat after the commit (1 minute).
