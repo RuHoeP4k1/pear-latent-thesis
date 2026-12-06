@@ -128,7 +128,9 @@ prediction (Ruben, 7 November 2026; before: on PLS scores)
 PLS-DA does). Number of PLS components: chosen by eye at the elbow of the mean RMSECV curve over the 20
 repeats (Ruben, 2 November 2026), then one fit on the 12 boxes (`docs/cv_explained.md`, section 4). Plus one extra model row after the core study: N-way partial least squares (Bro 1996) on
 fruit × x × y × z, first at the 32³ levels, compared with unfolded partial least squares on the same
-box splits, with a core-crop check and a random-rotation check. Prediction *(proposal)*: no gain on
+box splits, with a core-crop check and a random-rotation check. Added 6 December 2026 (Ruben): also on
+height × ring and on (mean, SD) × height × ring, each input with and without the stretch EPO
+(`docs/methods_npls.md`). Prediction *(proposal)*: no gain on
 grade 3; the added value is the three weight profiles.
 
 ResNet-18 baseline: same outer folds; early stopping on a validation box group taken from the

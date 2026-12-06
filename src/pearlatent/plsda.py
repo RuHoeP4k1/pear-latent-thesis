@@ -42,6 +42,7 @@ from pearlatent.epo import (
     fit_stretch_direction,
     remove_directions,
 )
+from pearlatent.npls import fit_npls
 from pearlatent.splits import assert_no_group_leakage
 
 # Fixed in advance (`docs/cv_explained.md`, section 4).
@@ -77,6 +78,7 @@ def cross_validated_predictions(
     regions: np.ndarray | None = None,
     epo_healthy: np.ndarray | None = None,
     epo_stretch: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None,
+    npls_shape: tuple[int, ...] | None = None,
 ) -> np.ndarray:
     """Out-of-fold predictions for every repeat, fruit and number of latent variables.
 
@@ -94,13 +96,17 @@ def cross_validated_predictions(
     `epo_stretch`: optional (healthy, stretch factor, real body volume), one value per fruit;
     the stretch direction (`pearlatent.epo.fit_stretch_direction`) is then fitted on the
     healthy fruit among those a fold's model is fitted on and removed from both sides. Not
-    together with `epo_healthy`.
+    together with `epo_healthy`. `npls_shape`: optional ways the features fold back into, for
+    example (32, 32, 32); N-way PLS (`pearlatent.npls`) is then fitted instead of ordinary PLS,
+    everything else the same.
     Out: an array (repeats, fruit, max_components). Raises if a fruit's box is missing from a repeat, if a box sits in two
     folds of one repeat, or if a box is on both sides of a fit.
     """
     boxes = np.asarray(boxes)
     if epo_healthy is not None and epo_stretch is not None:
         raise ValueError("choose one EPO variant: epo_healthy or epo_stretch")
+    if npls_shape is not None and scale:
+        raise ValueError("N-way PLS is centred only: use scale=False")
     fit_on = (
         np.ones(len(y), dtype=bool)
         if fit_on is None
@@ -125,7 +131,6 @@ def cross_validated_predictions(
                 {"box": boxes, "side": np.where(held_out, "test", "train")}
             )
             assert_no_group_leakage(sides, "box", "side")
-            model = PLSRegression(n_components=max_components, scale=scale)
             fitted = ~held_out & fit_on
             x_fit, x_held_out = x[fitted], x[held_out]
             if regions is not None:
@@ -146,8 +151,14 @@ def cross_validated_predictions(
                 )
                 x_fit = remove_directions(x_fit, directions)
                 x_held_out = remove_directions(x_held_out, directions)
-            model.fit(x_fit, y[fitted].astype(float))
-            out[r_index, held_out] = predict_each_h(model, x_held_out)
+            y_fit = y[fitted].astype(float)
+            if npls_shape is not None:
+                model = fit_npls(x_fit, y_fit, npls_shape, max_components)
+                out[r_index, held_out] = model.predict_each_h(x_held_out)
+            else:
+                model = PLSRegression(n_components=max_components, scale=scale)
+                model.fit(x_fit, y_fit)
+                out[r_index, held_out] = predict_each_h(model, x_held_out)
     if np.isnan(out).any():
         raise AssertionError("some fruit were not predicted in some repeat")
     return out
