@@ -896,7 +896,7 @@ the real-size link stays, the AUC does not change. Proposed: this replaces varia
 17) for the final latent rows and the counterfactual direction; to be confirmed by Ruben.
 
 **LVs of the final latent rows with EPO** (Ruben, 27 November 2026, by eye at the elbow of the
-mean RMSECV curves with EPO, notebook 23 figure 7, before any test box is opened): grid 3,
+mean RMSECV curves with EPO, notebook 24 section D, before any test box is opened): grid 3,
 height-radius 2, height-radius mean + SD 2 (`epo_stretch_run.FINAL_N_LV`). Runs in
 `EPO_STRETCH_RUN_DIRS` (the runs at the old LVs, 134101Z to 134132Z, are kept for the record).
 Healthy 145, partial Spearman, before (rows without EPO, their own LVs) → after:

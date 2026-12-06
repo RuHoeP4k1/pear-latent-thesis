@@ -27,7 +27,7 @@ import polars as pl
 
 LATENT_ROWS = ("hugo_vae", "hugo_vae_hr", "hugo_vae_hr_sd")
 # LVs of the final latent rows with EPO: Ruben, 27 November 2026, by eye at the elbow of the
-# mean RMSECV curves with EPO (notebook 23, figure 7), before any test box is opened.
+# mean RMSECV curves with EPO (notebook 24, section D), before any test box is opened.
 # None = the LVs chosen for the row without EPO (the first runs of 27 November).
 FINAL_N_LV = {"hugo_vae": 3, "hugo_vae_hr": 2, "hugo_vae_hr_sd": 2}
 

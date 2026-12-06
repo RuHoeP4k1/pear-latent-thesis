@@ -5,36 +5,32 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
 
 ## Current state
 
-- **Date:** 2026-12-02 (Mac)
-- **Phase:** ResNet-18 baseline: code ready, preflight check passes on the Mac; the full run
-  waits for the lab workstation (or, if Ruben decides, run 1 on the Mac CPU). Next meeting with
-  Hugo: about **Tuesday 8 December**; brief drafted in `docs/meeting_2026-12-08.md`, material
-  `notebooks/23_stretch_and_size.py` (7 figures, `derived/figures/23_*.png`).
-- **Done this session (commits f409d74 to 598cdcf, pushed):**
-  - `src/pearlatent/resnet_preflight.py` (+ 3 tests, 197 pass): paths, Hugo's clone at
-    183112f, all 315 volume files, data loader with a 120 s timeout, device and `nvidia-smi`,
-    a few training steps at batch 16 for both targets (float32, and mixed precision on CUDA)
-    with peak GPU memory and an hours estimate; a 15-minute watchdog. Nothing is saved.
-    Ruben ran it on the Mac: 16 PASS, 18 s per step; one run on the Mac CPU 8.5 to 27.5 hours
-    (31 to 100 epochs per fold; the old "about 10 hours" was the low end).
-  - Found: `--amp` is float16 autocast without a gradient scaler, and Hugo's `train_clf_3d.py`
-    trains in float32. The handoff commands now run without `--amp`; use it only if float32
-    does not fit in GPU memory.
-  - Methods section 18: "the core change is the smallest" withdrawn (core changes clearly in
-    C23, K07, A03; as the story of 23 November). Empty cell removed from notebook 20.
-  - Methods section 17: variant B (healthy PC 1) re-scored at LVs 3 / 2 / 2 and read with the
-    measured sizes (scratch, nothing saved): removes stretch and stalk like the stretch EPO,
-    keeps a little less real size, AUC slightly lower (mean + SD 0.953 against 0.958;
-    height-radius paired −0.014, −0.024 to −0.003). Supports the stretch EPO for the final rows.
-  - Brief for 8 December drafted (results R1 to R9, questions Q1 to Q4).
-  - `docs/NOTE_representation-alignment_2026-12-02.md`: optional extra, not in the plan
-    (Procrustes / CKA between latent, CT 32³ and Med3D; stitching a frozen Med3D PLS-DA onto
-    rotated latent scores), motivated by Cheng et al., "Plato's Key" (blog, 25 November 2026,
-    text language models only).
-- **Next step:** Ruben reads the brief `docs/meeting_2026-12-08.md` and settles section 7 (question
-  54, counterfactual flip threshold, whether to raise Q4). Then the ResNet: when Hugo gives
-  workstation access: on the workstation `git pull`, `uv sync`, `nvidia-smi` (GPU free? driver
-  supports the CUDA wheel?), fill `config/local.toml`, `uv run python -m
+- **Date:** 2026-12-06 (Mac)
+- **Phase:** ready for the meeting with Hugo, **Tuesday 8 December**. Show
+  `notebooks/24_meeting_8_december.py` (notebook 23 fused into it); what to say and ask:
+  `docs/meeting_2026-12-08.md`. ResNet-18: code ready, preflight passes on the Mac, no full run
+  yet; waits for the lab workstation (Ruben, 6 December: not on the Mac for now).
+- **Done this session:**
+  - Meeting notebook 24. Two claims corrected: stalk and fruit size both set the stretch; the
+    stretch link is clear only for the two latent height-radius rows, not the grid.
+  - N-way PLS built (`pearlatent.npls`), same answer as Bro's `npls.m` and Solo on three-way
+    data; LVs chosen by Ruben. Small possible gain on the grid, none on the height-radius rows.
+    Map of the chosen model: about 90 % of the score difference comes from tissue around the
+    core, also without cavity (`docs/methods_npls.md`, notebook 25).
+  - `derived/workstation_bundle/`: the small files outside git that the ResNet run needs.
+  - Mail to Hugo about the workstation drafted in `derived/mail_hugo_2026-12-06/mail.txt`;
+    Ruben sends it.
+- **Before that (2 December):** `resnet_preflight.py`: 18 s per step on the Mac, one run 8.5 to
+  27.5 hours. `--amp` has no gradient scaler: run without it unless float32 does not fit in GPU
+  memory. Optional extra, not in the plan: `docs/NOTE_representation-alignment_2026-12-02.md`.
+- **Next step:** the meeting; write its outcome in `docs/meeting_2026-12-08.md`. Still to settle by
+  Ruben (section 7 there): question 54, counterfactual flip threshold. Then the ResNet: when Hugo gives
+  workstation access: on the workstation `git clone` (or `git pull`), `uv sync`, `nvidia-smi` (GPU free? driver
+  supports the CUDA wheel?), copy the contents of
+  `derived/workstation_bundle/` (made 6 December on the Mac, outside git: labels, encoding
+  manifest, descriptors, folds, volume decisions, a `config/local.toml` to fill in) into the
+  repository root, put the 2526 volumes (1.7 GB) in `data/ct/2526` and Hugo's clone at 183112f
+  next to the repository, `uv run python -m
   pearlatent.resnet_preflight`, then in tmux `uv run python -m pearlatent.resnet_baseline
   --folds 1 --epochs 2`, then the full run `uv run python -m pearlatent.resnet_baseline 2>&1 |
   tee resnet_run1.log`, then run 2 with `--target grades`. Copy the run folders to the Mac
@@ -42,7 +38,7 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
   wants run 1 numbers for the meeting: on the Mac, `caffeinate -i uv run python -m
   pearlatent.resnet_baseline 2>&1 | tee resnet_run1.log` (8.5 to 27.5 hours).
 - **Blocked on:** the workstation (Hugo arranges it) for the full ResNet-18 runs.
-- **Still to do after the ResNet:** N-way PLS (charter row); counterfactuals again with the
+- **Still to do:** N-PLS core-crop and rotation checks on the grid; counterfactuals again with the
   stretch-EPO direction (question 55); sealed test F, J, M once, all final rows.
 - **ResNet-18 as built (27 November, `docs/methods_resnet.md`):** Hugo's `ResNet3D` imported
   from his clone at 183112f, width 16, his training defaults, no augmentation, no
@@ -340,7 +336,7 @@ For Hugo (meeting 8 Dec), added 2 Dec:
 
 For Ruben, added 2 Dec:
 72. Raise the representation-alignment note (`docs/NOTE_representation-alignment_2026-12-02.md`)
-    with Hugo as an optional section after the sealed test, or drop it? (brief Q4)
+    with Hugo as an optional section after the sealed test, or drop it? (brief Q5)
 
 ## Decided
 
