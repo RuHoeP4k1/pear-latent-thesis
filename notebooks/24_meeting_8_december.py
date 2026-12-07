@@ -46,6 +46,7 @@ def _():
     J, M are still closed.
 
     Sections 1 to 8 are for the meeting. Sections A to E are the detail behind them.
+    Section F is a side finding.
 
     **Inputs.** Hugo's 2526 volumes before and after the rescaling (two fruit); the real-size
     run; the stretch check; the saved PLS-DA runs without and with EPO; the latent
@@ -924,6 +925,88 @@ def _(cfg, figure_dir):
     before_after_figure.tight_layout(rect=(0, 0.07, 1, 1))
     before_after_figure.savefig(figure_dir / "24_6_before_after_epo.png", dpi=120)
     before_after_figure
+    return
+
+
+@app.cell(hide_code=True)
+def _():
+    mo.md(r"""
+    ## F. Side finding, only if time is left: early browning before and after the VAE
+
+    Exploratory (7 December), not main work. Three browning grade 1 pears without cavity, drawn at
+    random (seed 369). The decoded pear keeps the seed cavity; small dark spots are blurred or gone.
+
+    - H21: close to healthy in the CT. H29: small holes beside the seed cavity. N03: clusters of
+      dark spots.
+    - Three examples: how much grade 1 browning the VAE removes is not measured.
+    - Correction to 24 November ("grade 1 is in the CT, mostly lost in the latent"): that measure,
+      the spread inside the fruit, comes mostly from air around the seeds, and it survives decoding.
+
+    Table: share of the pears without cavity that the final latent model calls non-consumable
+    (held-out boxes, Youden cut-off). Detection starts at grade 2. The model is trained to call
+    grade 1 consumable, so a low share there is partly by design.
+
+    **Two questions for later work.**
+
+    - **Same pear over time** (your paper, section 4.3). Are you working on this yourself? Is there
+      a part where I could help, or should I stay away from it?
+    - **Your generated and interpolated pears.** Would you be fine with me scoring some with my
+      model, and comparing the interpolation with real mildly browned 2526 pears? Or are you
+      doing this yourself?
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(cfg, figure_dir, results_dir):
+    # Saved full decodes of the three fruit (`pearlatent.decode_examples`, 7 December 2026).
+    _examples = np.load(
+        cfg.path("derived_dir")
+        / "step0_examples"
+        / "20261207T102849Z_examples"
+        / "volumes.npz"
+    )
+    _ct = _examples["ct"].astype(float)
+    _decoded = _examples["reconstruction"].astype(float)
+    # Two long sections per fruit, this many voxels from the middle of the fruit.
+    _offsets = (-12, -4)
+    early_browning_figure, _axes = plt.subplots(3, 4, figsize=(10, 8))
+    for _n, _id in enumerate(_examples["fruit_id"]):
+        _middle = int(np.nonzero(_ct[_n] > 0.1)[1].mean())
+        for _k, _offset in enumerate(_offsets):
+            for _j, (_volume, _name) in enumerate(((_ct, "CT"), (_decoded, "decoded"))):
+                _ax = _axes[_n, 2 * _k + _j]
+                # Grey scale 0.5 to 1.0, so small density differences in the tissue are visible.
+                _ax.imshow(
+                    _volume[_n][:, _middle + _offset].T,
+                    origin="lower",
+                    cmap="gray",
+                    vmin=0.5,
+                    vmax=1,
+                )
+                _ax.set_title(f"{_id[5:]}, {_name}, section {_k + 1}", fontsize=9)
+                _ax.axis("off")
+    early_browning_figure.tight_layout()
+    early_browning_figure.savefig(figure_dir / "24_F_early_browning.png", dpi=120)
+
+    _predictions = pl.read_parquet(
+        results_dir / EPO_STRETCH_RUN_DIRS["hugo_vae_hr_sd"] / "predictions.parquet"
+    )
+    _cavity_free = _predictions.filter(pl.col("cavity") == 0)
+    print(f"{_predictions.height} fruit in, {_cavity_free.height} without cavity")
+    flagged_table = (
+        _cavity_free.group_by("browning")
+        .agg(
+            pl.len().alias("pears"),
+            (100 * pl.col("called_positive_youden").mean())
+            .round(0)
+            .cast(pl.Int64)
+            .alias("called non-consumable (%)"),
+        )
+        .sort("browning")
+        .rename({"browning": "browning grade"})
+    )
+    mo.vstack([early_browning_figure, flagged_table])
     return
 
 

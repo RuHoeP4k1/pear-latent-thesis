@@ -24,7 +24,7 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
   27.5 hours. `--amp` has no gradient scaler: run without it unless float32 does not fit in GPU
   memory. Optional extra, not in the plan: `docs/NOTE_representation-alignment_2026-12-02.md`.
 - **Next step:** the meeting; write its outcome in `docs/meeting_2026-12-08.md`. Still to settle by
-  Ruben (section 7 there): question 54, counterfactual flip threshold. Then the ResNet: when Hugo gives
+  Ruben (section 7 there): counterfactual flip threshold. Then the ResNet: when Hugo gives
   workstation access: on the workstation `git clone` (or `git pull`), `uv sync`, `nvidia-smi` (GPU free? driver
   supports the CUDA wheel?), copy the contents of
   `derived/workstation_bundle/` (made 6 December on the Mac, outside git: labels, encoding
@@ -37,6 +37,12 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
   (weights stay out of git). If there is no access by about Thursday 3 December and Ruben
   wants run 1 numbers for the meeting: on the Mac, `caffeinate -i uv run python -m
   pearlatent.resnet_baseline 2>&1 | tee resnet_run1.log` (8.5 to 27.5 hours).
+- **Session of 7 December (Mac):** side finding on browning grade 1 (notebook 24 section F, brief
+  section 8; scratch, not a saved run). The counterfactual "stalk" of C23 is a loose patch in the
+  air beside the real stalk (methods section 18, correction). Ideas not decided, for after the
+  meeting: counterfactuals on the mean + SD row over all bins, no region chosen by hand; scoring
+  Hugo's synthetic pears, only if he agrees (brief Q6 and Q7). 2425 holds no repeat scans: the
+  harvest fruit were cut open (preprint section 2.1).
 - **Blocked on:** the workstation (Hugo arranges it) for the full ResNet-18 runs.
 - **Still to do:** N-PLS core-crop and rotation checks on the grid; counterfactuals again with the
   stretch-EPO direction (question 55); sealed test F, J, M once, all final rows.
@@ -190,7 +196,7 @@ Read on the laptop on 13 October 2026 (handoff B1), on CPU, with `torch.load(wei
 
 ## Open questions (must be answered from Tier 1 or by Hugo)
 
-Answered and removed on 28 Nov: 70 (sealed test: one ResNet trained on the 12 open boxes with 2 validation boxes, Ruben). Answered and removed on 27 Nov: 68 (run 2 uses a cumulative head, Ruben; built), 66 (validation group: 2 whole boxes per fold, fixed for the whole training of that fold, drawn with seed 369; clean nested version kept, Ruben), 5 (threshold is a market decision, Hugo and Ruben, 24 Nov), 64 (outcome written in `docs/meeting_2026-11-24.md` section 8), 18 (originals received, uniform rescaling verified, `pearlatent.real_size`), 52 (cause: the stretch to 128 voxels plus real size, methods sections 20 to 22), 59 (stretch part is an artefact, real size is a real risk factor; Ruben), 62 (replaced by EPO on the measured stretch factor, methods section 23). Answered and removed on 23 Nov (from the outcome of 29 Oct, `docs/meeting_2026-10-29.md`, never removed then): 2, 4, 12, 13, 16, 17, 30, 31, 33, 34, 35, 37, 38. Answered and removed on 21 Nov (Ruben): 57 (core region: height 0.05 to 0.60 over the body, all radii; route then dropped). Answered and removed on 7 Nov (Ruben): 39 (height-radius rows added beside the full grid, `docs/methods_plsda.md` section 10), 49 (notebook 10 built and saved), 50 (runs of 2 November deleted). Answered and removed on 2 Nov (Ruben): 40 (Med3D choices, see Current state and `pearlatent.med3d_features`). Removed on 3 Nov: 44 (`docs/med3d_open_points.md` updated), 48 (nnU-Net dropped, Ruben). Answered and removed on 5 Oct (Hugo, October 2026): the 17 unscanned 2526 fruit are excluded
+Answered and removed on 7 Dec: 54 (height-radius rows stay centred only, Ruben; methods section 12). Answered and removed on 28 Nov: 70 (sealed test: one ResNet trained on the 12 open boxes with 2 validation boxes, Ruben). Answered and removed on 27 Nov: 68 (run 2 uses a cumulative head, Ruben; built), 66 (validation group: 2 whole boxes per fold, fixed for the whole training of that fold, drawn with seed 369; clean nested version kept, Ruben), 5 (threshold is a market decision, Hugo and Ruben, 24 Nov), 64 (outcome written in `docs/meeting_2026-11-24.md` section 8), 18 (originals received, uniform rescaling verified, `pearlatent.real_size`), 52 (cause: the stretch to 128 voxels plus real size, methods sections 20 to 22), 59 (stretch part is an artefact, real size is a real risk factor; Ruben), 62 (replaced by EPO on the measured stretch factor, methods section 23). Answered and removed on 23 Nov (from the outcome of 29 Oct, `docs/meeting_2026-10-29.md`, never removed then): 2, 4, 12, 13, 16, 17, 30, 31, 33, 34, 35, 37, 38. Answered and removed on 21 Nov (Ruben): 57 (core region: height 0.05 to 0.60 over the body, all radii; route then dropped). Answered and removed on 7 Nov (Ruben): 39 (height-radius rows added beside the full grid, `docs/methods_plsda.md` section 10), 49 (notebook 10 built and saved), 50 (runs of 2 November deleted). Answered and removed on 2 Nov (Ruben): 40 (Med3D choices, see Current state and `pearlatent.med3d_features`). Removed on 3 Nov: 44 (`docs/med3d_open_points.md` updated), 48 (nnU-Net dropped, Ruben). Answered and removed on 5 Oct (Hugo, October 2026): the 17 unscanned 2526 fruit are excluded
 (poor scan setup); a 2526 box letter is an orchard ID. Answered and removed on 21 Oct (Hugo's mail): 19 (his VAE split
 confirmed). Answered and removed on 23 Oct (Ruben): 23 (outlier rule,
 `docs/outlier_rule.md`), 26 (van der Voet test per box, `docs/cv_explained.md` section 4),
@@ -259,12 +265,6 @@ For Ruben, added 21 Nov:
     decoder ignore part of the change of `mu`, or does the encoder not return to the moved
     `mu`? Possible check: compare the step with the change of the re-encoded `mu` cell by
     cell, inside and outside the body.
-
-For Ruben, added 9 Nov:
-54. Scale the height-radius rows per bin? The reason for centring only (background cells) does
-    not apply to them, because their bins hold body cells only. Scratch, dividing by the grade 0
-    SD of the training boxes: CT height-radius +0.026 (0.006 to 0.052), latent +0.007 (−0.005 to
-    0.023), LVs kept at 3 (`docs/methods_plsda.md` section 12). A decision about the model rows.
 
 For Hugo (meeting 24 Nov), added 7 Nov, updated 20 Nov:
 53. Grade 0 against grade 1 and grade 2 against grade 3 hardly separate on every

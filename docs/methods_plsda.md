@@ -353,6 +353,13 @@ Reading:
   bins, which hold body cells only. These are extra tries on the same folds, with the LVs kept at
   3, so the gains are optimistic. Not a decision: question 54 in `HANDOFF.md`.
 
+**Decision (Ruben, 7 December 2026, before any test box is opened; question 54).** The
+height-radius rows stay centred only, no scaling per bin. The gain on the latent row was small
+(+0.007, −0.005 to 0.023) and the LVs were chosen without scaling. The CT height-radius row gained
+more (+0.026, 0.006 to 0.052): to state beside the comparison of latent and CT. The mean comes from
+the training boxes and is applied to the held-out fruit; for the sealed test it comes from the 12
+open boxes. Example: training mean of a bin 5.0, a test fruit at 5.8 enters the model as 0.8.
+
 ## 13. Mean and SD of each height-radius bin, the fruit interior, the encoder SD (9 November 2026, Ruben)
 
 **Mean and SD rows** (`hugo_vae_hr_sd`, `ct_32_hr_sd`; `pearlatent.height_radius`,
@@ -697,6 +704,23 @@ the 4 fruit. Not known: why
 only part of the step comes back. Either the decoder does not turn every change of `mu` into
 an image change, or the encoder does not return to the moved `mu`; these runs cannot tell the
 two apart. 4 fruit; examples only.
+
+**Correction: the "stalk" of C23 is not a stalk (7 December 2026, Ruben's question).** Seen in the
+whole volume from two sides instead of one section
+(`derived/figures/counterfactual_stalk_3d_2026-12-07.png`, scratch): C23 and K07 already have a
+stalk in the CT, and it stays in place at every step. At the far step (C23 t = 0, K07 t = 1) a
+loose, cloud-like patch appears in the air beside it. Voxels above 0.1 in the slices above the
+body, plain → half step → far step: C23 543 → 535 → 3,831; K07 505 → 474 → 960; with EPO almost
+the same (C23 3,729, K07 1,096). A03 and N17 show none. This replaces "a stalk appears" in
+section 14. Likely cause, not tested: the grid direction b also changes background cells.
+
+**First try for the new counterfactuals (7 December 2026; a pilot, settings still open, Ruben).**
+Four open fruit, each moved to the mean out-of-fold score of the other group: grade 0 fruit to 0.85
+(grade 3 mean), grade 3 fruit to 0.13 (grade 0 mean), final latent height-radius mean + SD model.
+The same fruit with the latent grid model, its own two group means. No region chosen by hand. The
+target lies beyond both cut-offs (Youden 0.33 and 0.5), because the cut-off is the sorter's choice.
+Example: a grade 0 fruit at 0.10 is asked to change by 0.75. Look at the images, then choose the
+settings, before any test fruit is used. Not built or run yet.
 
 **Sampled reconstruction (Ruben's question, 21 November 2026).** Not used: `vae(x)` adds
 noise with SD exp(logvar / 2), about 0.001 per cell (section 13), against a step of root mean
