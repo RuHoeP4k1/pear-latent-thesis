@@ -1,0 +1,54 @@
+# ResNet-18 runs on workstation 03173: steps
+
+Written 9 December 2026. In PowerShell on the workstation, one block at a time.
+Send the output of each step to Claude before the next one.
+
+ALWAYS include `--amp` in a training command. Without it the run uses float32, does not
+fit in the 8 GB GPU and takes 8 to 10 hours (`docs/methods_resnet.md` section 6a).
+Keep the PowerShell window open during a run. Do not switch the VPN on or off while connected.
+
+## 1. Latest code and packages (1 minute)
+
+```powershell
+cd D:\Ruben\pear-latent-thesis
+git pull
+uv sync --extra cu128
+```
+
+## 2. Is the GPU free?
+
+```powershell
+nvidia-smi
+```
+
+Memory-Usage should be under about 1500 MiB. Much higher: someone else is on the GPU; stop.
+
+## 3. Preflight (a few minutes)
+
+```powershell
+uv run python -m pearlatent.resnet_preflight
+```
+
+The mixed-precision lines must say PASS. The float32 lines say FAIL; that is expected.
+
+## 4. Short test run (a few minutes: 6 fruit per box, fold 1, 2 epochs)
+
+```powershell
+uv run python -m pearlatent.resnet_baseline --folds 1 --epochs 2 --max-fruit-per-box 6 --amp
+```
+
+## 5. Run 1 (at most about 30 minutes)
+
+```powershell
+uv run python -m pearlatent.resnet_baseline --amp 2>&1 | Tee-Object -FilePath resnet_run1.log
+```
+
+## 6. Run 2 (at most about 40 minutes)
+
+```powershell
+uv run python -m pearlatent.resnet_baseline --target grades --amp 2>&1 | Tee-Object -FilePath resnet_run2.log
+```
+
+## 7. Results to the Mac
+
+Ask Claude for the copy steps (through H:) once the run folder names are known.
