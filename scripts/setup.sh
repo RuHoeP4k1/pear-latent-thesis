@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Setup for Linux (lab workstation). Run from the repository root: bash scripts/setup.sh
+# Setup for Linux or macOS. Run from the repository root: bash scripts/setup.sh
+# The lab workstation runs Windows (9 December 2026); see docs/workflow.md section 2.
 set -euo pipefail
 
 if ! command -v uv >/dev/null 2>&1; then
@@ -9,7 +10,7 @@ if ! command -v uv >/dev/null 2>&1; then
 fi
 
 echo "Installing Python and packages from uv.lock ..."
-uv sync
+uv sync --extra cpu
 
 if [ ! -f config/local.toml ]; then
     cp config/local.example.toml config/local.toml

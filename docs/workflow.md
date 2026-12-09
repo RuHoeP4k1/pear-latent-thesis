@@ -6,10 +6,14 @@
 |---|---|---|---|
 | Laptop | Windows | Main editing, Claude Code sessions, statistics on saved latents, figures | CPU |
 | School PC | Windows, no administrator rights | Same as laptop when away from it | CPU |
-| Lab workstation | Linux (to confirm), NVIDIA GPU, reached by SSH | ResNet-18 baseline (encoding runs on the laptop) | CUDA 12.8 |
+| Lab workstation 03173 | Windows, Quadro RTX 4000 (8 GB), reached by Remote Desktop through the KU Leuven RDP proxy, shared with other users | ResNet-18 baseline (encoding runs on the laptop) | CUDA 12.8 |
+| Mac | macOS | Editing, Claude Code, statistics | CPU |
 
 Git is the only route by which code moves between machines. Data moves separately (university
-storage, `scp`), and never through git or GitHub.
+storage, folder sharing in the Remote Desktop app), and never through git, GitHub or a cloud service.
+
+The workstation was assumed to run Linux until access was granted; it runs Windows (checked
+9 December 2026).
 
 ## 2. First-time setup on a machine
 
@@ -21,8 +25,8 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 # 2. Get the code
 git clone git@github.com:<your-user>/pear-latent-thesis.git
 cd pear-latent-thesis
-# 3. Install Python 3.12 and every package, exactly as in uv.lock
-uv sync
+# 3. Install Python 3.12 and every package, exactly as in uv.lock (CPU PyTorch)
+uv sync --extra cpu
 # 4. Machine-specific paths
 copy config\local.example.toml config\local.toml
 notepad config\local.toml
@@ -39,18 +43,34 @@ Claude Code on the school PC: install it in the user folder with the native inst
 Claude Code documentation, and sign in. If installation is not allowed, edit code there and run
 Claude Code only on the laptop.
 
-### Lab workstation (Linux)
+### Lab workstation 03173 (Windows, Remote Desktop)
 
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-git clone git@github.com:<your-user>/pear-latent-thesis.git
+Connect with the Windows App (Mac) following the ICTS guide "Connecting to internal Windows
+device through an external RDP proxy", A-zone instructions. Then, in PowerShell on the workstation:
+
+```powershell
+# 1. uv, if not yet installed (zip into the user folder, no installer script)
+mkdir $HOME\tools\uv
+Invoke-WebRequest https://github.com/astral-sh/uv/releases/latest/download/uv-x86_64-pc-windows-msvc.zip -OutFile $HOME\tools\uv.zip
+Expand-Archive $HOME\tools\uv.zip -DestinationPath $HOME\tools\uv
+# 2. The code and Hugo's repository at the pinned commit, side by side
+git clone https://github.com/RuHoeP4k1/pear-latent-thesis.git
+git clone https://github.com/Hugo-Li-Junyan/Synthetic_CT_pear.git
+git -C Synthetic_CT_pear checkout 183112f
 cd pear-latent-thesis
-bash scripts/setup.sh        # uv sync, local config, GPU check
+# 3. Python and packages with the CUDA build of PyTorch
+uv sync --extra cu128
+uv run python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 ```
+
+Files outside git (bundle, CT volumes) come from the Mac through the Windows App's folder
+sharing (edit the PC, Folders). Close the Remote Desktop window to leave a job running; signing
+out stops every program in the session.
 
 ## 3. Daily cycle
 
-1. `git pull` and `uv sync` (picks up any package change another machine committed).
+1. `git pull` and `uv sync --extra cpu` (`--extra cu128` on the workstation; picks up any package
+   change another machine committed). Plain `uv sync` without an extra removes torch.
 2. Start Claude Code in the repository folder. The session-start hook shows the current state from
    `HANDOFF.md`.
 3. Open marimo next to it: `uv run marimo edit --watch notebooks/NN_name.py`. With `--watch` the
@@ -62,16 +82,23 @@ bash scripts/setup.sh        # uv sync, local config, GPU check
 
 ## 4. PyTorch and CUDA
 
-`pyproject.toml` sends Linux to the `cu128` PyTorch index and Windows to the CPU index. The CUDA
-wheel works only if the workstation's NVIDIA driver supports that CUDA version. Check with
+`pyproject.toml` lists torch in two extras: `cpu` (PyTorch CPU index) and `cu128` (CUDA 12.8
+index). Each machine names one in `uv sync --extra ...`; uv refuses both at once. The choice is
+by extra and not by operating system because the workstation runs Windows like the laptop
+(changed 9 December 2026). `uv run` keeps the build that is installed. The CUDA
+wheel works only if the workstation's NVIDIA driver supports that CUDA version (03173: driver
+572.60, CUDA 12.8, 9 December 2026). Check with
 `nvidia-smi`: the "CUDA Version" in its header is the highest version the driver supports.
 
 - 12.8 or higher: keep `cu128`.
-- 12.6 to 12.7: change both `pytorch-cu128` entries to `cu126` (URL and name), then `uv lock`.
+- 12.6 to 12.7: change the `cu128` extra, source and index to `cu126` (URL and name), then `uv lock`.
 - Lower: ask the workstation administrator about a driver update, or use `cu118`.
 
-If your laptop has an NVIDIA GPU and you want CUDA there too, change the Windows marker from
-`pytorch-cpu` to the same CUDA index. Commit `uv.lock` after every change.
+If your laptop has an NVIDIA GPU and you want CUDA there too, use `uv sync --extra cu128` there.
+Commit `uv.lock` after every change to `pyproject.toml`.
+
+The two extras resolve to different torch versions (cpu 2.14.1, cu128 2.11.0+cu128 in the lock of
+9 December 2026): the cu128 index has no newer build.
 
 ## 5. Data and the cloud (molab)
 
@@ -96,7 +123,5 @@ repository's own `thesis-notebook` skill takes precedence where the two disagree
 
 ## 7. Remote marimo on the workstation
 
-See `.claude/skills/workstation-run/SKILL.md`. Short version: start
-`uv run marimo edit --headless --host 127.0.0.1 --port 8080` on the workstation, forward with
-`ssh -N -L 3718:127.0.0.1:8080 USER@WORKSTATION`, open http://localhost:3718. VS Code users can
-instead use the Remote-SSH extension, which forwards the port automatically.
+Inside the Remote Desktop session, run `uv run marimo edit notebooks/` and use the browser on the
+workstation. There is no SSH access. See `.claude/skills/workstation-run/SKILL.md`.

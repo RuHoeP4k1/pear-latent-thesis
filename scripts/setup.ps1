@@ -9,7 +9,7 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
 }
 
 Write-Host "Installing Python and packages from uv.lock..."
-uv sync
+uv sync --extra cpu
 
 if (-not (Test-Path "config\local.toml")) {
     Copy-Item "config\local.example.toml" "config\local.toml"

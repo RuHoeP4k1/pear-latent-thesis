@@ -87,7 +87,7 @@ Nothing below travels through git; copy it by drive or USB stick. Sizes on 17 Oc
    if cloned next to it). Set `device = "cpu"` for anything that re-encodes or decodes, so new
    runs stay comparable with the laptop runs (CPU, float32); `"auto"` would pick Apple MPS.
    Ask Ruben before using MPS for a run whose numbers enter the thesis.
-5. **Environment:** install `uv`, then `uv sync` (torch comes from the CPU index on macOS, see
+5. **Environment:** install `uv`, then `uv sync --extra cpu` (torch from the CPU index, see
    `pyproject.toml`); `uv run pytest`; `uv run python notebooks/00_environment_check.py`.
 6. **Check the copy:** load `derived/latents/hugo_vae/20261013T171306Z_hugo_vae/latents.npy`
    (940 × 32 × 32 × 32) and the sealed one (153 fruit).

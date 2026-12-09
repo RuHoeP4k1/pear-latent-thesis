@@ -19,14 +19,19 @@ dependencies = [
     "scikit-learn>=1.6",
     "statsmodels>=0.14.4",
     "scipy>=1.14",
-    # deep learning
-    "torch>=2.7",
+    # deep learning: torch is not listed here but in the extras "cpu" and "cu128" below,
+    # so that each machine names the PyTorch build it needs (see the PyTorch section)
     # plotting for the thesis document
     "matplotlib>=3.9",
     "plotly>=7.1.0",
     "scikit-image>=0.26.0",
     "tqdm>=4.70.1",
 ]
+
+[project.optional-dependencies]
+# Exactly one of these two is installed. Same torch, different build:
+cpu = ["torch>=2.7"]    # laptop, school PC, Mac: `uv sync --extra cpu`
+cu128 = ["torch>=2.7"]  # lab workstation 03173 (Windows, Quadro RTX 4000): `uv sync --extra cu128`
 
 [dependency-groups]
 dev = [
@@ -39,13 +44,19 @@ requires = ["uv_build>=0.8,<0.12"]
 build-backend = "uv_build"
 
 # ---------------------------------------------------------------------------
-# PyTorch: CUDA wheels on Linux (lab workstation), CPU wheels on Windows/macOS
-# (laptop, school PC). See docs/workflow.md section 4 before changing cu128.
+# PyTorch: the build is chosen by extra, not by operating system, because the lab
+# workstation runs Windows like the laptop (Ruben, 9 December 2026; it was assumed
+# to be Linux before). CUDA 12.8 wheels: the workstation driver 572.60 supports
+# CUDA 12.8 (nvidia-smi, 9 December 2026). See docs/workflow.md section 4.
 # ---------------------------------------------------------------------------
+[tool.uv]
+# uv refuses to install both builds at once.
+conflicts = [[{ extra = "cpu" }, { extra = "cu128" }]]
+
 [tool.uv.sources]
 torch = [
-    { index = "pytorch-cpu", marker = "sys_platform != 'linux'" },
-    { index = "pytorch-cu128", marker = "sys_platform == 'linux'" },
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu128", extra = "cu128" },
 ]
 
 [[tool.uv.index]]

@@ -204,7 +204,10 @@ Load the `thesis-notebook` skill before writing or editing any notebook. In shor
 - **Laptop (Windows)**: editing, encoding (CPU, about 5 seconds per fruit; decided by Ruben,
   5 October 2026), statistics on saved latents, plots. CPU PyTorch.
 - **School PC (Windows, no admin)**: editing, statistics on saved latents, plots.
-- **Lab workstation (Linux, GPU, via SSH)**: ResNet-18 baseline. Load the `workstation-run` skill.
+- **Lab workstation 03173 (Windows, Quadro RTX 4000 with 8 GB, via Remote Desktop through the KU Leuven
+  RDP proxy; shared with other users)**: ResNet-18 baseline. Load the `workstation-run` skill.
+- PyTorch build per machine: `uv sync --extra cpu` (laptop, school PC, Mac) or
+  `uv sync --extra cu128` (workstation). A plain `uv sync` removes torch.
 - Code syncs only through git (`git pull` at start, `git push` at end). Data is synced separately.
 
 Details: `docs/workflow.md`.
@@ -234,7 +237,7 @@ Details: `docs/workflow.md`.
 ## 12. Commands
 
 ```bash
-uv sync                                         # install exactly what uv.lock says
+uv sync --extra cpu                             # install exactly what uv.lock says (cu128 on the workstation)
 uv run marimo edit notebooks/                   # open the notebook browser
 uv run marimo edit --watch notebooks/NN_x.py    # editor reloads when Claude edits the file
 uv run marimo check notebooks/                  # lint all notebooks

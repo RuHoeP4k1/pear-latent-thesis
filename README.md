@@ -9,7 +9,7 @@ No data is stored in this repository.
 ## Quick start
 
 ```bash
-uv sync                                            # Python 3.12 + all packages from uv.lock
+uv sync --extra cpu                                # Python 3.12 + all packages; --extra cu128 on the GPU workstation
 cp config/local.example.toml config/local.toml     # then set the data paths for this machine
 uv run marimo edit notebooks/00_environment_check.py
 ```
