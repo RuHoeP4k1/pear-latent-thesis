@@ -143,7 +143,7 @@ in its batch.
 | First epoch that can be "best" | 11 | Hugo (see below) |
 | Loss | run 1: cross-entropy on 2 classes (Hugo); run 2: section 9 | |
 | Seed | 369, reset at the start of every fold | this project |
-| Mixed precision | `--amp` on the GPU only | Hugo's option |
+| Mixed precision | `--amp` with a gradient scaler, used for the full runs (section 6a) | Hugo's option; chosen by Ruben, 9 December 2026 |
 
 **One epoch** = every training fruit through the network once. The training fruit are
 shuffled and cut into batches of 16; after each batch the weights are updated once. Example,
@@ -163,6 +163,33 @@ to 9.
 **Seed.** `seed_everything(369)` at the start of every fold, so a fold's result does not depend
 on which folds ran before it. On the GPU some operations are not bitwise repeatable; a rerun
 can differ slightly.
+
+## 6a. Mixed precision on the workstation (Ruben, 9 December 2026)
+
+The workstation GPU (Quadro RTX 4000) has 8.0 GB. The preflight on 9 December 2026 (Hugo's
+defaults, batch 16, 128³ volumes) measured:
+
+| Precision | Peak GPU memory | Seconds per training step | Full run (4 folds, at most 100 epochs) |
+|---|---|---|---|
+| float32 | 8.2 GB (does not fit; Windows spills into system memory) | 5.4 (run 1), 6.7 (run 2) | at most 8.0 and 9.9 hours |
+| mixed precision | 4.3 GB | 0.35 (run 1), 0.39 (run 2) | at most 0.5 and 0.6 hours |
+
+Decision: the full runs use `--amp` at batch 16. Batch 8 in float32 was rejected because it
+changes Hugo's training settings; float32 at 16 was rejected because it runs at the edge of the
+memory, 15 times slower. Network, batch size, optimiser and all other settings stay Hugo's.
+
+Mixed precision computes most of the forward and backward pass in float16 (about 3 significant
+digits, smallest normal number about 6e-5). A gradient smaller than that rounds to zero
+(underflow) and the weight it belongs to stops learning. The gradient scaler
+(`torch.amp.GradScaler`) prevents this: it multiplies the loss by a factor (start 65,536)
+before the backward pass, so every gradient is 65,536 times larger, and divides the gradients
+by the same factor before the update, so the update is unchanged. Example: a gradient of 1e-8
+is 0 in float16, but 1e-8 × 65,536 = 6.6e-4 is kept, and dividing by 65,536 gives 1e-8 back in
+float32. If a scaled gradient overflows (inf), the step is skipped and the factor halved.
+
+Hugo's `train_clf_3d.py` at 183112f uses the same scaler with his `--amp`; he creates it anew
+every epoch, here it is created once per fold, so the factor carries over between epochs (the
+PyTorch recipe). Our `--amp` had no scaler before this date (found 2 December 2026, handoff).
 
 ## 7. Output of a run
 
@@ -260,8 +287,8 @@ Smoke runs on the Mac CPU (1 epoch; numbers meaningless, only that the code runs
 | `20261127T163132Z_resnet18_grades_smoke` | run 2, 4 folds, 6 per box, 2 min |
 | `20261127T163338Z_resnet18_binary23_smoke` | run 1 after the run 2 changes, fold 1 |
 
-Full runs: none yet (workstation). Rough estimate from the smoke runs: about 10 hours for one
-full run on the Mac CPU.
+Full runs: none yet. Workstation 03173 preflight (9 December 2026): at most 0.5 hours (run 1)
+and 0.6 hours (run 2) with `--amp` (section 6a).
 
 ## 12. Limits and open points
 
@@ -289,3 +316,4 @@ full run on the Mac CPU.
 | 27 Nov 2026 | Run 2 on the `defective` grades, cumulative head | Ruben |
 | 27 Nov 2026 | Early stopping on 2 whole validation boxes per fold (nested), not on the cross-validation curve | Ruben |
 | 28 Nov 2026 | Sealed test: one network trained on the 12 open boxes (2 as validation boxes), not the 4 fold networks | Ruben |
+| 9 Dec 2026 | Full runs with mixed precision (`--amp`) and a gradient scaler: float32 at batch 16 does not fit in the 8 GB of the workstation GPU (section 6a) | Ruben |

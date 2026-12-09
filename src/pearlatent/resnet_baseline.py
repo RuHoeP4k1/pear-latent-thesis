@@ -326,8 +326,15 @@ def run_epoch(
     optimizer=None,
     amp: bool = False,
     target: str = "binary",
+    scaler=None,
 ) -> dict:
     """One pass over `loader`; trains when `optimizer` is given, otherwise only evaluates.
+
+    `scaler` is a `torch.amp.GradScaler`, needed when training with mixed precision: in
+    float16 a small gradient can round to zero (underflow), so the scaler multiplies the loss
+    by a large factor before the backward pass and divides the gradients by it again before
+    the update; it lowers the factor when gradients overflow and skips that step. A disabled
+    scaler (float32, or no GPU) changes nothing. None means a plain backward pass.
 
     Out: mean loss over the volumes, the output probabilities (`output_probabilities`) and the
     label of every volume in loader order (the loader of an evaluation pass must not shuffle).
@@ -347,8 +354,13 @@ def run_epoch(
                 loss = criterion(logits, y)
             if training:
                 optimizer.zero_grad(set_to_none=True)
-                loss.backward()
-                optimizer.step()
+                if scaler is None:
+                    loss.backward()
+                    optimizer.step()
+                else:
+                    scaler.scale(loss).backward()
+                    scaler.step(optimizer)  # skips the step if a gradient is inf or NaN
+                    scaler.update()
         total_loss += loss.item() * len(y)
         n += len(y)
         probabilities.append(
@@ -398,6 +410,12 @@ def train_one_fold(
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
         optimizer, T_max=settings["epochs"]
     )
+    # Gradient scaler for --amp (added 9 December 2026: float32 at batch 16 needs 8.2 GB on
+    # the 8 GB workstation GPU). Hugo's train_clf_3d.py at 183112f uses the same
+    # torch.amp.GradScaler with his --amp; he creates it anew every epoch, here it is made
+    # once per fold so its scale factor carries over between epochs (the PyTorch recipe).
+    # Disabled, it passes the loss through unchanged, so float32 runs are not affected.
+    scaler = torch.amp.GradScaler("cuda", enabled=settings["amp"] and device == "cuda")
 
     pin = device == "cuda"
     train_loader = DataLoader(
@@ -422,7 +440,14 @@ def train_one_fold(
         )
     for epoch in range(1, settings["epochs"] + 1):
         train = run_epoch(
-            model, train_loader, criterion, device, optimizer, settings["amp"], target
+            model,
+            train_loader,
+            criterion,
+            device,
+            optimizer,
+            settings["amp"],
+            target,
+            scaler,
         )
         validation = run_epoch(
             model, validation_loader, criterion, device, None, settings["amp"], target

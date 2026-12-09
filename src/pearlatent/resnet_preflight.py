@@ -304,6 +304,8 @@ def check_training_step(
     model = build_model(ResNet3D, settings, target).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=settings["lr"])
     criterion = criterion_for(target)
+    # The same gradient scaler as resnet_baseline.train_one_fold, so time and memory match.
+    scaler = torch.amp.GradScaler("cuda", enabled=amp and device == "cuda")
     if device == "cuda":
         torch.cuda.empty_cache()
         torch.cuda.reset_peak_memory_stats()
@@ -312,8 +314,9 @@ def check_training_step(
         with torch.autocast("cuda", enabled=amp and device == "cuda"):
             loss = criterion(model(x), y)
         optimizer.zero_grad(set_to_none=True)
-        loss.backward()
-        optimizer.step()
+        scaler.scale(loss).backward()
+        scaler.step(optimizer)
+        scaler.update()
         if device == "cuda":
             torch.cuda.synchronize()  # GPU work is asynchronous; wait before reading the clock
         return float(loss.detach())

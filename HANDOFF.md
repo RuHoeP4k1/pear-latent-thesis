@@ -5,7 +5,24 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
 
 ## Current state
 
-- **Date:** 2026-12-06 (Mac)
+- **Date:** 2026-12-09 (Mac + workstation 03173)
+- **Workstation ready (9 December):** 03173 runs **Windows**, Remote Desktop via the ICTS RDP
+  proxy (new connection file each time; no VPN switching while connected). `D:\Ruben\`
+  holds `pear-latent-thesis` (at 7c00182, bundle copied, 433 volumes in `data/ct/2526`) and
+  `Synthetic_CT_pear` at 183112f. Group policy blocks self-installed programs, so Hugo made the
+  venv (Python 3.12.7); `uv sync --extra cu128` installed torch 2.11.0+cu128, CUDA visible.
+  PyTorch build now chosen by extra (`cpu` / `cu128`), not by operating system.
+- **Preflight on 03173 (9 December):** all paths, 315 volumes, loader (4 workers) pass. float32
+  at batch 16 needs 8.2 of 8.0 GB (5.4 s per step); mixed precision 4.3 GB, 0.35 s per step,
+  at most 0.5 h per run. Ruben chose `--amp`; gradient scaler added (as in Hugo's
+  `train_clf_3d.py`), `docs/methods_resnet.md` section 6a. Shared GPU: another user's
+  Anaconda job appeared during the preflight; check `nvidia-smi` before every run.
+- **Next step (Monday 14 or Tuesday 15 December, slot booked with Hugo):** on 03173, in
+  `D:\Ruben\pear-latent-thesis`: `git pull`; `uv sync --extra cu128`; `nvidia-smi` (free?);
+  preflight again (now with the scaler); smoke `--folds 1 --epochs 2 --max-fruit-per-box 6
+  --amp`; run 1 `--amp`; run 2 `--target grades --amp`; copy the two run folders to the Mac
+  through H:. Every training command needs `--amp`.
+- **Before that (6 December, Mac):**
 - **Phase:** ready for the meeting with Hugo, **Tuesday 8 December**. Show
   `notebooks/24_meeting_8_december.py` (notebook 23 fused into it); what to say and ask:
   `docs/meeting_2026-12-08.md`. ResNet-18: code ready, preflight passes on the Mac, no full run
@@ -23,7 +40,7 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
 - **Before that (2 December):** `resnet_preflight.py`: 18 s per step on the Mac, one run 8.5 to
   27.5 hours. `--amp` has no gradient scaler: run without it unless float32 does not fit in GPU
   memory. Optional extra, not in the plan: `docs/NOTE_representation-alignment_2026-12-02.md`.
-- **Next step:** the meeting; write its outcome in `docs/meeting_2026-12-08.md`. Still to settle by
+- **Next step as of 6 December (workstation part superseded by the 9 December plan above):** the meeting; write its outcome in `docs/meeting_2026-12-08.md`. Still to settle by
   Ruben (section 7 there): counterfactual flip threshold. Then the ResNet: when Hugo gives
   workstation access: on the workstation `git clone` (or `git pull`), `uv sync`, `nvidia-smi` (GPU free? driver
   supports the CUDA wheel?), copy the contents of
@@ -43,7 +60,7 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
   meeting: counterfactuals on the mean + SD row over all bins, no region chosen by hand; scoring
   Hugo's synthetic pears, only if he agrees (brief Q6 and Q7). 2425 holds no repeat scans: the
   harvest fruit were cut open (preprint section 2.1).
-- **Blocked on:** the workstation (Hugo arranges it) for the full ResNet-18 runs.
+- **Blocked on:** the booked workstation slot (Monday 14 or Tuesday 15 December).
 - **Still to do:** N-PLS core-crop and rotation checks on the grid; counterfactuals again with the
   stretch-EPO direction (question 55); sealed test F, J, M once, all final rows.
 - **ResNet-18 as built (27 November, `docs/methods_resnet.md`):** Hugo's `ResNet3D` imported

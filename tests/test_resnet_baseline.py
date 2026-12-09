@@ -243,3 +243,75 @@ def test_train_one_fold_grades_target(tmp_path):
     p = table.select([f"p_grade_{k}" for k in range(4)]).to_numpy()
     assert np.allclose(p.sum(axis=1), 1.0) and (p >= -1e-7).all()
     assert table["probability"].to_list() == table["p_at_least_2"].to_list()
+
+
+def test_run_epoch_routes_training_through_the_gradient_scaler():
+    """With a scaler, the backward pass and the update go through it (scale, step, update)."""
+    torch = pytest.importorskip("torch")
+    from pearlatent.resnet_baseline import run_epoch
+
+    calls = []
+
+    class RecordingScaler:
+        """Stands in for torch.amp.GradScaler, which needs a GPU; records what is called."""
+
+        def scale(self, loss):
+            calls.append("scale")
+            return loss
+
+        def step(self, optimizer):
+            calls.append("step")
+            optimizer.step()
+
+        def update(self):
+            calls.append("update")
+
+    torch.manual_seed(0)
+    model = torch.nn.Sequential(torch.nn.Flatten(), torch.nn.Linear(8, 2))
+    data = torch.utils.data.TensorDataset(
+        torch.rand(6, 1, 2, 2, 2), torch.tensor([0, 1] * 3)
+    )
+    loader = torch.utils.data.DataLoader(data, batch_size=3)
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+    before = model[1].weight.detach().clone()
+    run_epoch(
+        model,
+        loader,
+        torch.nn.CrossEntropyLoss(),
+        "cpu",
+        optimizer,
+        False,
+        "binary",
+        RecordingScaler(),
+    )
+    assert calls == ["scale", "step", "update"] * 2  # 6 volumes in batches of 3
+    assert not torch.equal(before, model[1].weight)  # the weights were updated
+
+
+def test_disabled_gradient_scaler_changes_nothing():
+    """Float32 runs: a disabled GradScaler gives the same weights as a plain backward pass."""
+    torch = pytest.importorskip("torch")
+    from pearlatent.resnet_baseline import run_epoch
+
+    def train(scaler):
+        torch.manual_seed(0)
+        model = torch.nn.Sequential(torch.nn.Flatten(), torch.nn.Linear(8, 2))
+        data = torch.utils.data.TensorDataset(
+            torch.rand(6, 1, 2, 2, 2), torch.tensor([0, 1] * 3)
+        )
+        loader = torch.utils.data.DataLoader(data, batch_size=3)
+        optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+        run_epoch(
+            model,
+            loader,
+            torch.nn.CrossEntropyLoss(),
+            "cpu",
+            optimizer,
+            False,
+            "binary",
+            scaler,
+        )
+        return model[1].weight.detach()
+
+    disabled = torch.amp.GradScaler("cuda", enabled=False)
+    assert torch.equal(train(None), train(disabled))
