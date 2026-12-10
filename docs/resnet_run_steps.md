@@ -37,18 +37,35 @@ The mixed-precision lines must say PASS. The float32 lines say FAIL; that is exp
 uv run python -m pearlatent.resnet_baseline --folds 1 --epochs 2 --max-fruit-per-box 6 --amp
 ```
 
-## 5. Run 1 (at most about 30 minutes)
+## 5. Run 1: DONE on 9 December 2026
 
-```powershell
-uv run python -m pearlatent.resnet_baseline --amp 2>&1 | Tee-Object -FilePath resnet_run1.log
-```
+Training finished (4 folds, out-of-fold predictions for 315 fruit, pooled AUC 0.891 on
+binary_23, folder `results\20261209T*_resnet18_binary23`). The ordinal step after it crashed on
+Windows (numpy: "array type float64 is unsupported in linalg"); it is redone on the Mac from the
+saved predictions. Do not run run 1 again.
 
 ## 6. Run 2 (at most about 40 minutes)
 
 ```powershell
+cd D:\Ruben\pear-latent-thesis
 uv run python -m pearlatent.resnet_baseline --target grades --amp 2>&1 | Tee-Object -FilePath resnet_run2.log
 ```
 
-## 7. Results to the Mac
+When it is done: `Get-Content resnet_run2.log -Tail 30` and send the output to Claude.
 
-Ask Claude for the copy steps (through H:) once the run folder names are known.
+## 7. Check of the Windows ordinal error (1 minute, while nothing else runs)
+
+```powershell
+uv run pytest -q tests/test_ordinal.py
+```
+
+Send the output to Claude.
+
+## 8. Results to the Mac (through H:)
+
+```powershell
+robocopy D:\Ruben\pear-latent-thesis\results H:\results /E
+```
+
+Then on the Mac: Finder, Cmd + K, `smb://stud-home.icts.kuleuven.be/r0948344`, and tell Claude the
+`results` folder is there; Claude copies it into the repository and runs the ordinal step.

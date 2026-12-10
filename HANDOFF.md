@@ -17,11 +17,19 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
   at most 0.5 h per run. Ruben chose `--amp`; gradient scaler added (as in Hugo's
   `train_clf_3d.py`), `docs/methods_resnet.md` section 6a. Shared GPU: another user's
   Anaconda job appeared during the preflight; check `nvidia-smi` before every run.
-- **Next step (Monday 14 or Tuesday 15 December, slot booked with Hugo):** on 03173, in
-  `D:\Ruben\pear-latent-thesis`: `git pull`; `uv sync --extra cu128`; `nvidia-smi` (free?);
-  preflight again (now with the scaler); smoke `--folds 1 --epochs 2 --max-fruit-per-box 6
-  --amp`; run 1 `--amp`; run 2 `--target grades --amp`; copy the two run folders to the Mac
-  through H:. Every training command needs `--amp`.
+- **Run 1 trained on 03173 (9 December, `--amp`):** 4 folds, out-of-fold predictions for 315
+  fruit, pooled AUC 0.891 on binary_23 (fold 4 test AUC 0.929, best epoch 34). Training is
+  overfitting fast (train loss about 0.02 by epoch 12) and validation loss jumps (0.47 to 5.95
+  in fold 1; 52 validation fruit): note as a limit in `docs/methods_resnet.md` section 12 once
+  all numbers are in. The ordinal step after it crashed on Windows in statsmodels/numpy
+  (`TypeError: array type float64 is unsupported in linalg` in `np.linalg.eigh` of the
+  Hessian; suspected: Windows long double, cause not found yet). Predictions and weights were
+  saved before the crash. Run 2 did not start (the command chain stopped on the error).
+- **Next step (Monday 14 December, workstation slot):** follow `docs/resnet_run_steps.md` from
+  step 6: run 2 (`--target grades --amp`), `uv run pytest -q tests/test_ordinal.py` to
+  reproduce the Windows error, copy `results\` to the Mac through H:. On the Mac: copy the run
+  folders into `results/`, `uv run python -m pearlatent.resnet_baseline --ordinal-for
+  results/<run 1 folder>`, record both runs in `docs/methods_resnet.md` section 11.
 - **Before that (6 December, Mac):**
 - **Phase:** ready for the meeting with Hugo, **Tuesday 8 December**. Show
   `notebooks/24_meeting_8_december.py` (notebook 23 fused into it); what to say and ask:
