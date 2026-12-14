@@ -34,8 +34,8 @@ from pathlib import Path
 import numpy as np
 
 # Edge of one original voxel after Hugo's resampling to cubes (preprint section 2.1).
-# UNVERIFIED for 2526 from the files themselves (header says 1 mm); Ruben, 27 November 2026:
-# the 2526 fruit followed the same procedure. A constant voxel size cancels in any comparison
+# Confirmed for 2526 by Ruben, 14 December 2026 (the 1 mm in the file header is not the voxel
+# size); same procedure as the preprint. A constant voxel size cancels in any comparison
 # between fruit; it only sets the millimetre values.
 VOXEL_SIZE_MM = 0.6267
 # Length of every fruit after Hugo's rescaling, in voxels.
