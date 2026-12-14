@@ -991,3 +991,46 @@ without (`PLSDA_BINARY23_RUN_DIRS`, their scores do not follow the stretch, sect
 
 Still missing before the sealed test: ResNet-18 baseline, N-way PLS (charter rows); Hugo's
 agreement to the height-radius rows as model rows (Q1 of 24 November).
+
+## 24. Audit: EPO on healthy or on all fruit, and the cut-off in another season (14 December 2026)
+
+Run `AUDIT_RUN_DIR` (`pearlatent.audit_run`), notebook 26. Open boxes only.
+
+**EPO fitted on healthy fruit stays the rule** (Ruben, 14 December 2026). Final latent row
+(height-radius mean + SD, 2 LVs), direction fitted in every fold on:
+
+| Training fruit used | AUC |
+|---|---|
+| healthy (the rule) | 0.958 |
+| all, no label used | 0.959 |
+| all, at equal grade | 0.958 |
+| healthy, real size not held equal | 0.956 |
+
+Healthy and all fruit give nearly the same direction (cosine 0.993, one fit on the 315 fruit).
+Reason for healthy only: bad fruit differ in browning and cavity too, and a direction fitted on
+them could take up defect signal. It uses the grades of the training boxes only, so it is no
+leakage, but it is an exception to charter rule 9 and is stated there.
+
+**New fruit need no original scan.** EPO uses the stretch factor only to fit the direction p.
+Applying it is x* = x − (x · p) p. Example: p = (0.6, 0.8), x = (1, 2): x · p = 2.2, x* =
+(−0.32, 0.24). For 2425 this assumes that stretch looks the same in the latent as in 2526; not
+checked, because the original lengths of 2425 are missing.
+
+**The cut-off does not carry over to 2425.** Models fitted on the 315 fruit of 2526, applied to
+Hugo's 61 usable validation fruit of 2425 (32 good, 29 bad). Good fruit called bad:
+
+| Row | Youden cut-off of 2526 | 0.5 |
+|---|---|---|
+| Latent height-radius mean + SD, EPO | 11 of 32 | 4 of 32 |
+| CT 32³ height-radius mean + SD | 9 | 2 |
+| Tissue features | 14 | 5 |
+| Med3D | 3 | 2 |
+
+The latent, CT 32³ height-radius and Med3D rows find all 29 bad fruit at both cut-offs; the tissue
+features find 22 and 19.
+
+Reading (Ruben, 14 December 2026): where to put the threshold stays a market question (as on 24
+November), and it seems to depend on the season; probably batches differ and a model needs
+recalibration every year. Limit: this rests on two seasons and 32 good fruit, and the 2425 good
+fruit were mostly scanned at harvest while 2526 was scanned after storage, so season and storage
+cannot be separated. Still to settle before the sealed test: which cut-off is the main one.

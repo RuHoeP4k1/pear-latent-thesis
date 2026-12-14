@@ -109,7 +109,10 @@ training). Dropped on 29 October (Hugo): the random frozen encoder.
    deviation is not reported (Ruben, 7 November 2026: the within-box part repeats the within-box
    AUC; the box-mean part cannot separate a box effect from real differences in defect rate
    between orchards). Fruit dimensions enter this check as covariates.
-9. Normalisation from training folds only, without reference to class.
+9. Normalisation from training folds only, without reference to class. One exception (Ruben, 14
+   December 2026): the stretch EPO of the latent rows is fitted on the healthy training fruit, so
+   that no defect signal can enter the direction it removes. Fitted on all training fruit, without
+   labels, the result is the same (AUC 0.959 against 0.958; `docs/methods_plsda.md` section 24).
 10. Exclusions: the 17 unscanned 2526 fruit, and faulty volumes under `docs/outlier_rule.md`
     (31 of the 346 open 2526 fruit). Rot: Hugo (13 October) says rot is not really a
     problem in 2526 (storage conditions less extreme), so the 24 fruit with browning 3 and cavity 3
