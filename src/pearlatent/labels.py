@@ -135,8 +135,43 @@ def read_label_file(path: str | Path, season: str) -> pl.DataFrame:
     return df
 
 
+# Grades corrected by Hugo after the label files were made; the files themselves stay as received.
+# 2526_E21: 3 / 3 in the file. Hugo looked at the original radiograph again and calls it healthy:
+# grades of 3 would give a very dark region, and there is none (mail to Ruben, December 2026).
+LABEL_CORRECTIONS: dict[str, dict[str, int]] = {
+    "2526_E21": {"browning": 0, "cavity": 0},
+}
+
+
+def correct_labels(
+    labels: pl.DataFrame,
+    corrections: dict[str, dict[str, int]] = LABEL_CORRECTIONS,
+) -> pl.DataFrame:
+    """`labels` with the grades of `corrections` in place of those in the file; prints each change."""
+    for fruit_id, grades in corrections.items():
+        here = pl.col("fruit_id") == fruit_id
+        old = labels.filter(here)
+        if old.height != 1:
+            raise ValueError(
+                f"{fruit_id}: {old.height} rows in the label table, expected 1"
+            )
+        print(
+            f"label corrected, {fruit_id}: "
+            + ", ".join(f"{c} {old[c][0]} -> {new}" for c, new in grades.items())
+        )
+        labels = labels.with_columns(
+            pl.when(here)
+            .then(pl.lit(new, dtype=labels.schema[c]))
+            .otherwise(pl.col(c))
+            .alias(c)
+            for c, new in grades.items()
+        )
+    return labels
+
+
 def load_labels(cfg: Config) -> pl.DataFrame:
-    """Both label files, harmonised on the columns they share (`COMMON_COLUMNS`)."""
+    """Both label files, harmonised on the columns they share (`COMMON_COLUMNS`), with the
+    corrections of `LABEL_CORRECTIONS`. `read_label_file` gives the grades as received."""
     df = pl.concat(
         [
             read_label_file(cfg.path(f"labels_{season}"), season).select(COMMON_COLUMNS)
@@ -144,7 +179,7 @@ def load_labels(cfg: Config) -> pl.DataFrame:
         ]
     )
     assert_unique_fruit(df["fruit_id"], "the combined label table")
-    return df
+    return correct_labels(df)
 
 
 # Value ranges from the grading rubric (working rules, Tier 1)
