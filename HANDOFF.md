@@ -89,6 +89,14 @@ rows: `docs/methods_plsda.md`, section 25 (latent 0.971, Med3D 0.968 at 4 LVs). 
   Hugo's synthetic pears, only if he agrees (brief Q6 and Q7). 2425 holds no repeat scans: the
   harvest fruit were cut open (preprint section 2.1).
 - **Blocked on:** the booked workstation slot (Monday 14 or Tuesday 15 December).
+- **Counterfactual pilot, ready to decode (14 December 2026):** method `docs/methods_counterfactuals.md`
+  (section 11: what the pilot settles), commands `docs/counterfactual_run_steps.md`. Run
+  `derived/wedge_edits/20261214T160845Z_wedge_edits`, 4 pears, 26 volumes, 305-fruit list; to copy:
+  `derived/workstation_bundle_pilot`. Nothing decoded yet; whether decoding fits in the 8 GB GPU is
+  not tested. After decoding: `wedge_edit_run score`, `wedge_pilot_check`, notebook 27; Ruben looks
+  at the images and chooses stretching or only shifting, then the full set (44 pears, 220 volumes). The ResNet
+  judges once retrained on the 305 fruit. Generated pears: still open how to compare them
+  (PCA, k nearest neighbours, UMAP or t-SNE; 2425 only?); questions are in the mail to Hugo.
 - **To do, notebook 12 (ordinal, Ruben, 14 December 2026):** Ruben is sceptical of the ordinal
   models; go through the notebook together before using it. Main comparison of all models becomes
   a 4 x 2 table (true grade against consumable or not, Youden cut-off) with the AUC between
