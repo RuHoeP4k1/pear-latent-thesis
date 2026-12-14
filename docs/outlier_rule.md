@@ -174,3 +174,46 @@ narrow and only slightly lower (Ruben, 28 October). The stalk pieces separated f
 
 Totals: 41 volumes excluded, of which 31 of the 346 open 2526 fruit (unchanged), 5 of Hugo's
 66 validation fruit, and 5 of his training fruit.
+
+## 11. Second check of all kept 2526 fruit, and a limit for small cuts (Ruben, 14 December 2026)
+
+**Why.** Ten fruit were misclassified by four different models; looking at them showed clear cuts
+in fruit kept in October (2526_G14, I19). So the October pass had missed cuts. To avoid removing
+only misclassified fruit, Ruben and Claude looked again at **all** 315 kept fruit, on new sheets with
+two long sections and four cross-sections, without grades or scores. Limit: the grades and scores
+of those ten fruit had been seen before.
+
+**Limit, the same for every fruit.** A small neck cut is no longer a reason to exclude (this
+replaces "including only the tip of the neck" in section 1):
+
+- neck: out when the cross-section at height 108 of 128 has a straight side;
+- bottom: out when the cross-section at height 14 of 128 has a straight side.
+
+Judged by eye. A measurement of the flat neck face was tried and did not separate cut necks from
+normal ones. The height counts the stalk, so the limit is not exactly the same share of every fruit.
+
+| Change | Fruit (2526) |
+|---|---|
+| Out (16) | C25, D25, D28, E01, E04, E23, G02, G03, G11, G14, H01, I08, I18, I19, K16, K17 |
+| Back in (6) | D10, D12, D27, E28, I12 (small neck cut); E27 (no cut visible) |
+| Stay, small neck cut | D03, D04, D17, D22, D24, E16, E22, G13, G17, G24, I09, I14, I22, N17 |
+| Stay, other | H20 (bottom edge damaged by a large cavity); C03, I03 (dark, see section 1) |
+
+H01 misses pieces on both sides; it was `keep` in October. E21 and H06 stay; their grades are asked
+to Hugo.
+
+**Result: 305 open 2526 fruit (was 315).** Grades 0 / 1 / 2 / 3:
+
+| | 0 | 1 | 2 | 3 | Median real volume |
+|---|---|---|---|---|---|
+| Removed (16) | 7 | 1 | 4 | 4 | 178 cm³ |
+| Added (6) | 2 | 2 | 0 | 2 | |
+| Now in the analysis (305) | 140 | 42 | 48 | 75 | 181 cm³ |
+| All excluded open fruit (41) | 12 | 8 | 6 | 15 | 175 cm³ |
+
+The excluded fruit are not larger than the others. They are unevenly spread over the boxes: I 11,
+G 7, L 6, E 5, D 4, A 3, K 2, C 1, H 1, N 1.
+
+The sealed boxes F, J and M get the same sheets and the same limit before any prediction is looked
+at. Earlier lists: `derived/volume_decisions_before_2026-12-14.csv`.
+
