@@ -40,10 +40,9 @@ import polars as pl
 from pearlatent.wedge_edit import (
     RingModel,
     fit_ring_model,
-    heal,
+    move_to_score,
     only_in_wedge,
     ring_features,
-    shift_to_bad,
     wedge,
     worst_and_best_quarter,
     wrong_rings,
@@ -52,7 +51,9 @@ from pearlatent.wedge_edit import (
 SEED = 369  # the seed of this project
 FOLD_REPEAT = 1
 N_PER_BOX = 2  # at most 2 healthy and 2 bad pears per box
-MED3D_N_LV = 7  # final Med3D row, channels scaled (Ruben, 3 November 2026)
+MED3D_N_LV = (
+    4  # final Med3D row, channels scaled (Ruben, 14 December 2026, 305 fruit; was 7)
+)
 # The steps that are decoded, in display order. Width of the changed wedge in degrees.
 HEALTHY_STEPS = {
     "decoded": 0,
@@ -109,7 +110,6 @@ def edits_of_one_pear(
     model: RingModel,
     group: str,
     fruit_id: str,
-    heal_target: str = "pattern",
 ) -> list[dict]:
     """The five latents of one pear, each with its step name, wedge width and wedge centre.
 
@@ -118,12 +118,15 @@ def edits_of_one_pear(
     """
     seed = pear_seed(fruit_id)
     if group == "healthy":
-        full = shift_to_bad(latent, body, model)
+        full = move_to_score(latent, body, model, model.score_bad)
         centre = float(np.random.default_rng(seed).uniform(0, 360))
-        control, control_centre = wrong_rings(latent, full, body, seed), centre
+        control, control_centre = (
+            wrong_rings(latent, body, model, model.score_bad, seed),
+            centre,
+        )
         steps = HEALTHY_STEPS
     elif group == "bad":
-        full = heal(latent, body, model, heal_target)
+        full = move_to_score(latent, body, model, model.score_healthy)
         centre, control_centre = worst_and_best_quarter(latent, full, body, model)
         control = only_in_wedge(latent, full, wedge(body, control_centre, 90))
         steps = BAD_STEPS
@@ -222,7 +225,7 @@ def load_models(path: Path) -> dict[int, RingModel]:
     return out
 
 
-def prepare(cfg, fruit_ids: list[str], heal_target: str) -> Path:
+def prepare(cfg, fruit_ids: list[str]) -> Path:
     from pearlatent.runs import ENCODING_RUN_DIR, new_run_dir, write_run_record
 
     fruit = open_model_fruit(cfg)
@@ -257,7 +260,7 @@ def prepare(cfg, fruit_ids: list[str], heal_target: str) -> Path:
         body = np.array(masks[pear["position"]], dtype=bool)
         model = models[pear["outer_fold"]]
         for edit in edits_of_one_pear(
-            latent, body, model, pear["group"], pear["fruit_id"], heal_target
+            latent, body, model, pear["group"], pear["fruit_id"]
         ):
             edited = edit.pop("latent")
             latents.append(edited)
@@ -288,7 +291,6 @@ def prepare(cfg, fruit_ids: list[str], heal_target: str) -> Path:
             "n_pears": chosen.height,
             "n_volumes": plan.height,
             "fruit_asked": fruit_ids or None,
-            "heal_target": heal_target,
             "cutoff_ring_latent": cutoff,
             "fold_repeat": FOLD_REPEAT,
             "seed": SEED,
@@ -663,7 +665,6 @@ def main(argv: list[str] | None = None) -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     one = commands.add_parser("prepare")
     one.add_argument("--fruit", nargs="*", default=[], help="only these (pilot)")
-    one.add_argument("--heal", choices=("pattern", "average"), default="pattern")
     two = commands.add_parser("decode")
     two.add_argument("--run", type=Path, required=True)
     two.add_argument(
@@ -677,7 +678,7 @@ def main(argv: list[str] | None = None) -> None:
 
     cfg = load_config()
     if args.command == "prepare":
-        prepare(cfg, args.fruit, args.heal)
+        prepare(cfg, args.fruit)
     elif args.command == "decode":
         decode(cfg, args.run, args.limit, args.amp)
     else:

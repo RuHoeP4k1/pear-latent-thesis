@@ -2,14 +2,14 @@ import numpy as np
 import pytest
 
 from pearlatent.wedge_edit import (
+    MAX_STRETCH,
     N_RINGS,
     RingModel,
     fit_ring_model,
-    heal,
+    move_to_score,
     only_in_wedge,
     ring_features,
     ring_of_cell,
-    shift_to_bad,
     wedge,
     worst_and_best_quarter,
     wrong_rings,
@@ -55,73 +55,83 @@ def test_wedges_are_nested_and_have_the_asked_share_of_cells():
     assert (cover == body).all()
 
 
-def test_full_shift_reaches_the_score_of_bad_pears_and_keeps_every_ring_sd():
+def test_browning_lowers_the_mean_makes_rings_uneven_and_reaches_the_score():
     body, latent, model = _body(), _latent(), _model()
-    edited = shift_to_bad(latent, body, model)
-    assert model.score_latent(edited, body) == pytest.approx(0.9, abs=1e-5)
+    edited = move_to_score(latent, body, model, model.score_bad)
+    assert model.score_latent(edited, body) == pytest.approx(0.9, abs=0.02)
     before, after = ring_features(latent, body), ring_features(edited, body)
-    np.testing.assert_allclose(before[N_RINGS:], after[N_RINGS:], atol=1e-5)
+    assert (after[40:80] < before[40:80]).all()
+    assert (
+        after[N_RINGS + 40 : N_RINGS + 80] > before[N_RINGS + 40 : N_RINGS + 80]
+    ).all()
     assert (edited[~body] == latent[~body]).all()
 
 
-def test_cells_outside_the_wedge_keep_their_value_and_inside_get_the_full_shift():
+def test_healing_is_the_opposite_of_browning():
     body, latent, model = _body(), _latent(), _model()
-    edited = shift_to_bad(latent, body, model)
+    start = model.score_latent(latent, body)
+    browned = move_to_score(latent, body, model, model.score_bad)
+    back = move_to_score(browned, body, model, start)
+    np.testing.assert_allclose(back, latent, atol=0.05)
+
+
+def test_rings_the_model_does_not_use_stay():
+    body, latent, model = _body(), _latent(), _model()
+    edited = move_to_score(latent, body, model, model.score_bad)
+    ring = ring_of_cell(body)
+    unused = (ring >= 80) | ((ring >= 0) & (ring < 40))
+    np.testing.assert_allclose(edited[unused], latent[unused], atol=1e-9)
+
+
+def test_an_almost_even_ring_is_not_stretched_without_limit():
+    body, model = _body(), _model()
+    nearly_even = 1e-3 * _latent()
+    edited = move_to_score(nearly_even, body, model, model.score_bad)
+    ring = ring_of_cell(body)
+    for r in (45, 60):
+        assert (
+            edited[ring == r].std()
+            <= MAX_STRETCH * nearly_even[ring == r].std() + 1e-12
+        )
+
+
+def test_cells_outside_the_wedge_keep_their_value_and_inside_get_the_full_change():
+    body, latent, model = _body(), _latent(), _model()
+    edited = move_to_score(latent, body, model, model.score_bad)
     selected = wedge(body, 20.0, 90)
     part = only_in_wedge(latent, edited, selected)
     assert (part[~selected] == latent[~selected]).all()
     assert (part[selected] == edited[selected]).all()
 
 
-def test_shifting_one_side_of_an_even_ring_raises_its_sd():
+def test_browning_one_side_of_an_even_ring_raises_its_sd():
     body, model = _body(), _model()
     even = np.ones((32, 32, 32))
-    part = only_in_wedge(even, shift_to_bad(even, body, model), wedge(body, 0.0, 90))
-    # A ring that the model uses and that is filled in this body.
+    edited = move_to_score(even, body, model, model.score_bad)
+    part = only_in_wedge(even, edited, wedge(body, 0.0, 90))
     ring = ring_of_cell(body)
     used = [r for r in range(40, 80) if (ring == r).sum() >= 8]
-    sd = ring_features(part, body)[N_RINGS:]
     assert ring_features(even, body)[N_RINGS:][used].max() == pytest.approx(0, abs=1e-4)
-    assert sd[used].min() > 0.01
-
-
-def test_healing_to_the_average_gives_the_healthy_mean_and_never_a_larger_sd():
-    body, latent, model = _body(), _latent(), _model()
-    after = ring_features(heal(latent, body, model, "average"), body)
-    before = ring_features(latent, body)
-    ring = ring_of_cell(body)
-    filled = np.unique(ring[ring >= 0])
-    np.testing.assert_allclose(after[filled], 0.0, atol=1e-5)
-    assert (after[N_RINGS:][filled] <= before[N_RINGS:][filled] + 1e-5).all()
-    assert (after[N_RINGS:][filled] <= 0.5 + 1e-5).all()
-
-
-def test_healing_along_the_pattern_leaves_rings_the_model_does_not_use():
-    body, latent, model = _body(), _latent(), _model()
-    healed = heal(latent, body, model, "pattern")
-    unused = (ring_of_cell(body) >= 80) | (
-        (ring_of_cell(body) >= 0) & (ring_of_cell(body) < 40)
-    )
-    np.testing.assert_allclose(healed[unused], latent[unused], atol=1e-9)
+    assert ring_features(part, body)[N_RINGS:][used].min() > 0.01
 
 
 def test_wrong_rings_changes_as_much_but_not_the_same_rings():
     body, latent, model = _body(), _latent(), _model()
-    edited = shift_to_bad(latent, body, model)
-    control = wrong_rings(latent, edited, body, seed=1)
+    edited = move_to_score(latent, body, model, 0.9)
+    control = wrong_rings(latent, body, model, 0.9, seed=1)
     assert np.linalg.norm(control - latent) == pytest.approx(
         np.linalg.norm(edited - latent)
     )
     assert not np.allclose(control, edited)
     assert (control[~body] == latent[~body]).all()
-    assert (control == wrong_rings(latent, edited, body, seed=1)).all()
+    assert (control == wrong_rings(latent, body, model, 0.9, seed=1)).all()
 
 
 def test_worst_quarter_is_the_browned_side():
     body, model = _body(), _model()
     healthy = np.zeros((32, 32, 32))
     browned = np.where(wedge(body, 120.0, 90), -2.0, healthy)
-    healed = heal(browned, body, model, "average")
+    healed = move_to_score(browned, body, model, model.score_healthy)
     worst, best = worst_and_best_quarter(browned, healed, body, model)
     assert abs((worst - 120 + 180) % 360 - 180) <= 10
     assert abs((best - 120 + 180) % 360 - 180) >= 80

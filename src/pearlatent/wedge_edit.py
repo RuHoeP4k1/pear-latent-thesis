@@ -9,12 +9,9 @@ Method and reasons: `docs/methods_counterfactuals.md`. In short:
 - Only a wedge around the stem-calyx axis is changed (90, 180 or 360 degrees). The full change is
   calculated first; cells outside the wedge then keep their original value.
 
-Healthy to bad: every cell of a ring gets the same shift. In a 360 degree wedge the SD of the ring
-stays the same; in a smaller wedge the ring becomes uneven and its SD changes by itself. Example:
-a ring of four cells at 1.0 has SD 0; shift one cell to 0.6: mean 0.9, SD 0.17.
-
-Bad to healthy: a browned ring must become more even, which a shift cannot do. The cells are moved
-to a new mean and pulled towards it (`heal`).
+Browning and healing are the same step in opposite directions (`move_to_score`): a bad pear differs
+from a healthy one in the mean of its rings and in how uneven they are, so both move. Example: a ring of
+0.8, 1.0, 1.2 that gets a mean 0.4 lower and twice the spread becomes 0.2, 0.6, 1.0.
 """
 
 from __future__ import annotations
@@ -30,6 +27,10 @@ N_RINGS = N_LATENT_HEIGHT_BINS * N_LATENT_RADIUS_BINS  # 160
 N_LV = 2  # final latent row with stretch EPO (Ruben, 27 November 2026, `FINAL_N_LV`)
 # Candidate centres for the worst and the best quarter: every 10 degrees.
 WEDGE_CENTRES = np.arange(0.0, 360.0, 10.0)
+# A ring is never made more than 3 times as uneven. Without a limit a ring that is almost perfectly
+# even (a few cells near the tip) was stretched up to 368 times (14 December 2026, 133 healthy pears;
+# the median ring 1.2 times, 95 % of the rings of a typical pear below 2.2).
+MAX_STRETCH = 3.0
 
 
 def ring_of_cell(body_cells: np.ndarray) -> np.ndarray:
@@ -148,92 +149,97 @@ def fit_ring_model(
     )
 
 
-def shift_to_bad(
-    latent: np.ndarray, body_cells: np.ndarray, model: RingModel
-) -> np.ndarray:
-    """The whole pear (360 degrees) shifted ring by ring to the mean score of grade 3.
-
-    Only the mean part of the pattern is used: every cell of a ring gets the same shift. The size
-    is set so that the score after the edit is `model.score_bad`. The score is a straight line in
-    that size (the ring SDs do not change), so one trial step gives the right one, also for rings
-    that take their value from neighbouring rings because the pear has no cell there.
-    """
-    latent = np.asarray(latent, dtype=float)
-    ring = ring_of_cell(body_cells)
-    inside = ring >= 0
-    trial = latent.copy()
-    trial[inside] += model.pattern[:N_RINGS][ring[inside]]
-    start = model.score_latent(latent, body_cells)
-    gain = model.score_latent(trial, body_cells) - start
-    size = (model.score_bad - start) / gain
-    return latent + size * (trial - latent)
-
-
-def heal(
-    latent: np.ndarray,
-    body_cells: np.ndarray,
-    model: RingModel,
-    target: str = "pattern",
-) -> np.ndarray:
-    """The whole pear (360 degrees) with every ring made healthy.
-
-    new cell = new mean + factor × (cell - ring mean), factor = new SD / ring SD, at most 1, so
-    a ring never becomes less even. `target` sets the new mean and SD of each ring:
-
-    - "pattern" (Ruben, 14 December 2026): the opposite of browning. The pear's own values move
-      back along `model.pattern` (means and SDs) to the mean score of grade 0. What the model does
-      not link to browning stays the pear's own.
-    - "average": those of the average healthy training pear; kept for comparison, not used.
-    """
-    latent = np.asarray(latent, dtype=float)
-    ring = ring_of_cell(body_cells)
-    inside = ring >= 0
-    index, cells = ring[inside], latent[inside]
+def ring_statistics(latent: np.ndarray, ring: np.ndarray) -> tuple:
+    """Mean and SD of the cells of every ring (160 each); 0 for a ring the pear does not have."""
+    index, cells = ring[ring >= 0], np.asarray(latent, dtype=float)[ring >= 0]
     count = np.bincount(index, minlength=N_RINGS)
     filled = count > 0
     mean, sd = np.zeros(N_RINGS), np.zeros(N_RINGS)
     mean[filled] = np.bincount(index, cells, N_RINGS)[filled] / count[filled]
     squares = np.bincount(index, (cells - mean[index]) ** 2, N_RINGS)
     sd[filled] = np.sqrt(squares[filled] / count[filled])
+    return mean, sd
 
-    if target == "average":
-        new_mean, new_sd = model.healthy_mean, model.healthy_sd
-    elif target == "pattern":
-        step = model.score_healthy - model.score_latent(latent, body_cells)
-        new_mean = mean + step * model.pattern[:N_RINGS]
-        new_sd = np.maximum(sd + step * model.pattern[N_RINGS:], 0.0)
-    else:
-        raise ValueError(f"target must be 'average' or 'pattern', not {target!r}")
-    factor = np.ones(N_RINGS)
+
+def move_rings(
+    latent: np.ndarray,
+    body_cells: np.ndarray,
+    mean_change: np.ndarray,
+    sd_change: np.ndarray,
+) -> np.ndarray:
+    """The latent with the mean and the SD of every ring changed by the given amounts.
+
+    new cell = new mean + stretch × (cell - ring mean), stretch = new SD / ring SD, between 0 and
+    `MAX_STRETCH`. Cells keep their order within the ring: the darkest stays the darkest.
+    """
+    latent = np.asarray(latent, dtype=float)
+    ring = ring_of_cell(body_cells)
+    inside = ring >= 0
+    mean, sd = ring_statistics(latent, ring)
+    stretch = np.ones(
+        N_RINGS
+    )  # a ring of one cell, or perfectly even, has no spread to change
     uneven = sd > 1e-9
-    factor[uneven] = np.minimum(new_sd[uneven] / sd[uneven], 1.0)
+    stretch[uneven] = np.clip(
+        (sd[uneven] + sd_change[uneven]) / sd[uneven], 0.0, MAX_STRETCH
+    )
+    index = ring[inside]
     out = latent.copy()
-    out[inside] = new_mean[index] + factor[index] * (cells - mean[index])
+    out[inside] = (
+        mean[index]
+        + mean_change[index]
+        + stretch[index] * (latent[inside] - mean[index])
+    )
     return out
 
 
-def wrong_rings(
-    latent: np.ndarray, edited: np.ndarray, body_cells: np.ndarray, seed: int
+def move_to_score(
+    latent: np.ndarray, body_cells: np.ndarray, model: RingModel, target: float
 ) -> np.ndarray:
-    """Control for `shift_to_bad`: the same ring shifts, handed to the wrong rings.
+    """The whole pear (360 degrees) moved along `model.pattern` to about the score `target`.
 
-    The shifts are permuted among the rings the pear has, then scaled so that the total change
-    (root of the summed squared cell changes) equals that of `edited`. A judge that reacts as
-    strongly to this as to the real edit reacts to any disturbance, not to browning.
+    Browning: target = `model.score_bad`. Healing: target = `model.score_healthy`. The same step in
+    opposite directions, so healing a browned pear gives nearly the pear back. Not exactly, and the
+    target is not met exactly: of `MAX_STRETCH`, and because a ring the pear does not have takes
+    its value from neighbouring rings.
     """
+    step = target - model.score_latent(latent, body_cells)
+    return move_rings(
+        latent,
+        body_cells,
+        step * model.pattern[:N_RINGS],
+        step * model.pattern[N_RINGS:],
+    )
+
+
+def wrong_rings(
+    latent: np.ndarray,
+    body_cells: np.ndarray,
+    model: RingModel,
+    target: float,
+    seed: int,
+) -> np.ndarray:
+    """Control for `move_to_score`: the same ring changes, handed to the wrong rings.
+
+    The changes (mean and SD together) are permuted among the rings the pear has, then the edit is
+    scaled so that its total size (root of the summed squared cell changes) equals that of the real
+    edit. A judge that reacts as strongly to this reacts to any disturbance, not to browning.
+    """
+    latent = np.asarray(latent, dtype=float)
+    step = target - model.score_latent(latent, body_cells)
     ring = ring_of_cell(body_cells)
-    inside = ring >= 0
-    change = np.asarray(edited, dtype=float) - np.asarray(latent, dtype=float)
-    present = np.unique(ring[inside])
-    shift = np.zeros(N_RINGS)
-    for r in present:
-        shift[r] = change[ring == r].mean()  # every cell of a ring has the same shift
-    permuted = np.zeros(N_RINGS)
-    permuted[present] = np.random.default_rng(seed).permutation(shift[present])
-    wrong = np.zeros_like(change)
-    wrong[inside] = permuted[ring[inside]]
-    wrong *= np.linalg.norm(change) / np.linalg.norm(wrong)
-    return np.asarray(latent, dtype=float) + wrong
+    present = np.unique(ring[ring >= 0])
+    giver = np.arange(N_RINGS)
+    giver[present] = np.random.default_rng(seed).permutation(present)
+    pattern_mean, pattern_sd = model.pattern[:N_RINGS], model.pattern[N_RINGS:]
+    wrong = (
+        move_rings(
+            latent, body_cells, step * pattern_mean[giver], step * pattern_sd[giver]
+        )
+        - latent
+    )
+    right = move_to_score(latent, body_cells, model, target) - latent
+    return latent + wrong * np.linalg.norm(right) / np.linalg.norm(wrong)
 
 
 def only_in_wedge(

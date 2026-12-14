@@ -6,13 +6,15 @@ and Claude. Code: `src/pearlatent/wedge_edit.py` (the edits), `src/pearlatent/we
 `docs/counterfactual_run_steps.md`. The earlier counterfactuals (latent grid, whole pear) are in
 `docs/methods_plsda.md` section 18.
 
-**Status (14 December 2026): no results.** The fruit list is being cleaned; the models are
-refitted on the final list before the pilot.
+**Status (14 December 2026): no results.** Nothing is decoded yet. Fruit list: 305 open 2526 fruit
+(`docs/outlier_rule.md` section 11).
 
 ## 1. Question
 
-If one side of a healthy pear is browned in the latent, or a browned pear is healed, do models that
-had no part in the edit agree after decoding?
+If one side of a healthy pear is browned in the latent, do models that had no part in the edit agree
+after decoding? This is the main direction (Ruben, 14 December 2026): it makes bad pears with a known
+place and size of the browning, which is what synthetic data would need. Healing a bad pear is done for
+completeness. Whether such pears help to train a model is not tested here.
 
 ## 2. Why the ring model makes the edit, and not the grid model
 
@@ -31,52 +33,40 @@ ring can have a large weight only because it corrects for another ring.
 A pear is edited and scored by the fold in which its box is held out (repeat 1 of
 `outer_folds.csv`, the partition the ResNet-18 also has).
 
-## 4. Healthy to bad
+## 4. The edit: browning, and healing as its opposite
 
-1. Every cell of a ring gets the same shift, over the whole pear (360°). The size is set so that the
-   score becomes the mean score of the grade 3 training fruit.
-2. Wedge of 90° or 180° around the stem axis: the cells outside the wedge get their original value
-   back. Cells inside keep exactly the same shift, so only the number of changed cells differs.
+A bad pear differs from a healthy one in two ways: the mean of its rings, and how uneven they are (SD). Both
+move along the pattern of section 3, for every ring over the whole pear (360°):
 
-The SD of a ring needs no formula of its own. Example, a ring of four cells at 1.0 (mean 1.0, SD 0):
+    new cell = new mean + stretch × (cell − ring mean),  stretch = new SD / ring SD, at most 3
 
-| Edit | Cells | Mean | SD |
-|---|---|---|---|
-| 360°, shift −0.4 | 0.6, 0.6, 0.6, 0.6 | 0.6 | 0 |
-| 90°, shift −0.4 | 0.6, 1.0, 1.0, 1.0 | 0.9 | 0.17 |
+Example: a ring of 0.8, 1.0, 1.2 that gets a mean 0.4 lower and twice the spread becomes 0.2, 0.6, 1.0.
 
-The wedge lies at a random angle, fixed per pear, and the 90° wedge lies in the middle of the 180° one.
+- **Browning:** until the score is about the mean score of the grade 3 training fruit.
+- **Healing:** the same step backwards, until the score is about the mean score of the grade 0 training fruit.
+- The pear gets the score of an average bad or healthy pear, it does not become that pear: rings the
+  model does not link to browning keep their values, and cells keep their order within a ring.
+- Limit of 3: a ring of a few, almost equal cells would otherwise be stretched up to 368 times. The
+  median ring is stretched 1.2 times.
 
-## 5. Bad to healthy
+Wedge of 90° or 180° around the stem axis: the cells outside the wedge get their original value back. Cells inside
+keep exactly the same change, so only the number of changed cells differs. Changing one side makes the ring
+more uneven by itself: a ring of four cells at 1.0 has SD 0; one cell to 0.6 gives mean 0.9, SD 0.17.
 
-A browned ring has to become more even, which a shift cannot do. So, for every ring:
+Earlier versions of 14 December, not used, nothing was decoded with them. Scratch checks in the latent only:
 
-    new cell = new mean + factor × (cell − ring mean),  factor = new SD / ring SD, at most 1
+- *Browning by a shift of the ring means alone.* Then healing was not the opposite of browning. On 133 open healthy pears
+  it needed a larger change for the same score (0.53 against 0.42 of the SD of the pear's cells). A 90° wedge crossed the cut-off in
+  64 % of them, against 48 % now, because the same score is reached with a smaller change of the means.
+- *Healing by giving every ring the mean and SD of the average healthy pear.* Same score, twice the change: it also
+  replaced what makes the pear different from the average.
 
-Example: cells 0.2, 0.6, 1.0, 1.0 (mean 0.7, SD 0.33), healthy mean 1.0 and SD 0.1: the factor is 0.30
-and the cells become 0.85, 0.97, 1.09, 1.09.
+## 5. Where the wedge lies
 
-**Healing is the opposite of browning** (Ruben, 14 December 2026; `--heal pattern`, the default). The new mean
-and SD of each ring are the pear's own, moved back along the pattern of section 3 until the score
-is about the mean score of the healthy training pears (grade 0). So the pear gets a healthy score, but is
-not turned into the average healthy pear: what the model does not link to browning stays its own.
-
-One difference with browning: there only the ring means are shifted; here the SD goes down too, because
-spots do not disappear by making a whole ring lighter.
-
-Rejected: giving every ring the mean and SD of the average healthy pear (`--heal average`). Scratch check on 46
-open bad pears without cavity (latent only, not a saved run):
-
-| | Score at start | Worst 90° | Worst 180° | 360° | Best 90° | Size of the 360° change |
-|---|---|---|---|---|---|---|
-| pattern (used) | 0.65 | 0.50 | 0.38 | 0.13 | 0.58 | 0.28 SD |
-| average (rejected) | 0.65 | 0.50 | 0.39 | 0.08 | 0.64 | 0.57 SD |
-
-Both give about the same score, but "average" changes the cells twice as much.
-
-The 90° and 180° wedges are centred on the worst quarter: the quarter whose healing lowers our own score most,
-tried every 10°. That healing the worst quarter helps our own model most is true by construction; the test is
-whether the other models agree.
+- **Healthy pear:** at a random angle, fixed per pear. The 90° wedge lies in the middle of the 180° one.
+- **Bad pear:** both wedges are centred on the worst quarter, the quarter whose healing lowers our own score
+  most, tried every 10°. That this helps our own model most is true by construction; the test is whether the
+  other models agree.
 
 ## 6. Five volumes per pear
 
@@ -86,22 +76,21 @@ whether the other models agree.
 | `wedge_90` | 90° browned | worst 90° healed |
 | `wedge_180` | 180° browned | 180° around the worst quarter healed |
 | `wedge_360` | everything browned | everything healed |
-| `control` | 360°, the same shifts given to the wrong rings, same total change | best 90° healed |
+| `control` | 360°, the same ring changes given to the wrong rings, same total change | best 90° healed |
 
-270° is not decoded: in the latent it adds little after 180° (0.83 against 0.60 of the score
-change; scratch check on 57 healthy pears, 90° gives 0.32).
+270° is not decoded: in the latent all healthy pears already cross the cut-off at 180° (scratch check).
 
-Versions that push a small wedge to the same score as the 360° edit are dropped (Ruben): a 90° wedge would need 2.6 times the shift.
+Versions that push a small wedge to the same score as the 360° edit are dropped (Ruben): a 90° wedge would need 2.6 times the change (scratch check on the shift of the means).
 
 ## 7. Pears
 
-Open 2526 boxes, no faulty volumes. Healthy: defective grade 0. Bad: browning 2 or 3 without cavity (a
-smooth shift cannot fill a hole). At most 2 of each per box, drawn with seed 369, never chosen on a
+Open 2526 boxes, no faulty volumes. Healthy: defective grade 0. Bad: browning 2 or 3 without cavity (the
+edit cannot fill a hole). At most 2 of each per box, drawn with seed 369, never chosen on a
 score. Pilot: C23, N17 (bad), K07, A03 (healthy); Ruben looks at the images before the rest runs.
 
 ## 8. Judges and measures
 
-- **Judges:** Med3D (PLS-DA, 7 LVs) and the ResNet-18 (second recipe), which do not use the latent; and our
+- **Judges:** Med3D (PLS-DA, 4 LVs) and the ResNet-18 (second recipe), which do not use the latent; and our
   own ring model on the re-encoded volume. All fitted without the pear's box. Cut-off per judge: Youden on
   its out-of-fold scores of the real CT.
 - **Every edit is compared with `decoded` of the same pear.** Decoding itself moves the scores.
@@ -118,7 +107,9 @@ the grid model. "Readable but not writable" is also a result.
 
 ## 10. Limits
 
-- Inside a wedge the change is smooth per ring; it draws no separate spots.
+- The edit enlarges the unevenness that the pear already has; it draws no new spots.
+- The control makes most rings more uneven too, so part of the browning signal is in it: in the latent it
+  takes 24 healthy pears from 0.09 to 0.22, the real edit to 0.88.
 - Every volume is scaled to 0 to 1 before it is judged, as every real CT. If a 360° edit darkens the whole pear
   evenly, that scaling takes part of it away again. The brightest voxel before and after is saved
   (`ct_change.parquet`) to see whether this happens.
@@ -135,3 +126,6 @@ the grid model. "Readable but not writable" is also a result.
 | 14 Dec 2026 | N-PLS core zone not used for the PLS-DA edit | Ruben |
 | 14 Dec 2026 | Decoding on the workstation GPU; grid model as backup | Ruben |
 | 14 Dec 2026 | Healing is the opposite of browning, not a replacement by the average healthy pear | Ruben |
+| 14 Dec 2026 | Browning also makes rings more uneven, so both directions are the same step | Ruben asked to remove the difference; formula Claude |
+| 14 Dec 2026 | Browning healthy pears is the main direction; healing for completeness | Ruben |
+| 14 Dec 2026 | Med3D at 4 LVs on the 305 fruit | Ruben |
