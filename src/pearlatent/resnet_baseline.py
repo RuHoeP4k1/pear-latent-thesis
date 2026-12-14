@@ -42,6 +42,7 @@ import argparse
 import copy
 import csv
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -380,10 +381,18 @@ def augment_batch(x):
     import torch
 
     matrix = random_affine(len(x), AUGMENT_DEGREES, AUGMENT_SCALE).to(x.device)
-    grid = torch.nn.functional.affine_grid(matrix, x.shape, align_corners=False)
-    return torch.nn.functional.grid_sample(
-        x, grid, mode="bilinear", padding_mode="zeros", align_corners=False
-    )
+    out = torch.empty_like(x)
+    # One fruit at a time: the sampling grid holds 3 coordinates per voxel, 0.4 GB for 16 fruit
+    # at once and 0.025 GB for one. The GPU has 8 GB and training needs most of it.
+    for i in range(len(x)):
+        one = x[i : i + 1]
+        grid = torch.nn.functional.affine_grid(
+            matrix[i : i + 1], one.shape, align_corners=False
+        )
+        out[i : i + 1] = torch.nn.functional.grid_sample(
+            one, grid, mode="bilinear", padding_mode="zeros", align_corners=False
+        )
+    return out
 
 
 def recompute_batchnorm(model, loader, device: str, amp: bool):
@@ -550,6 +559,7 @@ def train_one_fold(
             ["epoch", "train_loss", "validation_loss", "validation_auc", "lr"]
         )
     for epoch in range(1, settings["epochs"] + 1):
+        start = time.perf_counter()
         train = run_epoch(
             model,
             train_loader,
@@ -586,7 +596,8 @@ def train_one_fold(
             csv.writer(f).writerow([epoch, train["loss"], validation["loss"], auc, lr])
         print(
             f"  epoch {epoch}: train loss {train['loss']:.4f}, validation loss "
-            f"{validation['loss']:.4f}, validation AUC {auc:.3f}",
+            f"{validation['loss']:.4f}, validation AUC {auc:.3f}, "
+            f"{time.perf_counter() - start:.0f} s",
             flush=True,
         )
 

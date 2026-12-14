@@ -281,12 +281,13 @@ def check_loader(dataset, batch_size: int, num_workers: int, device: str):
 
 
 def check_training_step(
-    ResNet3D, settings: dict, device: str, batch, target: str, amp: bool
+    ResNet3D, settings: dict, device: str, batch, target: str, amp: bool, augment=None
 ):
     """Check 5: forward + backward at the real batch size; peak memory and seconds per step.
 
     Out: the check result and the seconds per step (None on failure). The model and optimizer
-    are thrown away afterwards; nothing is saved.
+    are thrown away afterwards; nothing is saved. `augment`: a function on the batch, applied in
+    every step as in training (`resnet_baseline.augment_batch`).
     """
     import torch
 
@@ -295,6 +296,7 @@ def check_training_step(
     label = f"training step, target {target}, " + (
         "mixed precision" if amp else "float32"
     )
+    label += ", augmented" if augment is not None else ""
     x, y = batch
     if target == "grades":
         # The first batch holds binary labels; any grades 0 to 3 do for timing and memory.
@@ -312,7 +314,7 @@ def check_training_step(
 
     def step():
         with torch.autocast("cuda", enabled=amp and device == "cuda"):
-            loss = criterion(model(x), y)
+            loss = criterion(model(x if augment is None else augment(x)), y)
         optimizer.zero_grad(set_to_none=True)
         scaler.scale(loss).backward()
         scaler.step(optimizer)
@@ -345,7 +347,12 @@ def check_training_step(
             if status == "PASS"
             else status
         )
-        detail += f", peak memory {peak:.1f} of {total:.1f} GB"
+        # Reserved = what PyTorch holds on the GPU, including free blocks it keeps for reuse;
+        # this plus the desktop programs has to fit in the GPU.
+        reserved = torch.cuda.max_memory_reserved() / 1024**3
+        detail += (
+            f", peak memory {peak:.1f} (reserved {reserved:.1f}) of {total:.1f} GB"
+        )
     if not finite:
         detail += " (loss not finite)"
     return report(Check(label, status, detail)), seconds
@@ -376,6 +383,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--num-workers", type=int, default=None, help="default: num_workers in config"
+    )
+    parser.add_argument(
+        "--augment",
+        action="store_true",
+        help="only time the mixed-precision step without and with augmentation (1 minute)",
     )
     args = parser.parse_args(argv)
 
@@ -412,6 +424,19 @@ def main(argv: list[str] | None = None) -> int:
         dataset, settings["batch_size"], num_workers, device
     )
     checks.append(loader_check)
+
+    if args.augment and batch is not None:
+        from pearlatent.resnet_baseline import augment_batch
+
+        print("== 5. training step without and with augmentation ==")
+        ResNet3D = import_hugo_resnet(cfg.path("hugo_repo"))
+        for augment in (None, augment_batch):
+            check, _ = check_training_step(
+                ResNet3D, settings, device, batch, "binary", True, augment
+            )
+            checks.append(check)
+        faulthandler.cancel_dump_traceback_later()
+        return int(any(c.status == "FAIL" for c in checks))
 
     print("== 5. training step ==")
     hours = {}
