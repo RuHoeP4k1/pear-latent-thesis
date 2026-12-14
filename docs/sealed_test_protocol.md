@@ -24,26 +24,26 @@ Fitted once on the 305 open 2526 fruit, with the LVs of `docs/methods_plsda.md`,
 Target `binary_23` (defective 2 or 3). The random encoder and the other latent and CT rows are not
 tested.
 
-**Cut-off:** Youden from the out-of-fold predictions of each row, frozen; 0.3563 for the primary
+**Cut-off:** Youden from the out-of-fold predictions of each row, frozen; 0.3398 for the primary
 row. 0.5 is reported beside it. Nothing is tuned on the test fruit.
 
 ## 3. When the test counts as confirmed
 
-One criterion, for the primary row on part A: **AUC of at least 0.91.**
+One criterion, for the primary row on part A: **AUC of at least 0.92.**
 
 This is the 2.5 % limit of what 3 boxes give when the model is as good as in cross-validation
 (`scripts/sealed_test_limits.py`: boxes redrawn from the 12 open ones):
 
 | | 2.5 % | Median | 97.5 % |
 |---|---|---|---|
-| **AUC** | **0.912** | 0.973 | 0.998 |
-| Bad fruit found, Youden | 0.62 | 0.90 | 1.00 |
-| Good fruit called bad, Youden | 0.00 | 0.07 | 0.25 |
-| Bad fruit found, 0.5 | 0.44 | 0.77 | 0.95 |
-| Good fruit called bad, 0.5 | 0.00 | 0.00 | 0.11 |
+| **AUC** | **0.919** | 0.975 | 0.999 |
+| Bad fruit found, Youden | 0.68 | 0.92 | 1.00 |
+| Good fruit called bad, Youden | 0.00 | 0.08 | 0.26 |
+| Bad fruit found, 0.5 | 0.50 | 0.78 | 0.95 |
+| Good fruit called bad, 0.5 | 0.00 | 0.00 | 0.08 |
 
 Recall and good fruit called bad are reported against these ranges but are no criterion: with 3
-boxes they vary too much. Below 0.91 the thesis says that the cross-validation was too optimistic.
+boxes they vary too much. Below 0.92 the thesis says that the cross-validation was too optimistic.
 The result is reported whatever it is.
 
 The other rows are reported with the paired difference, **not ranked**: 3 boxes cannot separate

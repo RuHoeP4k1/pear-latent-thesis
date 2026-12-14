@@ -1059,53 +1059,68 @@ between batches. Figures `26_scores_2526.png` and `26_transfer_2425.png`.
 
 ## 25. All rows fitted again on 305 fruit (14 December 2026)
 
-**Why.** The second cut check changed the fruit list from 315 to 305 (`docs/outlier_rule.md`, section
-11). These numbers replace those of sections 7 to 24 for the final rows; the old sections stay as
-the record of 315 fruit. Same folds, centring, scaling and EPO. Runs: `pearlatent.row_curves_run`,
-`final_rows_run`, `epo_stretch_run`, `audit_run`; folder names in `pearlatent.runs`.
+**Why.** Two changes on the same day; these numbers replace those of sections 7 to 24 for the final
+rows, and the old sections stay as the record of 315 fruit:
 
-**LVs** (Ruben, 14 December 2026, on the new curves): all as before, except Med3D 7 to 4 and
-CT 128³ without EPO 3 to 2. Med3D was chosen on RMSEC, RMSECV and the explained variance:
+1. the second cut check changed the fruit list from 315 to 305 (`docs/outlier_rule.md`, section 11);
+2. **2526_E21 is healthy.** The label file says browning 3 and cavity 3. Hugo looked at the original
+   radiograph again: grades of 3 would give a very dark region, and there is none. Corrected in the
+   code (`pearlatent.labels.LABEL_CORRECTIONS`); the label file stays as received. Ruben asked about
+   E21, H06 and G14 because the models got them wrong; H06 and G14 keep their grades.
+
+Same folds, centring, scaling and EPO. Grades 0 / 1 / 2 / 3: 141 / 42 / 48 / 74, so 183 consumable and
+122 non-consumable fruit. Runs: `pearlatent.row_curves_run`, `final_rows_run`, `epo_stretch_run`,
+`audit_run`; folder names in `pearlatent.runs`.
+
+**LVs** (Ruben, 14 December 2026, on the curves of the 305 fruit): all as before, except Med3D 7 to 4
+and CT 128³ without EPO 3 to 2. The choice was made before the E21 correction; the curves hardly moved
+(RMSECV changes by at most 0.013 up to 8 LVs, and no chosen elbow moves), so the LVs stay. Med3D was chosen on RMSEC, RMSECV and the
+explained variance:
 
 | Med3D, LVs | RMSEC | RMSECV | X explained | Y explained | Y cross-validated | AUC |
 |---|---|---|---|---|---|---|
-| 4 (chosen) | 0.294 | 0.313 | 93.0 % | 64.2 % | 59.2 % | 0.965 |
-| 6 | 0.274 | 0.307 | 96.3 % | 68.8 % | 60.8 % | 0.962 |
-| 7 (before) | 0.266 | 0.305 | 96.9 % | 70.6 % | 61.4 % | 0.964 |
-| 10 (lowest RMSECV) | 0.249 | 0.299 | 98.0 % | 74.3 % | 63.0 % | 0.958 |
+| 4 (chosen) | 0.291 | 0.310 | 93.0 % | 64.8 % | 59.9 % | 0.968 |
+| 6 | 0.270 | 0.304 | 96.3 % | 69.6 % | 61.5 % | 0.964 |
+| 7 (before) | 0.262 | 0.301 | 96.9 % | 71.3 % | 62.3 % | 0.965 |
+| 10 (lowest RMSECV) | 0.244 | 0.292 | 97.9 % | 75.2 % | 64.4 % | 0.963 |
 
-**Final rows**, AUC on `binary_23` with 95 % box bootstrap:
+**Final rows**, AUC on `binary_23` with 95 % box bootstrap. "E21 as in the file" is the same 305 fruit
+before the correction:
 
-| Row | LVs | AUC, 305 | AUC, 315 | Primary row minus this |
-|---|---|---|---|---|
-| Latent height-radius mean + SD, EPO (primary) | 2 | 0.968 (0.957 to 0.979) | 0.958 | |
-| Med3D | 4 | 0.965 (0.938 to 0.981) | 0.958 (7 LVs) | +0.003 (−0.015 to +0.031) |
-| Tissue features | 7 | 0.953 (0.916 to 0.975) | 0.938 | +0.016 (−0.002 to +0.044) |
-| CT 128³ height-radius mean + SD, EPO | 2 | 0.947 (0.923 to 0.965) | 0.941 | +0.021 (+0.000 to +0.046) |
-| CT 32³ height-radius mean + SD | 3 | 0.946 (0.926 to 0.962) | 0.931 | +0.022 (+0.005 to +0.042) |
-| Latent height-radius mean, EPO | 2 | 0.941 | 0.924 | |
-| CT 32³ height-radius mean | 3 | 0.910 (0.875 to 0.936) | | +0.058 (+0.033 to +0.090) |
-| Latent grid, EPO | 3 | 0.901 | 0.889 | |
-| CT 32³ grid | 5 | 0.851 (0.795 to 0.899) | 0.839 | +0.118 (+0.070 to +0.170) |
-| Random encoder, EPO (control) | 2 | 0.870 (0.811 to 0.910) | 0.861 | +0.098 (+0.060 to +0.156) |
+| Row | LVs | AUC | E21 as in the file | AUC, 315 | Primary row minus this |
+|---|---|---|---|---|---|
+| Latent height-radius mean + SD, EPO (primary) | 2 | 0.971 (0.962 to 0.980) | 0.968 | 0.958 | |
+| Med3D | 4 | 0.968 (0.943 to 0.984) | 0.965 | 0.958 (7 LVs) | +0.002 (−0.015 to +0.031) |
+| Tissue features | 7 | 0.959 (0.933 to 0.976) | 0.953 | 0.938 | +0.012 (−0.002 to +0.032) |
+| CT 128³ height-radius mean + SD, EPO | 2 | 0.952 (0.930 to 0.969) | 0.947 | 0.941 | +0.019 (−0.002 to +0.044) |
+| CT 32³ height-radius mean + SD | 3 | 0.951 (0.936 to 0.965) | 0.946 | 0.931 | +0.020 (+0.004 to +0.037) |
+| Latent height-radius mean, EPO | 2 | 0.946 (0.910 to 0.974) | 0.941 | 0.924 | +0.024 (+0.005 to +0.056) |
+| CT 32³ height-radius mean | 3 | 0.919 (0.888 to 0.944) | 0.910 | | +0.052 (+0.026 to +0.082) |
+| Latent grid, EPO | 3 | 0.906 (0.850 to 0.945) | 0.901 | 0.889 | +0.065 (+0.026 to +0.118) |
+| CT 32³ grid | 5 | 0.851 (0.795 to 0.899) | 0.851 | 0.839 | +0.120 (+0.073 to +0.173) |
+| Random encoder, EPO (control) | 2 | 0.870 (0.809 to 0.910) | 0.870 | 0.861 | +0.100 (+0.061 to +0.159) |
 
-The AUC rose mostly because fruit the models got wrong left the set; it is not a better model. With
-all 346 open fruit, cut ones included, the primary row has AUC 0.957. This is the sensitivity row to
-report beside it.
+The AUC rose mostly because fruit the models got wrong left the set or got another label; it is not a
+better model. With all 346 open fruit, cut ones included, the primary row has AUC 0.959. To report
+beside it: 0.968 with E21 as in the file.
+
+**E04 and H01 stay out** (Ruben, 14 December 2026). They were excluded for straight sides and missing
+pieces; Hugo says both seem to be rotten. Both are graded 3 / 3 and the models miss them. With both
+back in (307 fruit, E21 healthy): latent 0.961, Med3D 0.961, tissue 0.949, CT 128³ 0.952, CT 32³ 0.951.
 
 **By browning grade**, cavity-free, against grade 0 (primary row): grade 1 0.68 (40 fruit), grade 2
 0.94 (18), grade 3 0.99 (29).
 
-**Youden cut-off** of the primary row 0.36 (was 0.33): 110 of 123 bad fruit found (89 %), 14 of 182
-good fruit called bad (8 %). At 0.5: 94 of 123 (76 %) and 4 of 182 (2 %).
+**Youden cut-off** of the primary row 0.34 (0.33 on 315 fruit): 111 of 122 bad fruit found (91 %), 16
+of 183 good fruit called bad (9 %). At 0.5: 95 of 122 (78 %) and 3 of 183 (2 %).
 
-**Audit repeated.** EPO on healthy or on all fruit 0.968 both; nested PLS 0.968; ridge, logistic
-regression and SVM within 0.017 of PLS on all six rows, never clearly better; labels shuffled within
-boxes 0.506 (no leak); without browning 3 + cavity 3 0.963. EPO: stretch link +0.19 to +0.04
-(−0.16 to +0.27), AUC +0.003 (−0.005 to +0.012). Browning ≥ 2 without cavity (47) against cavity
-≥ 2 (58): latent 0.79, air fraction alone 0.92. On the 2425 validation fruit the primary row calls
-11 of 32 good fruit bad at the Youden cut-off, as before.
+**Audit repeated.** EPO on healthy or on all fruit 0.971 both; nested PLS 0.971; ridge, logistic
+regression and SVM at most 0.018 below and 0.009 above PLS on the six rows, never clearly better;
+labels shuffled within boxes 0.505 (no leak); without browning 3 + cavity 3 0.963 (291 fruit). EPO:
+stretch link +0.20 to +0.05 (−0.14 to +0.23), real volume +0.41 to +0.36 (+0.23 to +0.51), AUC +0.002
+(−0.005 to +0.012). Browning ≥ 2 without cavity (47) against cavity ≥ 2 (57): latent 0.80, air
+fraction alone 0.93. On the 2425 validation fruit the primary row calls 10 of 32 good fruit bad at the
+Youden cut-off.
 
-**Not redone yet:** the ResNet-18 runs, the reading of the N-PLS curves (runs on 305 fruit are
-saved), the counterfactuals, and the text of the older notebooks.
-
+**Not redone yet:** the ResNet-18 runs, the reading of the N-PLS curves (runs on the corrected label
+are saved), the counterfactuals, and the text of the older notebooks.

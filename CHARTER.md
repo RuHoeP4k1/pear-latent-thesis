@@ -116,7 +116,7 @@ training). Dropped on 29 October (Hugo): the random frozen encoder.
 10. Exclusions: the 17 unscanned 2526 fruit, and faulty volumes under `docs/outlier_rule.md`
     (41 of the 346 open 2526 fruit since the second cut check, 14 December 2026). Rot: Hugo (13 October) says rot is not really a
     problem in 2526 (storage conditions less extreme), so the 24 fruit with browning 3 and cavity 3
-    stay in (15 of them among the 305 open fruit of the models); one sensitivity row without them.
+    stay in (14 of them among the 305 open fruit of the models, E21 corrected to healthy); one sensitivity row without them.
 
 ## Methods
 

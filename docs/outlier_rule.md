@@ -199,8 +199,9 @@ normal ones. The height counts the stalk, so the limit is not exactly the same s
 | Stay, small neck cut | D03, D04, D17, D22, D24, E16, E22, G13, G17, G24, I09, I14, I22, N17 |
 | Stay, other | H20 (bottom edge damaged by a large cavity); C03, I03 (dark, see section 1) |
 
-H01 misses pieces on both sides; it was `keep` in October. E21 and H06 stay; their grades are asked
-to Hugo.
+H01 misses pieces on both sides; it was `keep` in October. E21 and H06 stay. Hugo's
+answer (14 December 2026): E21 is healthy (grade corrected, `docs/methods_plsda.md` section 25), the
+grades of H06 and G14 stand, and E04 and H01 seem to be rotten. Ruben: E04 and H01 stay out.
 
 **Result: 305 open 2526 fruit (was 315).** Grades 0 / 1 / 2 / 3:
 
@@ -208,7 +209,7 @@ to Hugo.
 |---|---|---|---|---|---|
 | Removed (16) | 7 | 1 | 4 | 4 | 178 cm³ |
 | Added (6) | 2 | 2 | 0 | 2 | |
-| Now in the analysis (305) | 140 | 42 | 48 | 75 | 181 cm³ |
+| Now in the analysis (305), E21 as healthy | 141 | 42 | 48 | 74 | 181 cm³ |
 | All excluded open fruit (41) | 12 | 8 | 6 | 15 | 175 cm³ |
 
 The excluded fruit are not larger than the others. They are unevenly spread over the boxes: I 11,
