@@ -44,6 +44,17 @@ binary_23, folder `results\20261209T*_resnet18_binary23`). The ordinal step afte
 Windows (numpy: "array type float64 is unsupported in linalg"); it is redone on the Mac from the
 saved predictions. Do not run run 1 again.
 
+## 5a. Diagnostic of the loss spikes of run 1 (added 14 December 2026, before run 2)
+
+Run 2 waits until this is read (Ruben, 14 December 2026). Trains fold 2 again and measures the
+validation loss with the stored and with recomputed batch normalisation averages; the question
+and the reading rule are at the top of `src/pearlatent/resnet_bn_check.py`.
+
+```powershell
+uv run --no-sync python -m pearlatent.resnet_bn_check --amp 2>&1 | Tee-Object -FilePath bn_check.log
+Get-Content bn_check.log | Set-Clipboard
+```
+
 ## 6. Run 2 (at most about 40 minutes)
 
 ```powershell
