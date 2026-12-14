@@ -351,6 +351,57 @@ Seeds: seed 369 first. `--seed 370` and `--seed 371` change the start weights, b
 augmentation, not the validation boxes. Whether they are run depends on GPU time, not on the
 score of the first seed; each seed is reported by itself, with the spread.
 
+## 11c. Result of run 1 with the second recipe, seed 369 (14 December 2026)
+
+Run `20261214T112358Z_resnet18_binary23_bn_aug` on 03173, 315 fruit, same folds as run 1.
+
+| Fold | Test AUC run 1 | Test AUC second recipe | Highest validation loss after epoch 10, run 1 | Same, second recipe | Epoch kept |
+|---|---|---|---|---|---|
+| 1 | 0.897 | 0.931 | 5.95 | 0.50 | 13 |
+| 2 | 0.839 | 0.924 | 4.57 | 0.26 | 27 |
+| 3 | 0.935 | 0.965 | 4.36 | 0.41 | 25 |
+| 4 | 0.929 | 0.971 | 7.93 | 0.25 | 53 |
+| Pooled | 0.891 | 0.944 | | | |
+
+No spikes (validation loss above 1.5) in any fold. The training loss stays at about 0.2 to 0.3
+(run 1: below 0.1 by epoch 9), so the training fruit are no longer memorised. One seed; the
+paired comparison with run 1 and the PLS-DA rows is still to do. Both changes were made at once,
+so their separate effects are not known.
+
+Starts that are not results: `20261214T104456Z_...` (stalled, stopped) and
+`20261214T112001Z_...` (out of GPU memory in epoch 2). The second was solved with
+`PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:128`, set in the PowerShell window; it changes memory
+management only. The run ended with an error while printing the last table (Windows text
+encoding), after all files were written.
+
+## 11d. Run 2 with the second recipe, and a flaw in its grade head (14 December 2026)
+
+Run `20261214T121426Z_resnet18_grades_bn_aug`, seed 369. AUC on `binary_23` from P(≥ 2): folds
+0.948, 0.870, 0.963, 0.975; pooled 0.935. Its own grade table (kappa 0.711) has recall 0.000 for
+grades 1 and 2.
+
+**Flaw.** The thresholds learn at the rate of the network (1e-4) and hardly moved: the gaps were
+0.69 to 0.71 in all folds (start 0.69). With two equal gaps below about 1.1 a middle grade is never
+the most probable one. Example, gap 0.69: P(grade 1) is at most 0.17 for any score. So the run
+could only call grade 0 or 3. The gaps were also wrong in the loss during training.
+
+**Thresholds refitted** by the ordinal step of section 8 on its out-of-fold P(≥ 2), no new
+training (probability scale; log-odds in the run folders):
+
+| | Weighted kappa | Spearman | Error rate | Recall grade 0 | 1 | 2 | 3 |
+|---|---|---|---|---|---|---|---|
+| Run 1, second recipe | 0.748 | 0.721 | 0.340 | 0.945 | 0.024 | 0.154 | 0.805 |
+| Run 2, second recipe | 0.739 | 0.723 | 0.368 | 0.959 | 0.024 | 0.135 | 0.675 |
+
+The PLS-DA rows of `docs/methods_plsda.md` section 9 went through the same ordinal model, but
+their score is a mean over 20 partitions and the ResNet's comes from one; no intervals yet. Read
+the two tables side by side, not as a ranking.
+
+**Corrected head** (`--threshold-lr 0.01`, Ruben, 14 December 2026): the three thresholds get
+their own learning rate, 0.01, without weight decay; same start, same cosine schedule, all else as
+the run above. Test: on perfectly separated grades the old head calls only 0 and 3, the new one
+all four. The flawed run stays on record.
+
 ## 12. Limits and open points
 
 - One partition: the score depends on which boxes share a fold; the spread across repeats that
@@ -379,3 +430,4 @@ score of the first seed; each seed is reported by itself, with the spread.
 | 28 Nov 2026 | Sealed test: one network trained on the 12 open boxes (2 as validation boxes), not the 4 fold networks | Ruben |
 | 9 Dec 2026 | Full runs with mixed precision (`--amp`) and a gradient scaler: float32 at batch 16 does not fit in the 8 GB of the workstation GPU (section 6a) | Ruben |
 | 14 Dec 2026 | Second recipe beside run 1: recomputed batch normalisation averages and augmentation without intensity change (section 11b); run 2 uses it too; one seed first | Ruben |
+| 14 Dec 2026 | Run 2 repeated once with a separate learning rate for the grade thresholds (section 11d) | Ruben |

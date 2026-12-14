@@ -311,6 +311,36 @@ def build_model(ResNet3D, settings: dict, target: str):
     return model
 
 
+def make_optimizer(model, settings: dict, target: str):
+    """Hugo's AdamW; run 2 can give the three grade thresholds their own learning rate.
+
+    Why (14 December 2026): at the rate of the network (1e-4) the thresholds moved by about 0.01
+    in a whole run and stayed 0.69 to 0.71 apart. With equal gaps below about 1.1 the middle
+    grades are never the most probable grade, so no fruit could be called grade 1 or 2.
+    `settings["threshold_lr"]` (0 = as the rest, the first run 2) sets their rate, without
+    weight decay, which would pull them towards their start. The cosine schedule lowers both
+    rates in the same way. The network is the first group, so the logged rate stays its own.
+    """
+    import torch
+
+    threshold_lr = settings.get("threshold_lr", 0.0)
+    if target != "grades" or not threshold_lr:
+        return torch.optim.AdamW(
+            model.parameters(), lr=settings["lr"], weight_decay=settings["weight_decay"]
+        )
+    thresholds = [model.fc.first, model.fc.gaps]
+    ids = {id(p) for p in thresholds}
+    network = [p for p in model.parameters() if id(p) not in ids]
+    return torch.optim.AdamW(
+        [
+            {"params": network},
+            {"params": thresholds, "lr": threshold_lr, "weight_decay": 0.0},
+        ],
+        lr=settings["lr"],
+        weight_decay=settings["weight_decay"],
+    )
+
+
 def criterion_for(target: str):
     """Cross-entropy on 2 classes for run 1 (Hugo's loss); the cumulative loss for run 2."""
     import torch
@@ -516,9 +546,7 @@ def train_one_fold(
 
     model = build_model(ResNet3D, settings, target).to(device)
     criterion = criterion_for(target)
-    optimizer = torch.optim.AdamW(
-        model.parameters(), lr=settings["lr"], weight_decay=settings["weight_decay"]
-    )
+    optimizer = make_optimizer(model, settings, target)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
         optimizer, T_max=settings["epochs"]
     )
@@ -770,6 +798,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="recompute the batch normalisation averages after every epoch",
     )
     parser.add_argument(
+        "--threshold-lr",
+        type=float,
+        default=0.0,
+        help="run 2: learning rate of the three grade thresholds; 0 = as the network",
+    )
+    parser.add_argument(
         "--seed",
         type=int,
         default=SEED,
@@ -795,6 +829,8 @@ def main(argv: list[str] | None = None) -> None:
     from pearlatent.runs import new_run_dir, write_run_record
 
     args = parse_args(argv)
+    if args.threshold_lr and args.target != "grades":
+        raise SystemExit("--threshold-lr only applies to --target grades")
     if args.ordinal_for:
         ordinal_for_run(Path(args.ordinal_for))
         return
@@ -802,6 +838,7 @@ def main(argv: list[str] | None = None) -> None:
         "amp": args.amp,
         "augment": args.augment,
         "recompute_bn": args.recompute_bn,
+        "threshold_lr": args.threshold_lr,
     }
     cfg = load_config()
     device = get_device(args.device or cfg.compute("device", "auto"))
@@ -831,6 +868,7 @@ def main(argv: list[str] | None = None) -> None:
     run_name = {"binary": "resnet18_binary23", "grades": "resnet18_grades"}[target]
     run_name += "_bn" if args.recompute_bn else ""
     run_name += "_aug" if args.augment else ""
+    run_name += "_thresholds" if args.threshold_lr else ""
     run_name += f"_seed{args.seed}" if args.seed != SEED else ""
     run_name += "_smoke" if args.max_fruit_per_box else ""
     run_dir = new_run_dir(cfg.path("results_dir"), run_name)
@@ -944,6 +982,12 @@ def main(argv: list[str] | None = None) -> None:
         # Run 2 gives grade probabilities itself; the same metrics as the ordinal step.
         summary = summary_by_cause(out)
         summary.write_csv(run_dir / "grade_summary.csv")
+        for fold in folds:
+            state = torch.load(run_dir / f"best_fold{fold}.pth", map_location="cpu")
+            gaps = torch.nn.functional.softplus(state["fc.gaps"]).tolist()
+            print(
+                f"fold {fold}: gaps between the thresholds {gaps[0]:.2f}, {gaps[1]:.2f}"
+            )
         with pl.Config(tbl_cols=-1, tbl_width_chars=200, float_precision=3):
             print(summary.filter(pl.col("cause") == "all"))
     print(f"wrote {run_dir}")

@@ -59,7 +59,15 @@ Get-Content bn_check.log | Set-Clipboard
 
 One at a time, in this order. Run 2 without `--recompute-bn --augment` is no longer planned.
 
-A. Run 1, second recipe, seed 369:
+First, in every new PowerShell window (the first line prevents running out of GPU memory, the
+second an error when the last table is printed):
+
+```powershell
+$env:PYTORCH_CUDA_ALLOC_CONF = "max_split_size_mb:128"
+$env:PYTHONIOENCODING = "utf-8"
+```
+
+A. Run 1, second recipe, seed 369 (DONE on 14 December, pooled AUC 0.944):
 
 ```powershell
 uv run --no-sync python -m pearlatent.resnet_baseline --amp --recompute-bn --augment 2>&1 | Tee-Object -FilePath run1_recipe2.log
@@ -75,6 +83,13 @@ C. Two more seeds of A, only if the GPU is free (for example overnight):
 
 ```powershell
 foreach ($s in 370, 371) { uv run --no-sync python -m pearlatent.resnet_baseline --amp --recompute-bn --augment --seed $s 2>&1 | Tee-Object -FilePath "run1_recipe2_seed$s.log" }
+```
+
+D. Run 2 with the corrected grade head (`docs/methods_resnet.md` section 11d). Pull the code only
+when no run is active or queued:
+
+```powershell
+uv run --no-sync python -m pearlatent.resnet_baseline --target grades --amp --recompute-bn --augment --threshold-lr 0.01 2>&1 | Tee-Object -FilePath run2_thresholds.log
 ```
 
 ## 7. Check of the Windows ordinal error (1 minute, while nothing else runs)

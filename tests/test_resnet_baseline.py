@@ -388,3 +388,55 @@ def test_train_one_fold_with_augmentation_and_recomputed_averages(tmp_path):
     again = run_epoch(model, loader, torch.nn.CrossEntropyLoss(), "cpu")
     saved = pl.read_csv(log).filter(pl.col("epoch") == best)["validation_loss"][0]
     assert again["loss"] == pytest.approx(saved, rel=1e-5)
+
+
+def _grades_called(threshold_lr: float) -> set:
+    """Train only the grade head on a feature that rises clearly with the grade.
+
+    Same settings and number of updates as a fold of run 2 (about 12 per epoch, 50 epochs).
+    """
+    torch = pytest.importorskip("torch")
+    from pearlatent.resnet_baseline import (
+        cumulative_head,
+        cumulative_loss,
+        grade_probabilities,
+        make_optimizer,
+    )
+
+    torch.manual_seed(0)
+    grade = torch.arange(184) % 4
+    x = 10.0 * grade[:, None] + torch.randn(184, 1)
+    model = torch.nn.Module()
+    model.fc = cumulative_head(1)
+    with torch.no_grad():
+        model.fc.score.weight.fill_(0.2)  # scores about 0, 2, 4, 6
+    settings = {"lr": 1e-4, "weight_decay": 1e-4, "threshold_lr": threshold_lr}
+    optimizer = make_optimizer(model, settings, "grades")
+    for _ in range(50):
+        for part in torch.randperm(184).split(16):
+            optimizer.zero_grad()
+            cumulative_loss(model.fc(x[part]), grade[part]).backward()
+            optimizer.step()
+    p = grade_probabilities(torch.sigmoid(model.fc(x)).detach().numpy())
+    return set(p.argmax(axis=1).tolist())
+
+
+def test_all_grades_can_be_called_when_the_thresholds_can_move():
+    """The first run 2 could only call grade 0 and 3, even for perfectly separated grades."""
+    assert _grades_called(0.0) == {0, 3}
+    assert _grades_called(1e-2) == {0, 1, 2, 3}
+
+
+def test_threshold_learning_rate_leaves_every_other_parameter_alone():
+    torch = pytest.importorskip("torch")
+    from pearlatent.resnet_baseline import cumulative_head, make_optimizer
+
+    model = torch.nn.Sequential()
+    model.body = torch.nn.Linear(4, 4)
+    model.fc = cumulative_head(4)
+    settings = {"lr": 1e-4, "weight_decay": 1e-4, "threshold_lr": 1e-2}
+    network, thresholds = make_optimizer(model, settings, "grades").param_groups
+    assert (network["lr"], network["weight_decay"]) == (1e-4, 1e-4)
+    assert (thresholds["lr"], thresholds["weight_decay"]) == (1e-2, 0.0)
+    assert len(network["params"]) == 3 and len(thresholds["params"]) == 2
+    assert len(make_optimizer(model, settings, "binary").param_groups) == 1

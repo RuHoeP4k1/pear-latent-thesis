@@ -87,6 +87,12 @@ rows: `docs/methods_plsda.md`, section 25 (latent 0.968, Med3D 0.965 at 4 LVs). 
   Hugo's synthetic pears, only if he agrees (brief Q6 and Q7). 2425 holds no repeat scans: the
   harvest fruit were cut open (preprint section 2.1).
 - **Blocked on:** the booked workstation slot (Monday 14 or Tuesday 15 December).
+- **To do, notebook 12 (ordinal, Ruben, 14 December 2026):** Ruben is sceptical of the ordinal
+  models; go through the notebook together before using it. Main comparison of all models becomes
+  a 4 x 2 table (true grade against consumable or not, Youden cut-off) with the AUC between
+  neighbouring grades; notebook 12 (4 x 4) at most in the supplement. Rerun and save it: the
+  height-radius mean + SD rows come in by themselves through `PLSDA_BINARY23_RUN_DIRS` (scratch
+  check: latent mean + SD kappa 0.776, grade 1 never assigned).
 - **Still to do:** N-PLS core-crop and rotation checks on the grid; counterfactuals again with the
   stretch-EPO direction (question 55); sealed test F, J, M once, all final rows.
 - **ResNet-18 as built (27 November, `docs/methods_resnet.md`):** Hugo's `ResNet3D` imported
