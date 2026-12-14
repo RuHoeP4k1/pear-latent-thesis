@@ -34,6 +34,9 @@ EPO_RUN_DIRS = {
     "general": "20261122T152916Z_epo_general",
 }
 
+# Audit of the modelling choices (14 December 2026, `pearlatent.audit_run`, notebook 26).
+AUDIT_RUN_DIR = "20261214T122215Z_audit"
+
 # PLS-DA on binary_23 with EPO on the measured stretch factor, latent rows only, LVs 3 / 2 / 2
 # chosen by Ruben (27 November 2026, `pearlatent.epo_stretch_run`; methods section 23).
 EPO_STRETCH_RUN_DIRS = {
