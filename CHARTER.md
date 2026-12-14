@@ -114,16 +114,15 @@ training). Dropped on 29 October (Hugo): the random frozen encoder.
    that no defect signal can enter the direction it removes. Fitted on all training fruit, without
    labels, the result is the same (AUC 0.959 against 0.958; `docs/methods_plsda.md` section 24).
 10. Exclusions: the 17 unscanned 2526 fruit, and faulty volumes under `docs/outlier_rule.md`
-    (31 of the 346 open 2526 fruit). Rot: Hugo (13 October) says rot is not really a
+    (41 of the 346 open 2526 fruit since the second cut check, 14 December 2026). Rot: Hugo (13 October) says rot is not really a
     problem in 2526 (storage conditions less extreme), so the 24 fruit with browning 3 and cavity 3
-    stay in (17 of them among the 315 open fruit of the models); one sensitivity row without them.
+    stay in (15 of them among the 305 open fruit of the models); one sensitivity row without them.
 
 ## Methods
 
-Summaries of the grid: the full 32 × 32 × 32 array; deviation-from-healthy map with persistence
-summaries (high percentile as comparison). Reference coordinates of the healthy fruit for the
-deviation map *(to settle: the same cell (x, y, z) is affected by the free rotation around the
-stem–calyx axis)*.
+Summaries of the grid: the full 32 × 32 × 32 array, and 20 height × 8 radius bins (mean, and mean
+with SD; the primary row). The deviation-from-healthy map with persistence summaries was dropped on
+14 December 2026 (Ruben): it was never started and concerns the grid, not the primary row.
 
 Models, each on the unfolded array: PLS-DA, cumulative-link models on the out-of-fold PLS-DA
 prediction (Ruben, 7 November 2026; before: on PLS scores)
@@ -131,7 +130,8 @@ prediction (Ruben, 7 November 2026; before: on PLS scores)
 PLS-DA does). Number of PLS components: chosen by eye at the elbow of the mean RMSECV curve over the 20
 repeats (Ruben, 2 November 2026), then one fit on the 12 boxes (`docs/cv_explained.md`, section 4). Plus one extra model row after the core study: N-way partial least squares (Bro 1996) on
 fruit × x × y × z, first at the 32³ levels, compared with unfolded partial least squares on the same
-box splits, with a core-crop check and a random-rotation check. Added 6 December 2026 (Ruben): also on
+box splits (the core-crop and random-rotation checks were dropped on 14 December 2026, Ruben: the
+height-radius rows do not depend on the rotation). Added 6 December 2026 (Ruben): also on
 height × ring and on (mean, SD) × height × ring, each input with and without the stretch EPO
 (`docs/methods_npls.md`). Prediction *(proposal)*: no gain on
 grade 3; the added value is the three weight profiles.

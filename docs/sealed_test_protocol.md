@@ -1,0 +1,73 @@
+# Protocol of the sealed test
+
+Draft of 14 December 2026. **Not valid until Ruben approves it.** It is committed before any test
+fruit is looked at; after that it is not changed.
+
+## 1. What is tested
+
+- **Part A:** 2526 boxes F, J and M (87 scanned fruit), never used so far. The main test.
+- **Part B:** Hugo's 66 test fruit of 2425. Reported separately, as a check on another season.
+
+## 2. The models, frozen
+
+Fitted once on the 305 open 2526 fruit, with the LVs of `docs/methods_plsda.md`, section 25.
+
+| Role | Row | LVs | EPO | Scaled |
+|---|---|---|---|---|
+| **Primary** | latent height-radius mean + SD | 2 | yes | no |
+| Comparison | Med3D | 4 | no | yes |
+| Comparison | 10 tissue features | 7 | no | yes |
+| Comparison | CT 128³ height-radius mean + SD | 2 | yes | no |
+| Comparison | CT 32³ height-radius mean + SD | 3 | no | no |
+| Comparison | ResNet-18, one network on the 12 open boxes | | | |
+
+Target `binary_23` (defective 2 or 3). The random encoder and the other latent and CT rows are not
+tested.
+
+**Cut-off:** Youden from the out-of-fold predictions of each row, frozen; 0.3563 for the primary
+row. 0.5 is reported beside it. Nothing is tuned on the test fruit.
+
+## 3. When the test counts as confirmed
+
+One criterion, for the primary row on part A: **AUC of at least 0.91.**
+
+This is the 2.5 % limit of what 3 boxes give when the model is as good as in cross-validation
+(`scripts/sealed_test_limits.py`: boxes redrawn from the 12 open ones):
+
+| | 2.5 % | Median | 97.5 % |
+|---|---|---|---|
+| **AUC** | **0.912** | 0.973 | 0.998 |
+| Bad fruit found, Youden | 0.62 | 0.90 | 1.00 |
+| Good fruit called bad, Youden | 0.00 | 0.07 | 0.25 |
+| Bad fruit found, 0.5 | 0.44 | 0.77 | 0.95 |
+| Good fruit called bad, 0.5 | 0.00 | 0.00 | 0.11 |
+
+Recall and good fruit called bad are reported against these ranges but are no criterion: with 3
+boxes they vary too much. Below 0.91 the thesis says that the cross-validation was too optimistic.
+The result is reported whatever it is.
+
+The other rows are reported with the paired difference, **not ranked**: 3 boxes cannot separate
+rows that tie in cross-validation. No row becomes primary because of the test.
+
+Part B has no criterion. Expected from the validation fruit: high AUC, too many good fruit called bad.
+
+## 4. Order of work
+
+1. ResNet-18 finished on the 305 fruit; this protocol approved and committed.
+2. One script, rehearsed on open boxes: it holds out three open boxes as if they were sealed.
+3. Cut check of the sealed fruit by Ruben, on the same sheets as the open fruit, with the limits of
+   `docs/outlier_rule.md`, section 11. No grades, no scores. The list is saved and committed as a
+   count before step 4. The same check for the 66 fruit of 2425.
+4. Tissue features and Med3D features computed for the sealed fruit (the latents exist).
+5. Ruben says go. The script runs once and saves everything.
+
+## 5. Reported
+
+- AUC, with an interval from redrawing fruit (3 boxes are too few to redraw boxes);
+- recall, precision and good fruit called bad, at both cut-offs;
+- recall per grade, and by cause (browning only, cavity only, both);
+- the same for all fruit, without the cut check;
+- part B per storage group.
+
+If the script fails with an error, the error is fixed and it runs again; the reason is written down.
+A disappointing result is no reason to run it again.
