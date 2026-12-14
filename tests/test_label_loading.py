@@ -79,6 +79,7 @@ def label_files(tmp_path):
         "filename,browning,cavity,defective,binary_123,binary_23\n"
         "A01,1,3,3,1,1\n"
         "B02,0,0,0,0,0\n"
+        "E21,3,3,3,1,1\n"
     )
     return tmp_path, p2425, p2526
 
@@ -132,10 +133,13 @@ def test_load_labels_combines_seasons_on_common_columns(label_files):
         "browning",
         "cavity",
     ]
-    assert df.height == 5
+    assert df.height == 6
     assert df["fruit_id"].is_unique().all()
     # A01 occurs in both seasons and must stay two different fruit
     assert df.filter(pl.col("file_stem") == "A01").height == 2
+    # 2526_E21 is 3 / 3 in the file and corrected to healthy (`LABEL_CORRECTIONS`)
+    assert df.filter(pl.col("fruit_id") == "2526_E21")["browning"].to_list() == [0]
+    assert read_label_file(p2526, "2526")["browning"].to_list() == [1, 0, 3]
 
 
 def test_list_volumes(tmp_path):
