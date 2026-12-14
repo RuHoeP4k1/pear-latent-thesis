@@ -16,6 +16,7 @@ with app.setup(hide_code=True):
     from pearlatent.plsda import (
         box_bootstrap_auc,
         paired_box_bootstrap_auc_difference,
+        youden_cutoff,
     )
     from pearlatent.runs import AUDIT_RUN_DIR
 
@@ -65,16 +66,7 @@ def _():
         """Out-of-fold predictions (repeat, fruit, LVs) of one row."""
         return np.load(run_dir / "rows" / f"{row}__{'epo' if epo else 'plain'}.npy")
 
-    return (
-        boxes,
-        checks,
-        figure_dir,
-        fruit,
-        grade,
-        row_predictions,
-        run_dir,
-        y,
-    )
+    return boxes, checks, figure_dir, fruit, grade, row_predictions, run_dir, y
 
 
 @app.cell(hide_code=True)
@@ -130,15 +122,15 @@ def _(figure_dir, row_predictions, y):
 
 @app.cell
 def _():
-    # (row, with EPO): LVs. The last four are Ruben's to fill in, replacing None.
+    # (row, with EPO): LVs. The last four chosen by Ruben on the curves above, 14 December 2026.
     CHOSEN_LV = {
         ("hugo_vae_hr_sd", False): 3,  # saved row, 9 November 2026
         ("hugo_vae_hr_sd", True): 2,  # final row, 27 November 2026
         ("ct_32_hr_sd", False): 3,  # final row, 9 November 2026
-        ("ct_128_hr_sd", False): None,
-        ("ct_128_hr_sd", True): None,
-        ("ct_32_hr_sd", True): None,
-        ("random_init_hr_sd", True): None,
+        ("ct_128_hr_sd", False): 3,
+        ("ct_128_hr_sd", True): 2,
+        ("ct_32_hr_sd", True): 2,
+        ("random_init_hr_sd", True): 2,
     }
     return (CHOSEN_LV,)
 
@@ -250,6 +242,73 @@ def _(figure_dir, run_dir):
     transfer_figure.savefig(figure_dir / "26_transfer_2425.png", dpi=120)
     print(pl.DataFrame(_table))
     mo.vstack([transfer_figure, mo.ui.table(pl.DataFrame(_table), selection=None)])
+    return
+
+
+@app.cell(hide_code=True)
+def _():
+    mo.md(r"""
+    ### The same plot for 2526
+
+    The 315 open fruit, each scored by models that never saw its box (mean of 20 repeats). Top:
+    per defective grade. Bottom: per box, to see whether the good fruit of some boxes sit higher,
+    as the 2425 fruit do. Dashed: the Youden cut-off. Dash-dotted: 0.5. Dotted: the median of the
+    good fruit. The Youden cut-off was chosen on these same scores, so it looks slightly better
+    here than it is.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(boxes, figure_dir, grade, run_dir, y):
+    _all = pl.read_parquet(run_dir / "classifiers.parquet").filter(
+        pl.col("model") == "PLS, LVs by eye"
+    )
+    _rows = ("hugo_vae_hr_sd", "ct_32_hr_sd", "tissue_features", "med3d")
+    _names = np.unique(boxes)
+    own_season_figure, _axes = plt.subplots(2, 4, figsize=(14, 8), sharey="col")
+    _rng = np.random.default_rng(0)  # sideways spread of the dots only
+    _bad, _table = y == 1, []
+    for _col, _row in enumerate(_rows):
+        _score = _all.filter(pl.col("row") == _row)["score"].to_numpy()
+        _cut, _median = youden_cutoff(_score, y), np.median(_score[~_bad])
+        for _ax, _place in (
+            (_axes[0, _col], grade.astype(float)),
+            (_axes[1, _col], np.searchsorted(_names, boxes).astype(float)),
+        ):
+            _x = _place + _rng.uniform(-0.25, 0.25, len(y))
+            _ax.scatter(
+                _x[~_bad], _score[~_bad], fc="none", ec="tab:blue", s=18, label="good"
+            )
+            _ax.scatter(_x[_bad], _score[_bad], color="tab:red", s=10, label="bad")
+            _ax.axhline(_cut, color="k", ls="--", lw=1)
+            _ax.axhline(0.5, color="k", ls="-.", lw=0.8)
+            _ax.axhline(_median, color="0.5", ls=":", lw=1.5)
+        _axes[0, _col].set_title(LABELS[_row], fontsize=10)
+        _axes[0, _col].set_xticks(range(4))
+        _axes[0, _col].set_xlabel("defective grade")
+        _axes[1, _col].set_xticks(
+            range(len(_names)), [b.removeprefix("2526_") for b in _names]
+        )
+        _axes[1, _col].set_xlabel("box")
+        _line = {"row": LABELS[_row]}
+        for _name, _c in ((f"Youden ({_cut:.2f})", _cut), ("0.5", 0.5)):
+            _key = "Youden" if _name.startswith("Y") else "0.5"
+            _line |= {
+                f"{_key}: cut-off": round(_c, 2),
+                f"{_key}: bad found (of {_bad.sum()})": int((_score[_bad] >= _c).sum()),
+                f"{_key}: good called bad (of {(~_bad).sum()})": int(
+                    (_score[~_bad] >= _c).sum()
+                ),
+            }
+        _table.append(_line)
+    _axes[0, 0].set_ylabel("score")
+    _axes[1, 0].set_ylabel("score")
+    _axes[0, 0].legend(loc="upper left")
+    own_season_figure.tight_layout()
+    own_season_figure.savefig(figure_dir / "26_scores_2526.png", dpi=120)
+    print(pl.DataFrame(_table))
+    mo.vstack([own_season_figure, mo.ui.table(pl.DataFrame(_table), selection=None)])
     return
 
 

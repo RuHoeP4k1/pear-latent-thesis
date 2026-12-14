@@ -1034,3 +1034,25 @@ November), and it seems to depend on the season; probably batches differ and a m
 recalibration every year. Limit: this rests on two seasons and 32 good fruit, and the 2425 good
 fruit were mostly scanned at harvest while 2526 was scanned after storage, so season and storage
 cannot be separated. Still to settle before the sealed test: which cut-off is the main one.
+
+**LVs of the audit rows** (Ruben, by eye on the mean RMSECV curves, 14 December 2026): CT 128³
+height-radius mean + SD 3 without EPO and 2 with EPO; CT 32³ with EPO 2; random encoder with EPO 2.
+
+| Row | LVs | AUC | Final latent row minus this |
+|---|---|---|---|
+| Latent, EPO (final row) | 2 | 0.958 | |
+| CT 128³, EPO | 2 | 0.941 | +0.016 (−0.004 to +0.045) |
+| CT 128³, no EPO | 3 | 0.932 | +0.026 (+0.005 to +0.057) |
+| CT 32³, EPO | 2 | 0.933 | +0.025 (+0.009 to +0.051) |
+| Random encoder, EPO | 2 | 0.861 | +0.097 (+0.049 to +0.165) |
+
+**Why 2425 looks almost perfectly separable.** The 61 fruit have grades 0, 1, 2, 3 in numbers
+30, 2, 1, 28; 2526 has 145, 41, 52, 77. The difficult middle grades are nearly absent in 2425, and
+its bad fruit score higher (latent, median 1.49 against 0.76). With the best cut-off found on the
+2425 fruit themselves, the latent and CT 32³ rows make 1 error in 61 and Med3D 2. In 2526 even the
+best cut-off leaves 32 errors in 315 (latent, Med3D, tissue features) and 37 (CT 32³): there the
+scores overlap, and no cut-off solves that. At its Youden cut-off the latent makes 35.
+
+The good fruit of 2425 have a median latent score of 0.29 against 0.14 in 2526. Single 2526 boxes
+reach that level too (box I 0.31, box O 0.24), so part of the shift can be ordinary variation
+between batches. Figures `26_scores_2526.png` and `26_transfer_2425.png`.
