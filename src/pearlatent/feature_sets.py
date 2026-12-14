@@ -24,6 +24,15 @@ pass. The 128³ input level (2,097,152 numbers per fruit) is not here yet.
   7 November 2026). Computed on load from the grid and the encoder's 32³ body cells.
 - `hugo_vae_hr_sd`, `ct_32_hr_sd`: the same 160 bin means plus the SD of the body cells in each
   bin, 320 numbers per fruit (Ruben, 9 November 2026): the SD says how uneven a ring is.
+
+Two control rows of the audit of 14 December 2026 (`pearlatent.audit_run`), same bins, same
+320 numbers per fruit:
+
+- `ct_128_hr_sd`: mean and SD of the 128³ CT voxels in each bin. `ct_32_hr_sd` takes the SD over
+  block means of 4³ voxels, which have lost the texture inside a block; a latent cell has not
+  necessarily. This row compares the latent with the CT at the resolution the encoder saw.
+- `random_init_hr_sd`: the encoder with random weights. One control number for what training on
+  pears adds; not a model row (Hugo, 29 October 2026; Ruben, 14 December 2026).
 """
 
 from __future__ import annotations
@@ -31,7 +40,11 @@ from __future__ import annotations
 import numpy as np
 import polars as pl
 
-from pearlatent.height_radius import height_radius_features
+from pearlatent.height_radius import (
+    height_radius_features,
+    voxel_height_radius_features,
+)
+from pearlatent.pooling import scale_minmax
 from pearlatent.runs import (
     ENCODING_RUN_DIR,
     MED3D_RUN_DIR,
@@ -55,6 +68,7 @@ HEIGHT_RADIUS_SETS = {
     "ct_32_hr": ("ct_32", False),
     "hugo_vae_hr_sd": ("hugo_vae", True),
     "ct_32_hr_sd": ("ct_32", True),
+    "random_init_hr_sd": ("random_init", True),
 }
 
 
@@ -70,10 +84,14 @@ def load_features(
     """
     if name == "tissue_features":
         return _load_tissue_features(cfg, fruit_ids, include_sealed)
+    if name == "ct_128_hr_sd":
+        return _load_voxel_height_radius(cfg, fruit_ids)
     if name in HEIGHT_RADIUS_SETS:
         return _load_height_radius(cfg, name, fruit_ids, include_sealed)
     if name not in FEATURE_RUNS:
-        known = sorted([*FEATURE_RUNS, "tissue_features", *HEIGHT_RADIUS_SETS])
+        known = sorted(
+            [*FEATURE_RUNS, "tissue_features", "ct_128_hr_sd", *HEIGHT_RADIUS_SETS]
+        )
         raise ValueError(f"unknown feature set {name!r}; known: {known}")
     folder, array_file = FEATURE_RUNS[name]
     run = cfg.path("derived_dir") / folder
@@ -143,4 +161,32 @@ def _load_height_radius(
         f"{name}: {len(fruit_ids)} fruit, {features.shape[1]} features; empty bins filled per fruit:"
         f" median {np.median(n_filled):.0f}, max {n_filled.max()}"
     )
+    return features
+
+
+def _load_voxel_height_radius(cfg, fruit_ids: list[str]) -> np.ndarray:
+    """160 means and 160 SDs per fruit of the 128³ CT voxels in the height-radius bins.
+
+    Read from the CT volumes at every call (about 2 to 60 seconds for 315 fruit, depending on
+    whether the files are still in memory), nothing is cached. Only fruit in the manifest of the
+    open encoding run can be loaded, so a sealed fruit raises here.
+    """
+    import nibabel as nib
+
+    run = cfg.path("derived_dir") / ENCODING_RUN_DIR
+    manifest = pl.read_parquet(run / "manifest.parquet").with_row_index("position")
+    known = {row["fruit_id"]: row for row in manifest.iter_rows(named=True)}
+    missing = [f for f in fruit_ids if f not in known]
+    if missing:
+        raise ValueError(
+            f"{len(missing)} fruit not available in ct_128_hr_sd (sealed or absent): {missing[:5]}"
+        )
+    cells = np.load(run / "masks.npy", mmap_mode="r")
+    features = np.empty((len(fruit_ids), 320), dtype=np.float32)
+    for k, fruit_id in enumerate(fruit_ids):
+        row = known[fruit_id]
+        path = cfg.path(f"ct_dir_{row['season']}") / f"{row['file_stem']}.nii"
+        volume = scale_minmax(np.asarray(nib.load(path).dataobj))
+        features[k] = voxel_height_radius_features(volume, cells[row["position"]])
+    print(f"ct_128_hr_sd: {len(fruit_ids)} fruit, {features.shape[1]} features")
     return features

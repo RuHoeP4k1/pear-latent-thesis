@@ -27,6 +27,7 @@ import numpy as np
 from pearlatent.step0 import (
     N_LATENT_HEIGHT_BINS,
     N_LATENT_RADIUS_BINS,
+    cell_bins,
     fruit_bin_means,
     latent_map_sums,
 )
@@ -97,3 +98,39 @@ def height_radius_features(
             sds = np.sqrt(np.clip(mean_squares - means**2, 0.0, None))
             features[k, n_bins:] = fill_empty_bins(sds)[0].ravel()
     return features, n_filled
+
+
+def voxel_height_radius_features(
+    volume: np.ndarray,
+    body_cells: np.ndarray,
+    n_height: int = N_LATENT_HEIGHT_BINS,
+    n_radius: int = N_LATENT_RADIUS_BINS,
+) -> np.ndarray:
+    """Mean and SD of the voxels of one fruit in each height-radius bin (14 December 2026).
+
+    In: one volume (128, 128, 128), min-max scaled, and the fruit's 32³ body cells. Out: the
+    n_height * n_radius means, then the SDs, in the order of `height_radius_features`.
+
+    Every voxel takes the bin of the 32³ cell it lies in, so a bin holds exactly the same part
+    of the fruit as in the latent and CT 32³ rows; only the values inside it are finer. Example:
+    a bin of 10 cells has 10 values at 32³ and 640 voxels here. Empty bins are filled as in
+    `height_radius_features`.
+    """
+    body = np.asarray(body_cells, dtype=bool)
+    factor = volume.shape[0] // body.shape[0]
+    h_bins, r_bins = cell_bins(body, RADIUS_METHOD, n_height, n_radius)
+    cell_bin = np.where(h_bins >= 0, h_bins * n_radius + r_bins, -1)
+    voxel_bin = cell_bin.repeat(factor, 0).repeat(factor, 1).repeat(factor, 2)
+    inside = voxel_bin >= 0
+    values = np.asarray(volume, dtype=float)[inside]
+    index, n_bins = voxel_bin[inside], n_height * n_radius
+    counts = np.bincount(index, minlength=n_bins).astype(float)
+    counts[counts == 0] = np.nan  # an empty bin gives NaN, filled below
+    means = np.bincount(index, values, minlength=n_bins) / counts
+    squares = np.bincount(index, values**2, minlength=n_bins) / counts
+    # Rounding can make the variance a tiny negative number; clip it to 0.
+    sds = np.sqrt(np.clip(squares - means**2, 0.0, None))
+    shape = (n_height, n_radius)
+    return np.concatenate(
+        [fill_empty_bins(v.reshape(shape))[0].ravel() for v in (means, sds)]
+    )

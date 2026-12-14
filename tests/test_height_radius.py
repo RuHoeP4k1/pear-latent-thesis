@@ -1,7 +1,11 @@
 import numpy as np
 import pytest
 
-from pearlatent.height_radius import fill_empty_bins, height_radius_features
+from pearlatent.height_radius import (
+    fill_empty_bins,
+    height_radius_features,
+    voxel_height_radius_features,
+)
 
 
 def test_empty_bin_takes_the_mean_of_its_nearest_neighbours():
@@ -58,3 +62,21 @@ def test_sd_of_a_bin_is_the_spread_of_its_cells():
     # Without with_sd the means are unchanged.
     plain, _ = height_radius_features(np.stack([even, patchy]), np.stack([body, body]))
     np.testing.assert_allclose(plain, means)
+
+
+def test_voxel_bins_match_the_cell_bins_and_see_texture_inside_a_cell():
+    """Constant blocks give the 32³ result; a pattern inside the blocks only changes the SD."""
+    n = 32
+    x, y, z = np.meshgrid(*(np.arange(n) for _ in range(3)), indexing="ij")
+    radius = np.hypot(x - 15.5, y - 15.5)
+    body = (radius < 10) & (z >= 4) & (z < 28)
+    grid = np.where(body, 1.0 + radius, 0.0)
+    blocks = grid.repeat(4, 0).repeat(4, 1).repeat(4, 2)
+    cells, _ = height_radius_features(grid[None], body[None], with_sd=True)
+    voxels = voxel_height_radius_features(blocks, body)
+    np.testing.assert_allclose(voxels, cells[0], atol=1e-5)
+    # Alternate +0.5 and −0.5 from voxel to voxel: every block keeps its mean.
+    textured = blocks + np.where(np.arange(128) % 2 == 0, 0.5, -0.5)
+    finer = voxel_height_radius_features(textured, body)
+    np.testing.assert_allclose(finer[:160], voxels[:160], atol=1e-9)
+    assert (finer[160:] > voxels[160:]).all()
