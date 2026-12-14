@@ -55,3 +55,23 @@ def test_missing_class_is_refused():
     keep = grade != 2
     with pytest.raises(ValueError, match="without fruit"):
         fit_ordinal(score[keep], grade[keep], (0, 1, 2, 3))
+
+
+def test_fit_does_not_need_the_hessian(monkeypatch):
+    """The Windows crash of 9 December 2026: a Hessian in long double is refused by numpy.
+
+    The Hessian is forced to long double here, which gives the same error message on any
+    machine if the fit asks for it. The grade probabilities do not need it.
+    """
+    from statsmodels.tools import numdiff
+
+    real = numdiff.approx_hess
+    monkeypatch.setattr(
+        numdiff,
+        "approx_hess",
+        lambda x, f, **kw: real(np.asarray(x, dtype=np.longdouble), f, **kw),
+    )
+    score, grade, _ = _data()
+    result = fit_ordinal(score, grade, (0, 1, 2, 3))
+    probabilities = result.predict(exog=score.reshape(-1, 1))
+    np.testing.assert_allclose(probabilities.sum(axis=1), 1.0)

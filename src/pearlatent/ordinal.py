@@ -27,7 +27,7 @@ def fit_ordinal(score: np.ndarray, grade: np.ndarray, classes: tuple):
 
     In: one score per fruit, the grade per fruit, the ordered classes (for example
     (0, 1, 2, 3)). Out: the fitted statsmodels result; `result.predict(exog=...)` gives the
-    class probabilities of new fruit. Raises if a class is missing, because the cut-point of a
+    class probabilities of new fruit; it has no standard errors. Raises if a class is missing, because the cut-point of a
     missing class cannot be estimated.
     """
     missing = set(classes) - set(np.unique(grade))
@@ -39,7 +39,10 @@ def fit_ordinal(score: np.ndarray, grade: np.ndarray, classes: tuple):
     with warnings.catch_warnings():
         # statsmodels warns about its optimiser; convergence is checked below instead.
         warnings.simplefilter("ignore")
-        result = model.fit(method="bfgs", disp=False, maxiter=1000)
+        # skip_hessian: statsmodels computes the Hessian after the fit, only for standard
+        # errors, which we do not use. On Windows that step crashed (9 December 2026, "array
+        # type float64 is unsupported in linalg"). The fitted parameters do not change.
+        result = model.fit(method="bfgs", disp=False, maxiter=1000, skip_hessian=True)
     if not result.mle_retvals["converged"]:
         raise RuntimeError("ordinal model did not converge")
     return result
