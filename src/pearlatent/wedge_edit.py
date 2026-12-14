@@ -212,6 +212,50 @@ def move_to_score(
     )
 
 
+def shift_to_score(
+    latent: np.ndarray, body_cells: np.ndarray, model: RingModel, target: float
+) -> np.ndarray:
+    """Pilot variant of `move_to_score`: only the ring means move, the unevenness stays."""
+    nothing = np.zeros(N_RINGS)
+    start = model.score_latent(latent, body_cells)
+    trial = move_rings(latent, body_cells, model.pattern[:N_RINGS], nothing)
+    # The score is a straight line in the size of the shift, so one trial gives the right size.
+    size = (target - start) / (model.score_latent(trial, body_cells) - start)
+    return move_rings(latent, body_cells, size * model.pattern[:N_RINGS], nothing)
+
+
+def strong_wedge(
+    latent: np.ndarray,
+    body_cells: np.ndarray,
+    model: RingModel,
+    target: float,
+    selected: np.ndarray,
+    largest: float = 6.0,
+) -> np.ndarray:
+    """Backup variant: the change inside the wedge enlarged until the pear scores `target`.
+
+    In the normal wedge a small wedge gives a small score change; here 90 degrees reaches the score
+    of the 360 degree edit, with a larger change per cell. Stops at `largest` times the normal change.
+    """
+    start = model.score_latent(latent, body_cells)
+
+    def edit(times: float) -> np.ndarray:
+        aim = start + times * (target - start)
+        full = move_to_score(latent, body_cells, model, aim)
+        return only_in_wedge(latent, full, selected)
+
+    low, high = 1.0, largest
+    if model.score_latent(edit(high), body_cells) < target:
+        return edit(high)
+    for _ in range(20):  # halving the interval 20 times: exact to about 5 in a million
+        middle = (low + high) / 2
+        if model.score_latent(edit(middle), body_cells) < target:
+            low = middle
+        else:
+            high = middle
+    return edit(high)
+
+
 def wrong_rings(
     latent: np.ndarray,
     body_cells: np.ndarray,

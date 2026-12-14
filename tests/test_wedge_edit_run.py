@@ -166,3 +166,20 @@ def test_flips_count_only_pears_that_started_on_the_right_side():
     assert row["share_flipped"] == pytest.approx(0.5)
     assert row["mean_change"] == pytest.approx((0.7 + 0.1 + 0.2) / 3)
     assert row["flipped_low"] is None and row["change_low"] is not None
+
+
+def test_pilot_adds_the_variants_for_healthy_pears_only():
+    latent, body = np.random.default_rng(0).normal(-1, 1, (32, 32, 32)), _body()
+    healthy = edits_of_one_pear(latent, body, _model(), "healthy", "2526_A01", True)
+    assert [e["step"] for e in healthy][5:] == ["shift_90", "shift_360", "strong_90"]
+    assert len(edits_of_one_pear(latent, body, _model(), "bad", "2526_A01", True)) == 5
+
+
+def test_ring_agreement_reads_direction_and_size():
+    from pearlatent.wedge_pilot_check import ring_agreement
+
+    real = np.random.default_rng(0).normal(0, 1, 2 * N_RINGS)
+    half = ring_agreement(0.5 * real, real)
+    assert half["means: same rings"] == pytest.approx(1)
+    assert half["unevenness: size"] == pytest.approx(0.5)
+    assert ring_agreement(-real, real)["means: same rings"] == pytest.approx(-1)

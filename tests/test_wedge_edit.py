@@ -10,6 +10,8 @@ from pearlatent.wedge_edit import (
     only_in_wedge,
     ring_features,
     ring_of_cell,
+    shift_to_score,
+    strong_wedge,
     wedge,
     worst_and_best_quarter,
     wrong_rings,
@@ -147,3 +149,24 @@ def test_fitted_model_scores_raw_features_and_pattern_raises_the_score_by_one():
     assert model.score_bad > model.score_healthy
     assert model.score(x[0] + model.pattern) - model.score(x[0]) == pytest.approx(1.0)
     assert model.pattern[:20].mean() < 0  # bad pears have lower means there
+
+
+def test_shifting_only_reaches_the_score_and_keeps_every_ring_sd():
+    body, latent, model = _body(), _latent(), _model()
+    edited = shift_to_score(latent, body, model, 0.9)
+    assert model.score_latent(edited, body) == pytest.approx(0.9, abs=1e-4)
+    before, after = ring_features(latent, body), ring_features(edited, body)
+    np.testing.assert_allclose(before[N_RINGS:], after[N_RINGS:], atol=1e-5)
+
+
+def test_strong_wedge_reaches_the_full_score_inside_the_wedge_only():
+    body, latent, model = _body(), _latent(), _model()
+    quarter = wedge(body, 20.0, 90)
+    edited = strong_wedge(latent, body, model, 0.9, quarter)
+    assert model.score_latent(edited, body) == pytest.approx(0.9, abs=0.01)
+    assert (edited[~quarter] == latent[~quarter]).all()
+    normal = move_to_score(latent, body, model, 0.9)
+    assert (
+        np.abs(edited - latent)[quarter].mean()
+        > np.abs(normal - latent)[quarter].mean()
+    )

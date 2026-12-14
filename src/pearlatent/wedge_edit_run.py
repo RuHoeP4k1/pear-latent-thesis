@@ -11,7 +11,7 @@ only the middle one needs the GPU:
 3. `score` (Mac): the models judge every volume. Compare every edit with `decoded`, the same pear
    decoded without an edit, so what decoding itself does drops out.
 
-    uv run python -m pearlatent.wedge_edit_run prepare --fruit 2526_C23 2526_N17 2526_K07 2526_A03
+    uv run python -m pearlatent.wedge_edit_run prepare --pilot
     uv run python -m pearlatent.wedge_edit_run prepare
     uv run python -m pearlatent.wedge_edit_run decode --run derived/wedge_edits/<run> --limit 1
     uv run python -m pearlatent.wedge_edit_run score --run derived/wedge_edits/<run> \\
@@ -43,6 +43,8 @@ from pearlatent.wedge_edit import (
     move_to_score,
     only_in_wedge,
     ring_features,
+    shift_to_score,
+    strong_wedge,
     wedge,
     worst_and_best_quarter,
     wrong_rings,
@@ -69,6 +71,10 @@ BAD_STEPS = {
     "wedge_360": 360,
     "control": 90,
 }
+# Extra volumes of the healthy pilot pears, to choose between the variants on the images
+# (Ruben, 14 December 2026): only the ring means shifted, and a 90 degree wedge pushed to the full score.
+PILOT_STEPS = {"shift_90": 90, "shift_360": 360, "strong_90": 90}
+PILOT_PEARS = ("2526_C23", "2526_N17", "2526_K07", "2526_A03")
 JUDGES = ("ring_latent", "med3d", "resnet")
 
 
@@ -110,8 +116,11 @@ def edits_of_one_pear(
     model: RingModel,
     group: str,
     fruit_id: str,
+    pilot: bool = False,
 ) -> list[dict]:
     """The five latents of one pear, each with its step name, wedge width and wedge centre.
+
+    With `pilot`, a healthy pear also gets the three volumes of `PILOT_STEPS`.
 
     Healthy pear: the wedge lies at a random angle. Bad pear: the 90 and 180 degree wedges are
     centred on the worst quarter, the control heals the best quarter.
@@ -132,22 +141,32 @@ def edits_of_one_pear(
         steps = BAD_STEPS
     else:
         raise ValueError(f"group must be 'healthy' or 'bad', not {group!r}")
-    out = []
-    for step, width in steps.items():
-        if step == "decoded":
-            edited = np.asarray(latent, dtype=float)
-        elif step == "control":
-            edited = control
-        else:
-            edited = only_in_wedge(latent, full, wedge(body, centre, width))
-        out.append(
-            {
-                "step": step,
-                "width": width,
-                "centre": control_centre if step == "control" else centre,
-                "latent": edited.astype(np.float32),
-            }
+    quarter = wedge(body, centre, 90)
+    edited = {
+        "decoded": np.asarray(latent, dtype=float),
+        "control": control,
+        **{
+            f"wedge_{width}": only_in_wedge(latent, full, wedge(body, centre, width))
+            for width in (90, 180, 360)
+        },
+    }
+    if pilot and group == "healthy":
+        shifted = shift_to_score(latent, body, model, model.score_bad)
+        edited["shift_90"] = only_in_wedge(latent, shifted, quarter)
+        edited["shift_360"] = shifted
+        edited["strong_90"] = strong_wedge(
+            latent, body, model, model.score_bad, quarter
         )
+        steps = steps | PILOT_STEPS
+    out = [
+        {
+            "step": step,
+            "width": width,
+            "centre": control_centre if step == "control" else centre,
+            "latent": edited[step].astype(np.float32),
+        }
+        for step, width in steps.items()
+    ]
     return out
 
 
@@ -225,7 +244,7 @@ def load_models(path: Path) -> dict[int, RingModel]:
     return out
 
 
-def prepare(cfg, fruit_ids: list[str]) -> Path:
+def prepare(cfg, fruit_ids: list[str], pilot: bool = False) -> Path:
     from pearlatent.runs import ENCODING_RUN_DIR, new_run_dir, write_run_record
 
     fruit = open_model_fruit(cfg)
@@ -260,7 +279,7 @@ def prepare(cfg, fruit_ids: list[str]) -> Path:
         body = np.array(masks[pear["position"]], dtype=bool)
         model = models[pear["outer_fold"]]
         for edit in edits_of_one_pear(
-            latent, body, model, pear["group"], pear["fruit_id"]
+            latent, body, model, pear["group"], pear["fruit_id"], pilot
         ):
             edited = edit.pop("latent")
             latents.append(edited)
@@ -292,6 +311,7 @@ def prepare(cfg, fruit_ids: list[str]) -> Path:
             "n_volumes": plan.height,
             "fruit_asked": fruit_ids or None,
             "cutoff_ring_latent": cutoff,
+            "pilot": pilot,
             "fold_repeat": FOLD_REPEAT,
             "seed": SEED,
             "encoding_run": ENCODING_RUN_DIR,
@@ -665,6 +685,9 @@ def main(argv: list[str] | None = None) -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     one = commands.add_parser("prepare")
     one.add_argument("--fruit", nargs="*", default=[], help="only these (pilot)")
+    one.add_argument(
+        "--pilot", action="store_true", help="the four pilot pears, with extra variants"
+    )
     two = commands.add_parser("decode")
     two.add_argument("--run", type=Path, required=True)
     two.add_argument(
@@ -678,7 +701,7 @@ def main(argv: list[str] | None = None) -> None:
 
     cfg = load_config()
     if args.command == "prepare":
-        prepare(cfg, args.fruit)
+        prepare(cfg, args.fruit or list(PILOT_PEARS) * args.pilot, args.pilot)
     elif args.command == "decode":
         decode(cfg, args.run, args.limit, args.amp)
     else:

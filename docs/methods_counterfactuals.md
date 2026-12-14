@@ -80,7 +80,8 @@ Earlier versions of 14 December, not used, nothing was decoded with them. Scratc
 
 270° is not decoded: in the latent all healthy pears already cross the cut-off at 180° (scratch check).
 
-Versions that push a small wedge to the same score as the 360° edit are dropped (Ruben): a 90° wedge would need 2.6 times the change (scratch check on the shift of the means).
+Backup (Ruben): a wedge pushed until it reaches the score of the 360° edit. A 90° wedge then needs a much larger change
+per cell (2.6 times in a scratch check on the shift of the means), so it is not the main version. One such volume per healthy pilot pear (`strong_90`).
 
 ## 7. Pears
 
@@ -102,7 +103,7 @@ score. Pilot: C23, N17 (bad), K07, A03 (healthy); Ruben looks at the images befo
 
 ## 9. If the decoded pears do not flip
 
-Fixed beforehand, in this order, and reported as a second step: (a) a stronger shift; (b) the direction of
+Fixed beforehand, in this order, and reported as a second step: (a) a stronger change (`strong_wedge`); (b) the direction of
 the grid model. "Readable but not writable" is also a result.
 
 ## 10. Limits
@@ -117,15 +118,44 @@ the grid model. "Readable but not writable" is also a result.
 - The edit follows what differs between good and bad training pears. Anything that goes together with
   browning in those pears (real size, for example) is in it too.
 
+## 11. What the edit may claim, and what the pilot has to settle
+
+**Claim:** we move the ring statistics of a pear towards those of bad pears, until the model calls it bad. That
+is a counterfactual for the model: "with these changes the model would have said bad". It does not
+say that a real pear would brown like this. Whether it looks like browning is for the images and the judges that did
+not take part.
+
+A latent value is not a brightness. Only 32 % of the ring means go down when the score goes up, and
+within a ring the latent follows the CT only partly (correlation about 0.5). So "darker" may be said only of the
+decoded CT.
+
+The model knows the mean and SD of a ring, not how the cells get there. Stretching the existing differences is our
+assumption. Scratch check (latent only, not a saved run): 140 open healthy pears edited, against 29 open grade 3 pears without
+cavity, distance between their cell values per ring (7 percentiles, inner 6 radii):
+
+| | Distance to real grade 3 |
+|---|---|
+| Unchanged | 2.98 |
+| Only the means shifted | 2.17 |
+| Means shifted and rings stretched | 1.65 |
+
+Closer is partly by design, because mean and SD are moved towards those of bad pears. The stretch goes a little too far
+and equally to both sides; real grade 3 pears stretch slightly more to the low side.
+
+**Pilot** (C23, N17, K07, A03; 26 volumes): the healthy pears also get `shift_90` and `shift_360` (only the means) and
+`strong_90`. `pearlatent.wedge_pilot_check` compares them. The choice between stretching and shifting is made on
+the pilot, before the full run, and reported.
+
 ## Decision log
 
 | Date | Decision | By |
 |---|---|---|
 | 14 Dec 2026 | Change one side (90°, 180°, 360°) instead of only whole rings | Ruben |
-| 14 Dec 2026 | Same shift per cell at every wedge size; no versions pushed to the same score; five volumes per pear | Ruben |
+| 14 Dec 2026 | Same shift per cell at every wedge size; versions pushed to the same score only as backup; five volumes per pear | Ruben |
 | 14 Dec 2026 | N-PLS core zone not used for the PLS-DA edit | Ruben |
 | 14 Dec 2026 | Decoding on the workstation GPU; grid model as backup | Ruben |
 | 14 Dec 2026 | Healing is the opposite of browning, not a replacement by the average healthy pear | Ruben |
 | 14 Dec 2026 | Browning also makes rings more uneven, so both directions are the same step | Ruben asked to remove the difference; formula Claude |
 | 14 Dec 2026 | Browning healthy pears is the main direction; healing for completeness | Ruben |
 | 14 Dec 2026 | Med3D at 4 LVs on the 305 fruit | Ruben |
+| 14 Dec 2026 | Pilot first, with the variants side by side; the decoded images decide between stretching and shifting | Ruben |

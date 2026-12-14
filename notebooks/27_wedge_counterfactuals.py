@@ -176,6 +176,9 @@ def _(cfg, figure_dir, height_choice, pear_choice, plan, run):
             "wedge_180": "180°",
             "wedge_360": "360°",
             "control": "control",
+            "shift_90": "90°, only shifted",
+            "shift_360": "360°, only shifted",
+            "strong_90": "90°, full score",
         }
         fig, axes = plt.subplots(
             2,
@@ -241,7 +244,7 @@ def _():
 
 @app.cell(hide_code=True)
 def _(edits, figure_dir, judges, run, scores):
-    _wedges = edits.filter(pl.col("step") != "control")
+    _wedges = edits.filter(pl.col("step").str.starts_with("wedge_"))
     _summary = summarise(scores)
     size_figure, _axes = plt.subplots(
         2,
@@ -268,7 +271,7 @@ def _(edits, figure_dir, judges, run, scores):
             _mean = _summary.filter(
                 (pl.col("group") == _group)
                 & (pl.col("judge") == _judge)
-                & (pl.col("step") != "control")
+                & pl.col("step").str.starts_with("wedge_")
             ).sort("width")
             if _part.height:
                 _start = _part.unique("fruit_id")["start"].mean()
