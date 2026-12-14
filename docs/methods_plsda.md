@@ -1056,3 +1056,56 @@ scores overlap, and no cut-off solves that. At its Youden cut-off the latent mak
 The good fruit of 2425 have a median latent score of 0.29 against 0.14 in 2526. Single 2526 boxes
 reach that level too (box I 0.31, box O 0.24), so part of the shift can be ordinary variation
 between batches. Figures `26_scores_2526.png` and `26_transfer_2425.png`.
+
+## 25. All rows fitted again on 305 fruit (14 December 2026)
+
+**Why.** The second cut check changed the fruit list from 315 to 305 (`docs/outlier_rule.md`, section
+11). These numbers replace those of sections 7 to 24 for the final rows; the old sections stay as
+the record of 315 fruit. Same folds, centring, scaling and EPO. Runs: `pearlatent.row_curves_run`,
+`final_rows_run`, `epo_stretch_run`, `audit_run`; folder names in `pearlatent.runs`.
+
+**LVs** (Ruben, 14 December 2026, on the new curves): all as before, except Med3D 7 to 4 and
+CT 128³ without EPO 3 to 2. Med3D was chosen on RMSEC, RMSECV and the explained variance:
+
+| Med3D, LVs | RMSEC | RMSECV | X explained | Y explained | Y cross-validated | AUC |
+|---|---|---|---|---|---|---|
+| 4 (chosen) | 0.294 | 0.313 | 93.0 % | 64.2 % | 59.2 % | 0.965 |
+| 6 | 0.274 | 0.307 | 96.3 % | 68.8 % | 60.8 % | 0.962 |
+| 7 (before) | 0.266 | 0.305 | 96.9 % | 70.6 % | 61.4 % | 0.964 |
+| 10 (lowest RMSECV) | 0.249 | 0.299 | 98.0 % | 74.3 % | 63.0 % | 0.958 |
+
+**Final rows**, AUC on `binary_23` with 95 % box bootstrap:
+
+| Row | LVs | AUC, 305 | AUC, 315 | Primary row minus this |
+|---|---|---|---|---|
+| Latent height-radius mean + SD, EPO (primary) | 2 | 0.968 (0.957 to 0.979) | 0.958 | |
+| Med3D | 4 | 0.965 (0.938 to 0.981) | 0.958 (7 LVs) | +0.003 (−0.015 to +0.031) |
+| Tissue features | 7 | 0.953 (0.916 to 0.975) | 0.938 | +0.016 (−0.002 to +0.044) |
+| CT 128³ height-radius mean + SD, EPO | 2 | 0.947 (0.923 to 0.965) | 0.941 | +0.021 (+0.000 to +0.046) |
+| CT 32³ height-radius mean + SD | 3 | 0.946 (0.926 to 0.962) | 0.931 | +0.022 (+0.005 to +0.042) |
+| Latent height-radius mean, EPO | 2 | 0.941 | 0.924 | |
+| CT 32³ height-radius mean | 3 | 0.910 (0.875 to 0.936) | | +0.058 (+0.033 to +0.090) |
+| Latent grid, EPO | 3 | 0.901 | 0.889 | |
+| CT 32³ grid | 5 | 0.851 (0.795 to 0.899) | 0.839 | +0.118 (+0.070 to +0.170) |
+| Random encoder, EPO (control) | 2 | 0.870 (0.811 to 0.910) | 0.861 | +0.098 (+0.060 to +0.156) |
+
+The AUC rose mostly because fruit the models got wrong left the set; it is not a better model. With
+all 346 open fruit, cut ones included, the primary row has AUC 0.957. This is the sensitivity row to
+report beside it.
+
+**By browning grade**, cavity-free, against grade 0 (primary row): grade 1 0.68 (40 fruit), grade 2
+0.94 (18), grade 3 0.99 (29).
+
+**Youden cut-off** of the primary row 0.36 (was 0.33): 110 of 123 bad fruit found (89 %), 14 of 182
+good fruit called bad (8 %). At 0.5: 94 of 123 (76 %) and 4 of 182 (2 %).
+
+**Audit repeated.** EPO on healthy or on all fruit 0.968 both; nested PLS 0.968; ridge, logistic
+regression and SVM within 0.017 of PLS on all six rows, never clearly better; labels shuffled within
+boxes 0.506 (no leak); without browning 3 + cavity 3 0.963. EPO: stretch link +0.19 to +0.04
+(−0.16 to +0.27), AUC +0.003 (−0.005 to +0.012). Browning ≥ 2 without cavity (47) against cavity
+≥ 2 (58): latent 0.79, air fraction alone 0.92. On the 2425 validation fruit the primary row calls
+11 of 32 good fruit bad at the Youden cut-off, as before.
+
+**Not redone yet:** the ResNet-18 runs, the reading of the N-PLS curves (runs on 305 fruit are
+saved), the counterfactuals, and the text of the older notebooks.
+

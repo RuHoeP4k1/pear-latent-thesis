@@ -40,7 +40,7 @@ def _():
     **Question.** Do the results hold when the choices behind them are changed, and is the latent
     compared fairly with the CT?
 
-    **Inputs.** The run `AUDIT_RUN_DIR` of `pearlatent.audit_run`: 315 open 2526 fruit, 20 × 4-fold
+    **Inputs.** The run `AUDIT_RUN_DIR` of `pearlatent.audit_run`: 305 open 2526 fruit, 20 × 4-fold
     box cross-validation, and Hugo's 61 usable 2425 validation fruit. **Outputs.**
     `derived/figures/26_*.png`.
 
@@ -122,12 +122,12 @@ def _(figure_dir, row_predictions, y):
 
 @app.cell
 def _():
-    # (row, with EPO): LVs. The last four chosen by Ruben on the curves above, 14 December 2026.
+    # (row, with EPO): LVs, chosen by Ruben on the curves of the 305 fruit, 14 December 2026.
     CHOSEN_LV = {
-        ("hugo_vae_hr_sd", False): 3,  # saved row, 9 November 2026
-        ("hugo_vae_hr_sd", True): 2,  # final row, 27 November 2026
-        ("ct_32_hr_sd", False): 3,  # final row, 9 November 2026
-        ("ct_128_hr_sd", False): 3,
+        ("hugo_vae_hr_sd", False): 3,  # row without EPO
+        ("hugo_vae_hr_sd", True): 2,  # final row
+        ("ct_32_hr_sd", False): 3,  # final row
+        ("ct_128_hr_sd", False): 2,
         ("ct_128_hr_sd", True): 2,
         ("ct_32_hr_sd", True): 2,
         ("random_init_hr_sd", True): 2,
@@ -250,7 +250,7 @@ def _():
     mo.md(r"""
     ### The same plot for 2526
 
-    The 315 open fruit, each scored by models that never saw its box (mean of 20 repeats). Top:
+    The 305 open fruit, each scored by models that never saw its box (mean of 20 repeats). Top:
     per defective grade. Bottom: per box, to see whether the good fruit of some boxes sit higher,
     as the 2425 fruit do. Dashed: the Youden cut-off. Dash-dotted: 0.5. Dotted: the median of the
     good fruit. The Youden cut-off was chosen on these same scores, so it looks slightly better
@@ -377,11 +377,11 @@ def _(checks, run_dir, y):
             f"{_auc['healthy_stretch_only']:.3f}",
         ),
         (
-            "the 31 faulty volumes kept in (346 fruit)",
+            "the faulty volumes kept in (346 fruit)",
             f"{checks['all_volumes']['auc']:.3f}",
         ),
         (
-            "without browning 3 + cavity 3 (298 fruit)",
+            f"without browning 3 + cavity 3 ({checks['without_b3c3']['fruit']} fruit)",
             f"{checks['without_b3c3']['auc']:.3f}",
         ),
         (
@@ -400,8 +400,8 @@ def _():
     mo.md(r"""
     ## 5. Browning against cavity
 
-    Only fruit with a clear defect: browning ≥ 2 without cavity (50) against cavity ≥ 2, with or
-    without browning (61). An AUC of 0.5 means the model cannot tell which defect it is. Air
+    Only fruit with a clear defect: browning ≥ 2 without cavity against cavity ≥ 2, with or
+    without browning. An AUC of 0.5 means the model cannot tell which defect it is. Air
     fraction: the share of air inside the fruit, one number, no model. No EPO, because there is no
     healthy fruit in this group to fit it on.
     """)

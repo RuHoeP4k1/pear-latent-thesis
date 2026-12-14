@@ -35,29 +35,30 @@ EPO_RUN_DIRS = {
 }
 
 # Audit of the modelling choices (14 December 2026, `pearlatent.audit_run`, notebook 26).
-AUDIT_RUN_DIR = "20261214T122215Z_audit"
+AUDIT_RUN_DIR = "20261214T154751Z_audit"
 
 # PLS-DA on binary_23 with EPO on the measured stretch factor, latent rows only, LVs 3 / 2 / 2
-# chosen by Ruben (27 November 2026, `pearlatent.epo_stretch_run`; methods section 23).
+# chosen by Ruben (27 November 2026, `pearlatent.epo_stretch_run`; methods section 23), fitted
+# again on the 305 fruit of 14 December 2026 (section 25).
 EPO_STRETCH_RUN_DIRS = {
-    "hugo_vae": "20261127T144257Z_plsda_binary23_hugo_vae_epo_stretch",
-    "hugo_vae_hr": "20261127T144314Z_plsda_binary23_hugo_vae_hr_epo_stretch",
-    "hugo_vae_hr_sd": "20261127T144330Z_plsda_binary23_hugo_vae_hr_sd_epo_stretch",
+    "hugo_vae": "20261214T154709Z_plsda_binary23_hugo_vae_epo_stretch",
+    "hugo_vae_hr": "20261214T154724Z_plsda_binary23_hugo_vae_hr_epo_stretch",
+    "hugo_vae_hr_sd": "20261214T154739Z_plsda_binary23_hugo_vae_hr_sd_epo_stretch",
 }
 
-# The PLS-DA runs on binary_23 in use (folders under `results_dir`, saved 3 November 2026 by
-# notebook 08; `docs/methods_plsda.md`, section 7). Notebook 10 compares them.
+# The PLS-DA runs on binary_23 in use, without EPO (folders under `results_dir`), on the 305 open
+# fruit after the second cut check, LVs confirmed by Ruben, Med3D 7 to 4 (14 December 2026,
+# `pearlatent.final_rows_run`; `docs/methods_plsda.md`, section 25). The runs on the 315 fruit of
+# October are in the git history of this file.
 PLSDA_BINARY23_RUN_DIRS = {
-    "hugo_vae": "20261103T101426Z_plsda_binary23_hugo_vae",
-    "ct_32": "20261103T101429Z_plsda_binary23_ct_32",
-    "tissue_features": "20261103T100917Z_plsda_binary23_tissue_features",
-    "med3d": "20261103T100914Z_plsda_binary23_med3d",
-    # Height-radius rows, 3 LVs each (Ruben, 7 November 2026).
-    "hugo_vae_hr": "20261107T165738Z_plsda_binary23_hugo_vae_hr",
-    "ct_32_hr": "20261107T165755Z_plsda_binary23_ct_32_hr",
-    # Height-radius bins with the SD of each bin, 3 LVs each (Ruben, 9 November 2026).
-    "hugo_vae_hr_sd": "20261109T173414Z_plsda_binary23_hugo_vae_hr_sd",
-    "ct_32_hr_sd": "20261109T173415Z_plsda_binary23_ct_32_hr_sd",
+    "hugo_vae": "20261214T154641Z_plsda_binary23_hugo_vae",
+    "ct_32": "20261214T154642Z_plsda_binary23_ct_32",
+    "tissue_features": "20261214T154643Z_plsda_binary23_tissue_features",
+    "med3d": "20261214T154644Z_plsda_binary23_med3d",
+    "hugo_vae_hr": "20261214T154645Z_plsda_binary23_hugo_vae_hr",
+    "ct_32_hr": "20261214T154645Z_plsda_binary23_ct_32_hr",
+    "hugo_vae_hr_sd": "20261214T154646Z_plsda_binary23_hugo_vae_hr_sd",
+    "ct_32_hr_sd": "20261214T154647Z_plsda_binary23_ct_32_hr_sd",
 }
 
 
