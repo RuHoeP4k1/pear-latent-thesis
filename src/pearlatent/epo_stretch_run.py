@@ -28,12 +28,13 @@ import polars as pl
 LATENT_ROWS = ("hugo_vae", "hugo_vae_hr", "hugo_vae_hr_sd")
 # LVs of the final latent rows with EPO: Ruben, 27 November 2026, by eye at the elbow of the
 # mean RMSECV curves with EPO (notebook 24, section D), before any test box is opened.
+# Kept on the curves of the new fruit list (305 fruit, Ruben, 14 December 2026).
 # None = the LVs chosen for the row without EPO (the first runs of 27 November).
 FINAL_N_LV = {"hugo_vae": 3, "hugo_vae_hr": 2, "hugo_vae_hr_sd": 2}
 
 
 def model_fruit(cfg) -> pl.DataFrame:
-    """The 315 open 2526 fruit of the saved rows (notebook 08), with stretch and real size."""
+    """The open 2526 fruit of the saved rows (305 since 14 December 2026), with stretch and real size."""
     from pearlatent.fruit_table import drop_faulty_volumes, open_fruit
     from pearlatent.runs import REAL_SIZE_RUN_DIR
 
@@ -179,7 +180,7 @@ def main() -> None:
                 "base_run": PLSDA_BINARY23_RUN_DIRS[row],
                 "n_fruit": table.height,
                 "n_lv": n_lv,
-                "n_lv_rule": "Ruben, 27 November 2026, elbow of the RMSECV curve with EPO",
+                "n_lv_rule": "Ruben, elbow of the RMSECV curve with EPO; confirmed 14 December 2026",
                 "base_n_lv": base_n_lv,
                 "epo": "stretch direction at equal real volume, healthy training fruit, per fold",
                 "scale": False,

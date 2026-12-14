@@ -1,6 +1,6 @@
 """Run the audit of 14 December 2026 on the open boxes and save every prediction.
 
-Same 315 open 2526 fruit, same 20 × 4 box folds and same centring as the final rows; the sealed
+The open 2526 fruit of the current list (305 since the cut check of 14 December), same 20 × 4 box folds and same centring as the final rows; the sealed
 fruit are not loaded. No choice is made here: the latent variables (LVs) of the new rows are
 chosen by Ruben on the curves in notebook 26.
 
@@ -8,7 +8,7 @@ Written to `results/<run_id>_audit/`:
 
 | File | What |
 |---|---|
-| `fruit.parquet` | the 315 fruit, in the order of every array: grades, box, size, air fraction |
+| `fruit.parquet` | the fruit, in the order of every array: grades, box, size, air fraction |
 | `rows/<row>__<plain or epo>.npy` | predictions (repeat, fruit, 1 to 15 LVs), `binary_23` |
 | `classifiers.parquet`, `settings.parquet` | nested PLS, ridge, logistic, SVM on six rows |
 | `epo_variants.parquet` | the final latent row with the EPO direction fitted in four ways |
@@ -37,14 +37,14 @@ GRID_ROWS = (
     "ct_32",
     "random_init",
 )
-# The final rows: LVs, scaling and EPO as saved (`docs/methods_plsda.md`, section 23).
+# The final rows: LVs, scaling and EPO as saved (`docs/methods_plsda.md`, section 25).
 FINAL_ROWS = {
     "hugo_vae_hr_sd": (2, False, True),
     "hugo_vae": (3, False, True),
     "ct_32_hr_sd": (3, False, False),
     "ct_32": (5, False, False),
     "tissue_features": (7, True, False),
-    "med3d": (7, True, False),
+    "med3d": (4, True, False),
 }
 PRIMARY = "hugo_vae_hr_sd"
 N_SHUFFLES = 100
