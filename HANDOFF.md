@@ -5,6 +5,24 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
 
 ## Current state
 
+**To do, Ruben (14 December 2026, audit session)**
+1. [ ] Read and approve `docs/audit_2026-12-14.md` (what the thesis can and cannot say).
+2. [ ] Read and approve `docs/sealed_test_protocol.md`. Boxes F, J, M stay closed until then.
+3. [ ] Workstation: copy `derived/workstation_bundle/derived/volume_decisions.csv` over the old one,
+   when no run is active; the run must print `without faulty volumes: 305`. Final ResNet runs again.
+4. [ ] Tell the counterfactual session: 305 fruit, use the runs in `pearlatent.runs`.
+5. [ ] Hugo's answers (mail of 14 December): grades of E21, H06, G14; original lengths of 2425;
+   generated pears; public repository. A changed grade means a rerun.
+
+**To do, Claude, after that:** sealed test script, rehearsed on open boxes; cut check sheets of the
+sealed fruit (no grades); repository clean-up, once no other session is active (tag first; details:
+`~/.claude/plans/ok-a-parallell-session-enumerated-cascade-of-24722b53-3cf5-4988-b9db-a1f46baaa100.md`,
+part B); older notebooks still describe 315 fruit.
+
+**State:** 305 open 2526 fruit since the second cut check (`docs/outlier_rule.md`, section 11). Final
+rows: `docs/methods_plsda.md`, section 25 (latent 0.968, Med3D 0.965 at 4 LVs). The title stays
+(Ruben). N-PLS core-crop and rotation checks and the deviation map are dropped. What follows is older.
+
 - **Date:** 2026-12-09 (Mac + workstation 03173)
 - **Workstation ready (9 December):** 03173 runs **Windows**, Remote Desktop via the ICTS RDP
   proxy (new connection file each time; no VPN switching while connected). `D:\Ruben\`
