@@ -365,7 +365,7 @@ def check_training_step(
 
 def main(argv: list[str] | None = None) -> int:
     from pearlatent.config import load_config
-    from pearlatent.device import get_device, seed_everything
+    from pearlatent.device import get_device, limit_gpu_memory, seed_everything
     from pearlatent.resnet_baseline import (
         HUGO_DEFAULTS,
         N_VALIDATION_BOXES,
@@ -394,6 +394,7 @@ def main(argv: list[str] | None = None) -> int:
     faulthandler.dump_traceback_later(WATCHDOG_S, exit=True)
     cfg = load_config()
     device = get_device(args.device or cfg.compute("device", "auto"))
+    limit_gpu_memory(device)  # as in the training run
     num_workers = (
         args.num_workers
         if args.num_workers is not None

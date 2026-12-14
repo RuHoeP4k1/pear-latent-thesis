@@ -56,6 +56,25 @@ def describe_device(preference: str = "auto") -> DeviceInfo:
     )
 
 
+# Share of the GPU memory PyTorch may hold: 5.5 of the 8 GB of the workstation GPU. Windows uses
+# about 1.7 GB, and training needs 4.4 GB. Measured on 14 December 2026 (augmented training step,
+# batch 16): no limit 1.52 s, 0.69 gives 0.71 s, 0.60 runs out of memory.
+GPU_MEMORY_FRACTION = 0.69
+
+
+def limit_gpu_memory(device: str, fraction: float = GPU_MEMORY_FRACTION) -> None:
+    """Cap the memory PyTorch holds on the GPU; does nothing on another device.
+
+    PyTorch keeps freed memory for reuse and without a limit grew to the full 8 GB; Windows then
+    moves data to the much slower system memory instead of giving an error. At the limit PyTorch
+    first gives its unused memory back. Results do not change, only speed.
+    """
+    import torch
+
+    if device == "cuda":
+        torch.cuda.set_per_process_memory_fraction(fraction)
+
+
 def seed_everything(seed: int, deterministic: bool = False) -> None:
     """Seed Python, NumPy and PyTorch. `deterministic=True` trades speed for bitwise repeatability."""
     import torch

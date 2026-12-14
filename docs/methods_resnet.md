@@ -341,6 +341,12 @@ Everything else as run 1: fruit, folds, validation boxes, network, optimiser, at
 epochs, patience 20, first epoch kept 11. Run 2 uses the same recipe, so runs 1 and 2 still
 differ only in the label and the last layer.
 
+Memory on 03173 (14 December 2026): the first start of this recipe stalled (no epoch in 9
+minutes). PyTorch held up to 8.0 GB although a step needs 4.4 GB. Two changes, neither of which
+changes the calculation: augmentation one fruit at a time, and a limit of 0.69 of the GPU memory
+(`pearlatent.device.limit_gpu_memory`; augmented step 1.52 s without, 0.71 s with, same loss).
+The folder `20261214T104456Z_resnet18_binary23_bn_aug` is that stopped start, not a result.
+
 Seeds: seed 369 first. `--seed 370` and `--seed 371` change the start weights, batch order and
 augmentation, not the validation boxes. Whether they are run depends on GPU time, not on the
 score of the first seed; each seed is reported by itself, with the spread.

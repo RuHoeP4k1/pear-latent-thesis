@@ -60,6 +60,8 @@ SEED = 369
 N_VALIDATION_BOXES = 2
 FOLD_REPEAT = 1  # the one partition the ResNet gets (docs/cv_explained.md section 5)
 
+TEST_BATCH_SIZE = 4
+
 # Ranges of Hugo's `--augment`, used only with our `--augment` (see `augment_batch`).
 AUGMENT_DEGREES = 20.0
 AUGMENT_SCALE = 0.1
@@ -784,7 +786,12 @@ def main(argv: list[str] | None = None) -> None:
     import torch
 
     from pearlatent.config import load_config
-    from pearlatent.device import get_device, seed_everything
+    from pearlatent.device import (
+        GPU_MEMORY_FRACTION,
+        get_device,
+        limit_gpu_memory,
+        seed_everything,
+    )
     from pearlatent.runs import new_run_dir, write_run_record
 
     args = parse_args(argv)
@@ -798,6 +805,7 @@ def main(argv: list[str] | None = None) -> None:
     }
     cfg = load_config()
     device = get_device(args.device or cfg.compute("device", "auto"))
+    limit_gpu_memory(device)
     num_workers = (
         args.num_workers
         if args.num_workers is not None
@@ -840,6 +848,7 @@ def main(argv: list[str] | None = None) -> None:
             "max_fruit_per_box": args.max_fruit_per_box,
             "fruit": fruit.height,
             "device": device,
+            "gpu_memory_fraction": GPU_MEMORY_FRACTION if device == "cuda" else None,
             "num_workers": num_workers,
             "hugo_commit": PINNED_COMMIT,
             "target": target,
@@ -900,7 +909,9 @@ def main(argv: list[str] | None = None) -> None:
         test_rows = part.filter(pl.col("role") == "test")
         loader = torch.utils.data.DataLoader(
             dataset(test_rows),
-            batch_size=settings["batch_size"],
+            # Small batches: this pass is in float32, which needs twice the memory of training's
+            # mixed precision. The prediction of a fruit does not depend on its batch.
+            batch_size=TEST_BATCH_SIZE,
             shuffle=False,
             num_workers=num_workers,
         )
