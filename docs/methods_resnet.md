@@ -290,6 +290,61 @@ Smoke runs on the Mac CPU (1 epoch; numbers meaningless, only that the code runs
 Full runs: none yet. Workstation 03173 preflight (9 December 2026): at most 0.5 hours (run 1)
 and 0.6 hours (run 2) with `--amp` (section 6a).
 
+## 11a. Cause of the loss spikes in run 1 (14 December 2026)
+
+**Seen in run 1** (`20261209T174939Z_resnet18_binary23`, pooled AUC 0.891; per fold 0.897,
+0.839, 0.935, 0.929): the validation loss jumps between epochs (fold 4: 0.30 at epoch 17, 7.93
+at epoch 18, 0.32 at epoch 19), so the epoch that is kept depends partly on luck.
+
+**Check** (`pearlatent.resnet_bn_check`, run `20261214T100624Z_resnet18_bn_check` on 03173):
+fold 2 trained again, 46 epochs, settings and seed of run 1. After every epoch the validation
+loss was measured twice with the same weights: with the batch normalisation averages stored
+during training, and with averages recomputed over the training fruit. Validation boxes D and E
+(50 fruit); test boxes not loaded. Rule fixed before the run: spike = stored loss above 1.5
+from epoch 11 on; removed = recomputed loss below 1.0 in that epoch.
+
+| Epochs 11 to 46 | Stored averages (run 1) | Recomputed averages |
+|---|---|---|
+| Spikes | 7 | 0 (all 7 removed) |
+| Median validation loss | 0.495 | 0.247 |
+| Lowest validation loss | 0.229 | 0.180 |
+
+**Conclusion.** The stored averages cause the spikes. Example, epoch 43: loss 10.90 stored,
+0.29 recomputed, same weights. A smaller part is in the weights: at epochs 33 and 42 the
+recomputed AUC also drops (0.767 and 0.807, against 0.89 to 0.98 in the other epochs). In most
+epochs the AUC is nearly the same both ways, so the fix makes the probabilities and the choice of epoch
+steadier; it need not raise the AUC much. One fold, one seed.
+
+With recomputed averages the loss rises slowly after about epoch 30 (about 0.20 before, 0.30
+after) while the training loss stays near 0.01 to 0.03: overfitting.
+
+## 11b. Second recipe: recomputed averages and augmentation (Ruben, 14 December 2026)
+
+Fixed after seeing run 1 overfit and spike; run 1 stays as the row "Hugo's defaults" and both
+are reported. Changed against run 1:
+
+1. `--recompute-bn`: after every epoch the batch normalisation averages are recomputed over the
+   training fruit (batches of 16, plain mean, no weight update). This copy is validated, kept
+   if it is the best, and predicts the test boxes. Early stopping so uses the recomputed loss.
+2. `--augment`, training fruit only, drawn anew every epoch: flip with probability 1/2 along
+   each of the two axes perpendicular to the stem, rotation up to 20 degrees about each axis,
+   size 0.9 to 1.1. These are the ranges of Hugo's `--augment`. His random intensity change
+   (gamma, 0.5 becomes 0.43 to 0.57) is left out: browning is itself a small density shift.
+   Computed with PyTorch on the GPU (`augment_batch`), not with torchio. The averages of
+   point 1 are computed on the fruit without augmentation, as the validation and test fruit are.
+
+Checked on 48 random open fruit (14 December 2026): the share of tissue (voxels above 0.2)
+that leaves the volume is 0.0 % in the median and 1.4 % at most. Limit: linear interpolation
+smooths the augmented fruit slightly; validation and test fruit are not smoothed.
+
+Everything else as run 1: fruit, folds, validation boxes, network, optimiser, at most 100
+epochs, patience 20, first epoch kept 11. Run 2 uses the same recipe, so runs 1 and 2 still
+differ only in the label and the last layer.
+
+Seeds: seed 369 first. `--seed 370` and `--seed 371` change the start weights, batch order and
+augmentation, not the validation boxes. Whether they are run depends on GPU time, not on the
+score of the first seed; each seed is reported by itself, with the spread.
+
 ## 12. Limits and open points
 
 - One partition: the score depends on which boxes share a fold; the spread across repeats that
@@ -317,3 +372,4 @@ and 0.6 hours (run 2) with `--amp` (section 6a).
 | 27 Nov 2026 | Early stopping on 2 whole validation boxes per fold (nested), not on the cross-validation curve | Ruben |
 | 28 Nov 2026 | Sealed test: one network trained on the 12 open boxes (2 as validation boxes), not the 4 fold networks | Ruben |
 | 9 Dec 2026 | Full runs with mixed precision (`--amp`) and a gradient scaler: float32 at batch 16 does not fit in the 8 GB of the workstation GPU (section 6a) | Ruben |
+| 14 Dec 2026 | Second recipe beside run 1: recomputed batch normalisation averages and augmentation without intensity change (section 11b); run 2 uses it too; one seed first | Ruben |

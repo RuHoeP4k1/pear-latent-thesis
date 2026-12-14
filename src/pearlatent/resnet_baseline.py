@@ -29,7 +29,7 @@ Design (charter, Methods; `docs/cv_explained.md` section 5):
    metrics as the ordinal step, and the binary_23 AUC from P(>= 2) beside run 1.
 
 Input: each volume min-max scaled to [0, 1], as Hugo's `utils/volumes.py` (`scale_minmax`).
-No augmentation (Hugo's `--augment` needs torchio and is off by default) and no pseudo-labels
+No augmentation by default (Hugo's is off by default too; ours: `--augment`) and no pseudo-labels
 (his `--unlabeled_dir` is optional; we have no unlabeled fruit in this design).
 
 Run: `uv run python -m pearlatent.resnet_baseline` (full run, GPU). Smoke run on a laptop:
@@ -58,6 +58,10 @@ SEED = 369
 # 1 box (about 26 fruit) gives a validation loss too noisy to stop on.
 N_VALIDATION_BOXES = 2
 FOLD_REPEAT = 1  # the one partition the ResNet gets (docs/cv_explained.md section 5)
+
+# Ranges of Hugo's `--augment`, used only with our `--augment` (see `augment_batch`).
+AUGMENT_DEGREES = 20.0
+AUGMENT_SCALE = 0.1
 
 # Hugo's defaults in train_clf_3d.py (183112f).
 HUGO_DEFAULTS = {
@@ -201,6 +205,23 @@ class VolumeDataset:
         return x, torch.tensor(self.labels[index], dtype=torch.long)
 
 
+class InMemory:
+    """All (volume, label) pairs of a dataset read once and kept in memory.
+
+    With `--recompute-bn` every epoch passes over the training fruit twice, so reading from
+    disk each time would dominate the run time. About 8 MB per fruit, 2 GB for one fold.
+    """
+
+    def __init__(self, dataset):
+        self.items = [dataset[i] for i in range(len(dataset))]
+
+    def __len__(self) -> int:
+        return len(self.items)
+
+    def __getitem__(self, index: int):
+        return self.items[index]
+
+
 # ---------------------------------------------------------------------------
 # Model and training
 # ---------------------------------------------------------------------------
@@ -318,6 +339,75 @@ def grade_probabilities(at_least: np.ndarray) -> np.ndarray:
     return padded[:, :-1] - padded[:, 1:]
 
 
+def random_affine(n: int, degrees: float, scale: float):
+    """n random 3 x 4 matrices for `augment_batch`: flips, rotation and scaling.
+
+    Drawn per fruit: an angle in [-degrees, degrees] about each of the three axes, one scale
+    in [1 - scale, 1 + scale] for all directions, and a flip with probability 1/2 along each of
+    the two axes perpendicular to the stem (never along the stem).
+    """
+    import torch
+
+    angle = (2 * torch.rand(n, 3) - 1) * np.deg2rad(degrees)
+    size = 1 + (2 * torch.rand(n) - 1) * scale
+    cos, sin = torch.cos(angle), torch.sin(angle)
+    rotation = torch.eye(3).repeat(n, 1, 1)
+    for axis, (i, j) in enumerate(((1, 2), (0, 2), (0, 1))):
+        one = torch.eye(3).repeat(n, 1, 1)
+        one[:, i, i] = one[:, j, j] = cos[:, axis]
+        one[:, i, j], one[:, j, i] = -sin[:, axis], sin[:, axis]
+        rotation = rotation @ one
+    # PyTorch orders these coordinates (third, second, first array axis). The stem is the third
+    # array axis, so coordinate 0 is the stem: its sign stays +1.
+    flip = torch.ones(n, 3)
+    flip[:, 1:] = torch.where(torch.rand(n, 2) < 0.5, -1.0, 1.0)
+    # The matrix says where each output voxel is read in the input: dividing by the size
+    # makes a fruit with size 1.1 look 10 % larger.
+    matrix = flip[:, :, None] * rotation / size[:, None, None]
+    return torch.cat([matrix, torch.zeros(n, 3, 1)], dim=2)
+
+
+def augment_batch(x):
+    """A randomly flipped, rotated and scaled version of every volume in the batch.
+
+    In and out: (fruit, 1, D, H, W). The ranges are those of Hugo's `--augment` (torchio,
+    train_clf_3d.py at 183112f): rotation up to 20 degrees, size 0.9 to 1.1, flips along the
+    two axes perpendicular to the stem. His random intensity change (gamma) is left out:
+    browning is itself a small density shift (Ruben, 14 December 2026). Computed with PyTorch
+    on the GPU instead of torchio, which works per volume on the processor. Linear interpolation;
+    outside the volume is 0, the minimum after scaling to [0, 1].
+    """
+    import torch
+
+    matrix = random_affine(len(x), AUGMENT_DEGREES, AUGMENT_SCALE).to(x.device)
+    grid = torch.nn.functional.affine_grid(matrix, x.shape, align_corners=False)
+    return torch.nn.functional.grid_sample(
+        x, grid, mode="bilinear", padding_mode="zeros", align_corners=False
+    )
+
+
+def recompute_batchnorm(model, loader, device: str, amp: bool):
+    """A copy of `model` whose batch normalisation averages come from one pass over `loader`.
+
+    The weights are the same; `model` itself is not touched. momentum = None makes PyTorch
+    store the plain mean over the batches instead of a mean that favours the last ones.
+    Use a shuffled loader: batches of one box would give the wrong spread.
+    """
+    import torch
+
+    fresh = copy.deepcopy(model)
+    for module in fresh.modules():
+        if isinstance(module, torch.nn.modules.batchnorm._BatchNorm):
+            module.reset_running_stats()
+            module.momentum = None
+    fresh.train()  # only in training mode are the averages updated
+    with torch.no_grad():  # no gradients, so no weight changes
+        for x, _ in loader:
+            with torch.autocast("cuda", enabled=amp and device == "cuda"):
+                fresh(x.to(device))
+    return fresh.eval()
+
+
 def run_epoch(
     model,
     loader,
@@ -327,6 +417,7 @@ def run_epoch(
     amp: bool = False,
     target: str = "binary",
     scaler=None,
+    augment=None,
 ) -> dict:
     """One pass over `loader`; trains when `optimizer` is given, otherwise only evaluates.
 
@@ -335,6 +426,8 @@ def run_epoch(
     by a large factor before the backward pass and divides the gradients by it again before
     the update; it lowers the factor when gradients overflow and skips that step. A disabled
     scaler (float32, or no GPU) changes nothing. None means a plain backward pass.
+
+    `augment` (a function on a batch, for example `augment_batch`) is applied only when training.
 
     Out: mean loss over the volumes, the output probabilities (`output_probabilities`) and the
     label of every volume in loader order (the loader of an evaluation pass must not shuffle).
@@ -348,6 +441,8 @@ def run_epoch(
     probabilities, labels = [], []
     for x, y in loader:
         x, y = x.to(device), y.to(device)
+        if training and augment is not None:
+            x = augment(x)
         with torch.set_grad_enabled(training):
             with torch.autocast("cuda", enabled=use_amp):
                 logits = model(x)
@@ -397,6 +492,12 @@ def train_one_fold(
     Best model = lowest validation loss after `min_epochs`; training stops after
     `early_stop_patience` epochs without a lower validation loss (Hugo's rule). Every epoch is
     written to `log_path` (CSV); the validation AUC there is on binary_23 for both runs.
+
+    Two optional settings, both off in run 1 (Ruben, 14 December 2026):
+    `augment`: `augment_batch` on the training batches.
+    `recompute_bn`: after every epoch the batch normalisation averages are computed afresh over
+    the training fruit without augmentation (as the validation and test fruit are), and that
+    copy is validated and kept. Cause and check: docs/methods_resnet.md section 11a.
     Out: the model with the best weights loaded, and its epoch.
     """
     import torch
@@ -433,6 +534,16 @@ def train_one_fold(
         pin_memory=pin,
     )
 
+    # Full batches only, so each counts equally in the recomputed averages.
+    average_loader = DataLoader(
+        data["train"],
+        batch_size=settings["batch_size"],
+        shuffle=True,
+        drop_last=True,
+        num_workers=num_workers,
+    )
+    augment = augment_batch if settings.get("augment") else None
+
     best_loss, best_epoch, best_state, waited = np.inf, 0, None, 0
     with open(log_path, "w", newline="") as f:
         csv.writer(f).writerow(
@@ -448,9 +559,22 @@ def train_one_fold(
             settings["amp"],
             target,
             scaler,
+            augment,
         )
+        # The network that is validated and may be kept; training goes on with `model`.
+        candidate = model
+        if settings.get("recompute_bn"):
+            candidate = recompute_batchnorm(
+                model, average_loader, device, settings["amp"]
+            )
         validation = run_epoch(
-            model, validation_loader, criterion, device, None, settings["amp"], target
+            candidate,
+            validation_loader,
+            criterion,
+            device,
+            None,
+            settings["amp"],
+            target,
         )
         lr = scheduler.get_last_lr()[0]
         scheduler.step()
@@ -470,7 +594,7 @@ def train_one_fold(
             continue
         if validation["loss"] < best_loss:
             best_loss, best_epoch, waited = validation["loss"], epoch, 0
-            best_state = copy.deepcopy(model.state_dict())
+            best_state = copy.deepcopy(candidate.state_dict())
         else:
             waited += 1
             if waited >= settings["early_stop_patience"]:
@@ -478,7 +602,7 @@ def train_one_fold(
                 break
     if best_state is None:
         # The run ended before `min_epochs` (a smoke run): keep the last epoch.
-        return model, epoch
+        return candidate, epoch
     model.load_state_dict(best_state)
     return model, best_epoch
 
@@ -624,6 +748,20 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--device", type=str, default=None, help="default: device in config"
     )
     parser.add_argument("--amp", action="store_true", help="mixed precision on CUDA")
+    parser.add_argument(
+        "--augment", action="store_true", help="flip, rotate, scale the training fruit"
+    )
+    parser.add_argument(
+        "--recompute-bn",
+        action="store_true",
+        help="recompute the batch normalisation averages after every epoch",
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=SEED,
+        help="start weights, batch order, augmentation; the validation boxes stay those of 369",
+    )
     for name, value in HUGO_DEFAULTS.items():
         parser.add_argument(
             f"--{name.replace('_', '-')}", type=type(value), default=value
@@ -642,7 +780,11 @@ def main(argv: list[str] | None = None) -> None:
     if args.ordinal_for:
         ordinal_for_run(Path(args.ordinal_for))
         return
-    settings = {name: getattr(args, name) for name in HUGO_DEFAULTS} | {"amp": args.amp}
+    settings = {name: getattr(args, name) for name in HUGO_DEFAULTS} | {
+        "amp": args.amp,
+        "augment": args.augment,
+        "recompute_bn": args.recompute_bn,
+    }
     cfg = load_config()
     device = get_device(args.device or cfg.compute("device", "auto"))
     num_workers = (
@@ -668,12 +810,19 @@ def main(argv: list[str] | None = None) -> None:
 
     target = args.target
     run_name = {"binary": "resnet18_binary23", "grades": "resnet18_grades"}[target]
+    run_name += "_bn" if args.recompute_bn else ""
+    run_name += "_aug" if args.augment else ""
+    run_name += f"_seed{args.seed}" if args.seed != SEED else ""
     run_name += "_smoke" if args.max_fruit_per_box else ""
     run_dir = new_run_dir(cfg.path("results_dir"), run_name)
     write_run_record(
         run_dir,
         {
-            "seed": SEED,
+            "seed": args.seed,
+            "validation_box_seed": SEED,
+            "augment_ranges": {"degrees": AUGMENT_DEGREES, "scale": AUGMENT_SCALE}
+            if args.augment
+            else None,
             "fold_repeat": FOLD_REPEAT,
             "n_validation_boxes": N_VALIDATION_BOXES,
             "folds": folds,
@@ -716,17 +865,22 @@ def main(argv: list[str] | None = None) -> None:
             f"{sorted(part.filter(pl.col('role') == 'test')['box'].unique().to_list())}"
         )
         # Same seed in every fold, so a fold's result does not depend on which folds ran before.
-        seed_everything(SEED)
+        seed_everything(args.seed)
         data = {
             r: dataset(part.filter(pl.col("role") == r))
             for r in ("train", "validation")
         }
+        workers = num_workers
+        if args.recompute_bn:
+            print("  reading the training and validation fruit into memory", flush=True)
+            data = {role: InMemory(one) for role, one in data.items()}
+            workers = 0  # nothing left to read from disk
         model, best_epoch = train_one_fold(
             ResNet3D,
             data,
             settings,
             device,
-            num_workers,
+            workers,
             run_dir / f"log_fold{fold}.csv",
             target,
         )

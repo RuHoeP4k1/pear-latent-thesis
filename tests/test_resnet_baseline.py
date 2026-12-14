@@ -315,3 +315,76 @@ def test_disabled_gradient_scaler_changes_nothing():
 
     disabled = torch.amp.GradScaler("cuda", enabled=False)
     assert torch.equal(train(None), train(disabled))
+
+
+def _scaled_identity(monkeypatch, matrix):
+    import pearlatent.resnet_baseline as baseline
+
+    torch = pytest.importorskip("torch")
+    full = torch.cat([matrix, torch.zeros(3, 1)], dim=1)[None]
+    monkeypatch.setattr(baseline, "random_affine", lambda n, d, s: full.repeat(n, 1, 1))
+    return baseline.augment_batch
+
+
+def test_augment_flips_never_turn_the_stem_around(monkeypatch):
+    """Coordinate 0 is the stem (third array axis); coordinates 1 and 2 are the other two."""
+    torch = pytest.importorskip("torch")
+    from pearlatent.resnet_baseline import random_affine
+
+    torch.manual_seed(0)
+    flips = random_affine(200, 0.0, 0.0)[
+        :, :, :3
+    ]  # no rotation, no scaling: only flips
+    diagonal = torch.diagonal(flips, dim1=1, dim2=2)
+    assert (diagonal[:, 0] == 1).all()
+    assert set(diagonal[:, 1].tolist()) == set(diagonal[:, 2].tolist()) == {-1.0, 1.0}
+
+    x = torch.rand(2, 1, 8, 8, 8)
+    augment = _scaled_identity(monkeypatch, torch.diag(torch.tensor([1.0, -1.0, 1.0])))
+    torch.testing.assert_close(augment(x), x.flip(3))  # second array axis, not the stem
+
+
+def test_augment_rotation_is_a_rotation_within_the_ranges():
+    torch = pytest.importorskip("torch")
+    from pearlatent.resnet_baseline import random_affine
+
+    torch.manual_seed(0)
+    m = random_affine(500, 20.0, 0.1)[:, :, :3]
+    size = 1 / torch.linalg.det(m).abs() ** (1 / 3)
+    assert 0.9 <= size.min() < 0.92 and 1.08 < size.max() <= 1.1
+    unit = m * size[:, None, None]
+    torch.testing.assert_close(
+        unit @ unit.transpose(1, 2), torch.eye(3).repeat(500, 1, 1), atol=1e-5, rtol=0
+    )
+
+
+def test_train_one_fold_with_augmentation_and_recomputed_averages(tmp_path):
+    """The kept network predicts with the recomputed averages: its saved loss is reproduced."""
+    torch = pytest.importorskip("torch")
+    from pearlatent.resnet_baseline import import_hugo_resnet, run_epoch, train_one_fold
+
+    ResNet3D = import_hugo_resnet(_hugo_repo())
+    torch.manual_seed(0)
+    data = {
+        role: [(torch.rand(1, 16, 16, 16), torch.tensor(i % 2)) for i in range(n)]
+        for role, n in (("train", 10), ("validation", 6))
+    }
+    settings = {
+        "base_channels": 4,
+        "dropout": 0.2,
+        "epochs": 4,
+        "batch_size": 4,
+        "lr": 1e-3,
+        "weight_decay": 0.0,
+        "early_stop_patience": 9,
+        "min_epochs": 0,
+        "amp": False,
+        "augment": True,
+        "recompute_bn": True,
+    }
+    log = tmp_path / "log.csv"
+    model, best = train_one_fold(ResNet3D, data, settings, "cpu", 0, log)
+    loader = torch.utils.data.DataLoader(data["validation"], batch_size=4)
+    again = run_epoch(model, loader, torch.nn.CrossEntropyLoss(), "cpu")
+    saved = pl.read_csv(log).filter(pl.col("epoch") == best)["validation_loss"][0]
+    assert again["loss"] == pytest.approx(saved, rel=1e-5)

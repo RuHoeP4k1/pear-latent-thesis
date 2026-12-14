@@ -55,19 +55,32 @@ uv run --no-sync python -m pearlatent.resnet_bn_check --amp 2>&1 | Tee-Object -F
 Get-Content bn_check.log | Set-Clipboard
 ```
 
-## 6. Run 2 (at most about 40 minutes)
+## 6. Runs with the second recipe (14 December 2026; `docs/methods_resnet.md` section 11b)
+
+One at a time, in this order. Run 2 without `--recompute-bn --augment` is no longer planned.
+
+A. Run 1, second recipe, seed 369:
 
 ```powershell
-cd D:\Ruben\pear-latent-thesis
-uv run python -m pearlatent.resnet_baseline --target grades --amp 2>&1 | Tee-Object -FilePath resnet_run2.log
+uv run --no-sync python -m pearlatent.resnet_baseline --amp --recompute-bn --augment 2>&1 | Tee-Object -FilePath run1_recipe2.log
 ```
 
-When it is done: `Get-Content resnet_run2.log -Tail 30` and send the output to Claude.
+B. Run 2 (grades), second recipe, seed 369:
+
+```powershell
+uv run --no-sync python -m pearlatent.resnet_baseline --target grades --amp --recompute-bn --augment 2>&1 | Tee-Object -FilePath run2_recipe2.log
+```
+
+C. Two more seeds of A, only if the GPU is free (for example overnight):
+
+```powershell
+foreach ($s in 370, 371) { uv run --no-sync python -m pearlatent.resnet_baseline --amp --recompute-bn --augment --seed $s 2>&1 | Tee-Object -FilePath "run1_recipe2_seed$s.log" }
+```
 
 ## 7. Check of the Windows ordinal error (1 minute, while nothing else runs)
 
 ```powershell
-uv run pytest -q tests/test_ordinal.py
+uv run --no-sync python -m pytest -q tests/test_ordinal.py
 ```
 
 Send the output to Claude.

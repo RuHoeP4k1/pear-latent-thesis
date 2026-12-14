@@ -29,7 +29,6 @@ Run: `uv run --no-sync python -m pearlatent.resnet_bn_check --amp`
 from __future__ import annotations
 
 import argparse
-import copy
 import time
 
 import numpy as np
@@ -38,6 +37,7 @@ import polars as pl
 from pearlatent.resnet_baseline import (
     HUGO_DEFAULTS,
     SEED,
+    InMemory,
     VolumeDataset,
     build_model,
     check_fold_plan,
@@ -45,6 +45,7 @@ from pearlatent.resnet_baseline import (
     fold_plan,
     import_hugo_resnet,
     read_outer_folds,
+    recompute_batchnorm,
     resnet_fruit,
     run_epoch,
     safe_auc,
@@ -54,45 +55,6 @@ from pearlatent.splits import assert_no_group_leakage
 FIRST_EPOCH = 11  # run 1 could not keep an earlier epoch (`min_epochs` = 10)
 SPIKE_LOSS = 1.5  # stored loss above this = spike (the grey bands in the plot of run 1)
 REMOVED_LOSS = 1.0  # recomputed loss below this = the spike is gone
-
-
-class InMemory:
-    """All (volume, label) pairs of a dataset read once and kept in memory.
-
-    Every epoch here passes over the fruit more often than run 1, so reading from disk each
-    time would dominate the run time. About 8 MB per fruit, 2 GB for one fold.
-    """
-
-    def __init__(self, dataset):
-        self.items = [dataset[i] for i in range(len(dataset))]
-
-    def __len__(self) -> int:
-        return len(self.items)
-
-    def __getitem__(self, index: int):
-        return self.items[index]
-
-
-def recompute_batchnorm(model, loader, device: str, amp: bool):
-    """A copy of `model` whose batch normalisation averages come from one pass over `loader`.
-
-    The weights are the same; `model` itself is not touched. momentum = None makes PyTorch
-    store the plain mean over the batches instead of a mean that favours the last ones.
-    Use a shuffled loader: batches of one box would give the wrong spread.
-    """
-    import torch
-
-    fresh = copy.deepcopy(model)
-    for module in fresh.modules():
-        if isinstance(module, torch.nn.modules.batchnorm._BatchNorm):
-            module.reset_running_stats()
-            module.momentum = None
-    fresh.train()  # only in training mode are the averages updated
-    with torch.no_grad():  # no gradients, so no weight changes
-        for x, _ in loader:
-            with torch.autocast("cuda", enabled=amp and device == "cuda"):
-                fresh(x.to(device))
-    return fresh.eval()
 
 
 def rng_state() -> tuple:
