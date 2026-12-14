@@ -11,7 +11,7 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
 3. [ ] Workstation: `git pull` (corrected label of E21) and copy `derived/workstation_bundle/derived/volume_decisions.csv` over the old one,
    when no run is active; the run must print
    `label corrected, 2526_E21` and `without faulty volumes: 305`. Final ResNet runs again.
-4. [ ] Tell the counterfactual session: 305 fruit, E21 is healthy, use the runs in `pearlatent.runs`.
+4. [x] Tell the counterfactual session: 305 fruit, E21 is healthy, use the runs in `pearlatent.runs`.
 5. [x] Hugo on the grades: E21 healthy (corrected, all PLS-DA rows rerun), H06 and G14 stand, E04 and
    H01 seem rotten but stay out (Ruben). [ ] Still open in the mail of 14 December: original lengths of
    2425, generated pears, public repository.
@@ -91,7 +91,7 @@ rows: `docs/methods_plsda.md`, section 25 (latent 0.971, Med3D 0.968 at 4 LVs). 
 - **Blocked on:** the booked workstation slot (Monday 14 or Tuesday 15 December).
 - **Counterfactual pilot, ready to decode (14 December 2026):** method `docs/methods_counterfactuals.md`
   (section 11: what the pilot settles), commands `docs/counterfactual_run_steps.md`. Run
-  `derived/wedge_edits/20261214T160845Z_wedge_edits`, 4 pears, 26 volumes, 305-fruit list; to copy:
+  `derived/wedge_edits/20261214T162307Z_wedge_edits`, 4 pears, 26 volumes, 305-fruit list; to copy:
   `derived/workstation_bundle_pilot`. Nothing decoded yet; whether decoding fits in the 8 GB GPU is
   not tested. After decoding: `wedge_edit_run score`, `wedge_pilot_check`, notebook 27; Ruben looks
   at the images and chooses stretching or only shifting, then the full set (44 pears, 220 volumes). The ResNet

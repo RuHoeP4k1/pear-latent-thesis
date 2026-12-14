@@ -306,7 +306,7 @@ def prepare(cfg, fruit_ids: list[str], pilot: bool = False) -> Path:
         {
             "what": "latents of counterfactual pears with one changed side",
             "n_model_fruit": fruit.height,
-            "model_fruit": sorted(fruit["fruit_id"]),
+            "model_fruit": dict(fruit.select("fruit_id", "defective").iter_rows()),
             "n_pears": chosen.height,
             "n_volumes": plan.height,
             "fruit_asked": fruit_ids or None,
@@ -537,10 +537,12 @@ def score(cfg, run: Path, resnet_run: Path | None) -> pl.DataFrame:
     if record["encoding_run"] != ENCODING_RUN_DIR:
         raise ValueError("this run was prepared with another encoding run")
     fruit = open_model_fruit(cfg)
-    changed = set(record["model_fruit"]) ^ set(fruit["fruit_id"])
+    # Pears added, removed, or with another grade than when the models were fitted.
+    now = set(fruit.select("fruit_id", "defective").iter_rows())
+    changed = {pear for pear, _ in set(record["model_fruit"].items()) ^ now}
     if changed:
         raise ValueError(
-            f"the fruit list changed since this run was prepared ({sorted(changed)}):"
+            f"the fruit list or a grade changed since this run was prepared ({sorted(changed)}):"
             " prepare and decode again"
         )
     models = load_models(run / "models.npz")
