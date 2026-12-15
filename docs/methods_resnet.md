@@ -402,6 +402,65 @@ their own learning rate, 0.01, without weight decay; same start, same cosine sch
 the run above. Test: on perfectly separated grades the old head calls only 0 and 3, the new one
 all four. The flawed run stays on record.
 
+## 11e. Final runs on the 305 fruit (14 December 2026, overnight on 03173)
+
+Rerun because the second cut check left 305 open 2526 fruit (`docs/outlier_rule.md` section 11)
+and 2526_E21 was corrected to healthy. All runs printed `label corrected, 2526_E21` and
+`without faulty volumes: 305` (141 / 42 / 48 / 74 of grades 0 to 3). Same folds and validation
+boxes as before; `--amp` throughout. Smoke test first (fold 1, 3 epochs, all four settings):
+passed, 12 to 25 s per epoch. The earlier runs on 315 fruit (sections 11a to 11d) are superseded
+as results; their reasoning stands.
+
+| Run folder (`results/` on 03173) | Settings | Fold 1 | 2 | 3 | 4 | Pooled AUC |
+|---|---|---|---|---|---|---|
+| `20261214T164832Z_resnet18_binary23_bn_aug` | second recipe, seed 369 | 0.953 | 0.944 | 0.976 | 0.980 | 0.959 |
+| `20261214T182543Z_resnet18_binary23_bn_aug_seed370` | second recipe, seed 370 | 0.921 | 0.952 | 0.984 | 0.979 | 0.958 |
+| `20261214T192048Z_resnet18_binary23_bn_aug_seed371` | second recipe, seed 371 | 0.947 | 0.924 | 0.973 | 0.962 | 0.944 |
+| `20261214T205555Z_resnet18_binary23_bn` | recomputed averages only | 0.934 | 0.901 | 0.939 | 0.947 | 0.929 |
+| `20261214T212957Z_resnet18_binary23` | Hugo's defaults (as run 1) | 0.930 | 0.912 | 0.941 | 0.936 | 0.923 |
+| `20261214T173224Z_resnet18_grades_bn_aug_thresholds` | run 2, corrected head, seed 369; AUC from P(>= 2) | 0.956 | 0.916 | 0.982 | 0.980 | 0.960 |
+
+Reading. Seed spread of the second recipe 0.944 to 0.959. The second recipe beats Hugo's defaults
+in every fold with all three seeds (pooled gain 0.02 to 0.035, larger than the seed spread).
+Recomputed averages alone add 0.006 (one seed each, below the seed spread): most of the gain is
+the augmentation. Run 2 equals run 1 on `binary_23`. PLS-DA on the same 305 fruit (latent 0.971,
+Med3D 0.968, `docs/methods_plsda.md` section 25) is a mean over 20 partitions, the ResNet one
+partition: not a ranking until the paired bootstrap over boxes is done.
+
+Grade metrics (ordinal step of section 8, probability scale; run 2 its own head):
+
+| Run | Weighted kappa | Spearman | Recall grade 0 | 1 | 2 | 3 |
+|---|---|---|---|---|---|---|
+| Second recipe 369 | 0.808 | 0.763 | 0.943 | 0.048 | 0.104 | 0.811 |
+| Second recipe 370 | 0.787 | 0.756 | 0.943 | 0.048 | 0.125 | 0.811 |
+| Second recipe 371 | 0.770 | 0.714 | 0.950 | 0.071 | 0.125 | 0.770 |
+| Recomputed averages only | 0.714 | 0.710 | 0.972 | 0.024 | 0.083 | 0.716 |
+| Hugo's defaults | 0.716 | 0.702 | 0.965 | 0.000 | 0.083 | 0.703 |
+| Run 2, own corrected head | 0.773 | 0.778 | 0.965 | 0.000 | 0.104 | 0.824 |
+
+Corrected head: gaps between the thresholds widened from 0.69 to 0.86 to 1.43 (all folds), so it
+can now call grade 2 (5 of 48) but still calls no fruit grade 1. Its 4 x 4 table (true grade by
+row, assigned grade by column): 0: 136 / 0 / 1 / 4; 1: 34 / 0 / 4 / 4; 2: 13 / 0 / 5 / 30;
+3: 7 / 0 / 6 / 61. Training on the grades adds nothing over run 1 plus the ordinal step. Claude advises not to
+tune the head further, since that would be done after seeing these numbers (`HANDOFF.md`, question 73).
+
+4 x 2 tables (Youden cut-off on each run's own pooled out-of-fold score; so slightly optimistic,
+same for every model). Called non-consumable, of grade 0 / 1 / 2 / 3:
+
+| Run | Cut-off | Grade 0 | 1 | 2 | 3 | Recall grade 2+3 | Specificity grade 0+1 |
+|---|---|---|---|---|---|---|---|
+| Second recipe 369 | 0.532 | 5/141 | 9/42 | 40/48 | 69/74 | 0.89 | 0.92 |
+| Second recipe 370 | 0.565 | 3/141 | 4/42 | 36/48 | 63/74 | 0.81 | 0.96 |
+| Second recipe 371 | 0.502 | 4/141 | 5/42 | 36/48 | 65/74 | 0.83 | 0.95 |
+| Recomputed averages only | 0.335 | 7/141 | 10/42 | 36/48 | 67/74 | 0.84 | 0.91 |
+| Hugo's defaults | 0.339 | 9/141 | 12/42 | 36/48 | 68/74 | 0.85 | 0.89 |
+| Run 2, P(>= 2) | 0.376 | 5/141 | 13/42 | 38/48 | 71/74 | 0.89 | 0.90 |
+
+The Youden cut-off picks a different balance per run, so rank by AUC, not by these tables. The
+misses are in grade 2 (8 to 12 of 48 called consumable). Printed on 03173 from
+`oof_predictions.parquet` with `pearlatent.plsda.youden_cutoff`; the run folders are not yet on
+the Mac.
+
 ## 12. Limits and open points
 
 - One partition: the score depends on which boxes share a fold; the spread across repeats that
@@ -431,3 +490,4 @@ all four. The flawed run stays on record.
 | 9 Dec 2026 | Full runs with mixed precision (`--amp`) and a gradient scaler: float32 at batch 16 does not fit in the 8 GB of the workstation GPU (section 6a) | Ruben |
 | 14 Dec 2026 | Second recipe beside run 1: recomputed batch normalisation averages and augmentation without intensity change (section 11b); run 2 uses it too; one seed first | Ruben |
 | 14 Dec 2026 | Run 2 repeated once with a separate learning rate for the grade thresholds (section 11d) | Ruben |
+| 14 Dec 2026 | Final ResNet runs on the 305 fruit: second recipe with seeds 369, 370, 371; recomputed averages only; Hugo's defaults; run 2 with the corrected head (section 11e) | Ruben |

@@ -8,9 +8,8 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
 **To do, Ruben (14 December 2026, audit session)**
 1. [ ] Read and approve `docs/audit_2026-12-14.md` (what the thesis can and cannot say).
 2. [ ] Read and approve `docs/sealed_test_protocol.md`. Boxes F, J, M stay closed until then.
-3. [ ] Workstation: `git pull` (corrected label of E21) and copy `derived/workstation_bundle/derived/volume_decisions.csv` over the old one,
-   when no run is active; the run must print
-   `label corrected, 2526_E21` and `without faulty volumes: 305`. Final ResNet runs again.
+3. [x] Workstation: `git pull` at 1bda219, new `volume_decisions.csv` pasted in (70 rows), final ResNet
+   runs done on 305 fruit overnight 14 December (below).
 4. [x] Tell the counterfactual session: 305 fruit, E21 is healthy, use the runs in `pearlatent.runs`.
 5. [x] Hugo on the grades: E21 healthy (corrected, all PLS-DA rows rerun), H06 and G14 stand, E04 and
    H01 seem rotten but stay out (Ruben). [ ] Still open in the mail of 14 December: original lengths of
@@ -23,79 +22,37 @@ part B); older notebooks still describe 315 fruit.
 
 **State:** 305 open 2526 fruit since the second cut check (`docs/outlier_rule.md`, section 11). Final
 rows: `docs/methods_plsda.md`, section 25 (latent 0.971, Med3D 0.968 at 4 LVs). The title stays
-(Ruben). N-PLS core-crop and rotation checks and the deviation map are dropped. What follows is older.
+(Ruben). N-PLS core-crop and rotation checks and the deviation map are dropped.
 
-- **Date:** 2026-12-09 (Mac + workstation 03173)
-- **Workstation ready (9 December):** 03173 runs **Windows**, Remote Desktop via the ICTS RDP
-  proxy (new connection file each time; no VPN switching while connected). `D:\Ruben\`
-  holds `pear-latent-thesis` (at 7c00182, bundle copied, 433 volumes in `data/ct/2526`) and
-  `Synthetic_CT_pear` at 183112f. Group policy blocks self-installed programs, so Hugo made the
-  venv (Python 3.12.7); `uv sync --extra cu128` installed torch 2.11.0+cu128, CUDA visible.
-  PyTorch build now chosen by extra (`cpu` / `cu128`), not by operating system.
-- **Preflight on 03173 (9 December):** all paths, 315 volumes, loader (4 workers) pass. float32
-  at batch 16 needs 8.2 of 8.0 GB (5.4 s per step); mixed precision 4.3 GB, 0.35 s per step,
-  at most 0.5 h per run. Ruben chose `--amp`; gradient scaler added (as in Hugo's
-  `train_clf_3d.py`), `docs/methods_resnet.md` section 6a. Shared GPU: another user's
-  Anaconda job appeared during the preflight; check `nvidia-smi` before every run.
-- **Run 1 trained on 03173 (9 December, `--amp`):** 4 folds, out-of-fold predictions for 315
-  fruit, pooled AUC 0.891 on binary_23 (fold 4 test AUC 0.929, best epoch 34). Training is
-  overfitting fast (train loss about 0.02 by epoch 12) and validation loss jumps (0.47 to 5.95
-  in fold 1; 52 validation fruit): note as a limit in `docs/methods_resnet.md` section 12 once
-  all numbers are in. The ordinal step after it crashed on Windows in statsmodels/numpy
-  (`TypeError: array type float64 is unsupported in linalg` in `np.linalg.eigh` of the
-  Hessian; suspected: Windows long double, cause not found yet). Predictions and weights were
-  saved before the crash. Run 2 did not start (the command chain stopped on the error).
-- **Next step (Monday 14 December, workstation slot):** follow `docs/resnet_run_steps.md` from
-  step 6: run 2 (`--target grades --amp`), `uv run pytest -q tests/test_ordinal.py` to
-  reproduce the Windows error, copy `results\` to the Mac through H:. On the Mac: copy the run
-  folders into `results/`, `uv run python -m pearlatent.resnet_baseline --ordinal-for
-  results/<run 1 folder>`, record both runs in `docs/methods_resnet.md` section 11.
-- **Before that (6 December, Mac):**
-- **Phase:** ready for the meeting with Hugo, **Tuesday 8 December**. Show
-  `notebooks/24_meeting_8_december.py` (notebook 23 fused into it); what to say and ask:
-  `docs/meeting_2026-12-08.md`. ResNet-18: code ready, preflight passes on the Mac, no full run
-  yet; waits for the lab workstation (Ruben, 6 December: not on the Mac for now).
-- **Done this session:**
-  - Meeting notebook 24. Two claims corrected: stalk and fruit size both set the stretch; the
-    stretch link is clear only for the two latent height-radius rows, not the grid.
-  - N-way PLS built (`pearlatent.npls`), same answer as Bro's `npls.m` and Solo on three-way
-    data; LVs chosen by Ruben. Small possible gain on the grid, none on the height-radius rows.
-    Map of the chosen model: about 90 % of the score difference comes from tissue around the
-    core, also without cavity (`docs/methods_npls.md`, notebook 25).
-  - `derived/workstation_bundle/`: the small files outside git that the ResNet run needs.
-  - Mail to Hugo about the workstation drafted in `derived/mail_hugo_2026-12-06/mail.txt`;
-    Ruben sends it.
-- **Before that (2 December):** `resnet_preflight.py`: 18 s per step on the Mac, one run 8.5 to
-  27.5 hours. `--amp` has no gradient scaler: run without it unless float32 does not fit in GPU
-  memory. Optional extra, not in the plan: `docs/NOTE_representation-alignment_2026-12-02.md`.
-- **Next step as of 6 December (workstation part superseded by the 9 December plan above):** the meeting; write its outcome in `docs/meeting_2026-12-08.md`. Still to settle by
-  Ruben (section 7 there): counterfactual flip threshold. Then the ResNet: when Hugo gives
-  workstation access: on the workstation `git clone` (or `git pull`), `uv sync`, `nvidia-smi` (GPU free? driver
-  supports the CUDA wheel?), copy the contents of
-  `derived/workstation_bundle/` (made 6 December on the Mac, outside git: labels, encoding
-  manifest, descriptors, folds, volume decisions, a `config/local.toml` to fill in) into the
-  repository root, put the 2526 volumes (1.7 GB) in `data/ct/2526` and Hugo's clone at 183112f
-  next to the repository, `uv run python -m
-  pearlatent.resnet_preflight`, then in tmux `uv run python -m pearlatent.resnet_baseline
-  --folds 1 --epochs 2`, then the full run `uv run python -m pearlatent.resnet_baseline 2>&1 |
-  tee resnet_run1.log`, then run 2 with `--target grades`. Copy the run folders to the Mac
-  (weights stay out of git). If there is no access by about Thursday 3 December and Ruben
-  wants run 1 numbers for the meeting: on the Mac, `caffeinate -i uv run python -m
-  pearlatent.resnet_baseline 2>&1 | tee resnet_run1.log` (8.5 to 27.5 hours).
-- **Session of 7 December (Mac):** side finding on browning grade 1 (notebook 24 section F, brief
-  section 8; scratch, not a saved run). The counterfactual "stalk" of C23 is a loose patch in the
-  air beside the real stalk (methods section 18, correction). Ideas not decided, for after the
-  meeting: counterfactuals on the mean + SD row over all bins, no region chosen by hand; scoring
-  Hugo's synthetic pears, only if he agrees (brief Q6 and Q7). 2425 holds no repeat scans: the
-  harvest fruit were cut open (preprint section 2.1).
-- **Blocked on:** the booked workstation slot (Monday 14 or Tuesday 15 December).
+- **Date:** 2026-12-15 (Mac + workstation 03173). Phase: ResNet-18 baseline finished on the 305
+  fruit; comparison with the PLS-DA rows still to do.
+- **ResNet final runs (overnight 14 December, 03173, `docs/methods_resnet.md` section 11e):** six
+  runs, all on 305 fruit with E21 corrected. Pooled AUC on `binary_23`: second recipe (recomputed
+  batch normalisation averages + augmentation) 0.959 / 0.958 / 0.944 (seeds 369 / 370 / 371);
+  recomputed averages only 0.929; Hugo's defaults 0.923; run 2 with the corrected grade head 0.960.
+  Corrected head calls grade 2 sometimes (5 of 48) and grade 1 never; kappa 0.773 against 0.770 to
+  0.808 for run 1 + ordinal step. 4 x 2 tables printed on 03173 (section 11e). Runs on 315 fruit
+  of 9 and 14 December are superseded as results.
+- **Next step:** copy the run folders to the Mac. On 03173 (campus network or VPN for H:):
+  `robocopy D:\Ruben\pear-latent-thesis\results H:\results /E`; on the Mac copy the six folders of
+  section 11e into `results/`. Then: 4 x 2 table and neighbouring-grade AUC for every model on the
+  305 fruit (the PLS-DA 4 x 2 must be redone on 305), paired comparison ResNet against PLS-DA with a
+  bootstrap over boxes, split by cause; add the ResNet runs to `pearlatent.runs`.
+- **Blocked on:** access to H: (Ruben at home on 15 December). The run folders hold per-fruit
+  predictions and weights, so they do not go through git (repository is public).
+- **Workstation notes (14 December):** in every new PowerShell window set
+  `$env:PYTORCH_CUDA_ALLOC_CONF = "max_split_size_mb:128"` and `$env:PYTHONIOENCODING = "utf-8"`.
+  Small text files go over the Remote Desktop clipboard (Notepad paste); when the clipboard hangs,
+  `taskkill /im rdpclip.exe /f` then `rdpclip`. In Windows PowerShell 5.1, pipe `Select-String`
+  through `Out-String` before `Set-Clipboard`. `final305_*.log` and `smoke_*.log` are in the
+  repository root on 03173. Smoke folders of 14 December 16:33 to 16:37 UTC are not results.
 - **Counterfactual pilot, ready to decode (14 December 2026):** method `docs/methods_counterfactuals.md`
   (section 11: what the pilot settles), commands `docs/counterfactual_run_steps.md`. Run
   `derived/wedge_edits/20261214T162307Z_wedge_edits`, 4 pears, 26 volumes, 305-fruit list; to copy:
   `derived/workstation_bundle_pilot`. Nothing decoded yet; whether decoding fits in the 8 GB GPU is
   not tested. After decoding: `wedge_edit_run score`, `wedge_pilot_check`, notebook 27; Ruben looks
-  at the images and chooses stretching or only shifting, then the full set (44 pears, 220 volumes). The ResNet
-  judges once retrained on the 305 fruit. Generated pears: still open how to compare them
+  at the images and chooses stretching or only shifting, then the full set (44 pears, 220 volumes). The ResNet judge
+  is retrained on the 305 fruit (`docs/methods_resnet.md` section 11e); its run folders are still on 03173. Generated pears: still open how to compare them
   (PCA, k nearest neighbours, UMAP or t-SNE; 2425 only?); questions are in the mail to Hugo.
 - **To do, notebook 12 (ordinal, Ruben, 14 December 2026):** Ruben is sceptical of the ordinal
   models; go through the notebook together before using it. Main comparison of all models becomes
@@ -255,7 +212,7 @@ Read on the laptop on 13 October 2026 (handoff B1), on CPU, with `torch.load(wei
 
 ## Open questions (must be answered from Tier 1 or by Hugo)
 
-Answered and removed on 7 Dec: 54 (height-radius rows stay centred only, Ruben; methods section 12). Answered and removed on 28 Nov: 70 (sealed test: one ResNet trained on the 12 open boxes with 2 validation boxes, Ruben). Answered and removed on 27 Nov: 68 (run 2 uses a cumulative head, Ruben; built), 66 (validation group: 2 whole boxes per fold, fixed for the whole training of that fold, drawn with seed 369; clean nested version kept, Ruben), 5 (threshold is a market decision, Hugo and Ruben, 24 Nov), 64 (outcome written in `docs/meeting_2026-11-24.md` section 8), 18 (originals received, uniform rescaling verified, `pearlatent.real_size`), 52 (cause: the stretch to 128 voxels plus real size, methods sections 20 to 22), 59 (stretch part is an artefact, real size is a real risk factor; Ruben), 62 (replaced by EPO on the measured stretch factor, methods section 23). Answered and removed on 23 Nov (from the outcome of 29 Oct, `docs/meeting_2026-10-29.md`, never removed then): 2, 4, 12, 13, 16, 17, 30, 31, 33, 34, 35, 37, 38. Answered and removed on 21 Nov (Ruben): 57 (core region: height 0.05 to 0.60 over the body, all radii; route then dropped). Answered and removed on 7 Nov (Ruben): 39 (height-radius rows added beside the full grid, `docs/methods_plsda.md` section 10), 49 (notebook 10 built and saved), 50 (runs of 2 November deleted). Answered and removed on 2 Nov (Ruben): 40 (Med3D choices, see Current state and `pearlatent.med3d_features`). Removed on 3 Nov: 44 (`docs/med3d_open_points.md` updated), 48 (nnU-Net dropped, Ruben). Answered and removed on 5 Oct (Hugo, October 2026): the 17 unscanned 2526 fruit are excluded
+Answered and removed on 15 Dec: 9 (workstation 03173: Windows, Quadro RTX 4000 8 GB, driver 572.60, no tmux; `workstation-run` skill), 71 (mixed precision with a gradient scaler chosen by Ruben on 9 Dec after the preflight on 03173). Answered and removed on 7 Dec: 54 (height-radius rows stay centred only, Ruben; methods section 12). Answered and removed on 28 Nov: 70 (sealed test: one ResNet trained on the 12 open boxes with 2 validation boxes, Ruben). Answered and removed on 27 Nov: 68 (run 2 uses a cumulative head, Ruben; built), 66 (validation group: 2 whole boxes per fold, fixed for the whole training of that fold, drawn with seed 369; clean nested version kept, Ruben), 5 (threshold is a market decision, Hugo and Ruben, 24 Nov), 64 (outcome written in `docs/meeting_2026-11-24.md` section 8), 18 (originals received, uniform rescaling verified, `pearlatent.real_size`), 52 (cause: the stretch to 128 voxels plus real size, methods sections 20 to 22), 59 (stretch part is an artefact, real size is a real risk factor; Ruben), 62 (replaced by EPO on the measured stretch factor, methods section 23). Answered and removed on 23 Nov (from the outcome of 29 Oct, `docs/meeting_2026-10-29.md`, never removed then): 2, 4, 12, 13, 16, 17, 30, 31, 33, 34, 35, 37, 38. Answered and removed on 21 Nov (Ruben): 57 (core region: height 0.05 to 0.60 over the body, all radii; route then dropped). Answered and removed on 7 Nov (Ruben): 39 (height-radius rows added beside the full grid, `docs/methods_plsda.md` section 10), 49 (notebook 10 built and saved), 50 (runs of 2 November deleted). Answered and removed on 2 Nov (Ruben): 40 (Med3D choices, see Current state and `pearlatent.med3d_features`). Removed on 3 Nov: 44 (`docs/med3d_open_points.md` updated), 48 (nnU-Net dropped, Ruben). Answered and removed on 5 Oct (Hugo, October 2026): the 17 unscanned 2526 fruit are excluded
 (poor scan setup); a 2526 box letter is an orchard ID. Answered and removed on 21 Oct (Hugo's mail): 19 (his VAE split
 confirmed). Answered and removed on 23 Oct (Ruben): 23 (outlier rule,
 `docs/outlier_rule.md`), 26 (van der Voet test per box, `docs/cv_explained.md` section 4),
@@ -268,8 +225,6 @@ real odd shape, kept), 25 (season split on PC1 is mostly the stalk; PC panels in
 charter rule 3), 10 (item 2 dropped with the self-supervised extension). Numbers are kept so
 earlier references stay valid.
 
-9. Lab workstation (only for the ResNet-18 baseline now): GPU model, NVIDIA driver version,
-   operating system, `uv`, tmux.
 11. Cavity-label issues: grades that disagree with visible voids (to back with the cavity
     cross-check, if built).
 21. The preprint reports MAE 0.0022 on the test set (section 3.1.1) and MAE 0.0025 on the
@@ -389,9 +344,12 @@ For Ruben, added 27 Nov (ResNet-18):
     partial Spearman of `pearlatent.stretch_check` on its healthy-fruit out-of-fold scores after
     the full run?
 
-For Hugo (meeting 8 Dec), added 2 Dec:
-71. GPU memory and time per epoch of his own 3D ResNet runs on 128³ at batch 16? Decides
-    float32 or mixed precision (our `--amp` has no gradient scaler; brief Q2).
+For Ruben, added 15 Dec (ResNet-18):
+73. Grade head: report run 2 with the corrected head as it is (calls no fruit grade 1), without
+    further tuning? Claude advises yes: any change now is chosen after seeing the results.
+74. Sealed test network: which recipe and seed? The plan is one network on the 12 open boxes;
+    the second recipe with seed 369 would follow the order fixed before the runs. Decide before
+    the sealed test is opened.
 
 For Ruben, added 2 Dec:
 72. Raise the representation-alignment note (`docs/NOTE_representation-alignment_2026-12-02.md`)
@@ -491,7 +449,6 @@ For Ruben, added 2 Dec:
 | `src/pearlatent/encoding.py` `load_encoder` | default checkpoint `checkpoint.pth` is the encoder of the preprint (not `best.pth`). Hugo sent only `best.pth` (epoch 430, seed 369) and `vae_hyperparameter.json`; the loader now defaults to `best.pth` | Hugo: is `best.pth` the model of the preprint? |
 | `src/pearlatent/tissue_features.py` `tissue_masks` | the paper's MATLAB adaptive threshold (no sensitivity given) means "below the plain local mean of the tissue in a 31³ window" | Van De Looverbosch et al. 2020 authors, or MATLAB `adaptthresh` defaults |
 | `src/pearlatent/real_size.py` `VOXEL_SIZE_MM` | the 2526 originals have 0.6267 mm voxels (headers say 1 mm; preprint procedure, Ruben 27 Nov) | Hugo (question 63) |
-| `pyproject.toml` | workstation driver supports CUDA 12.8 wheels (only matters for the ResNet-18 baseline) | `nvidia-smi` on the workstation |
 
 Note on names: in 2425 the `box` column holds the orchard letter (60 to 90 fruit). Per the
 preprint a physical box is 30 fruit of one orchard in one storage group. Grouping by orchard is
@@ -500,6 +457,16 @@ stricter than grouping by box, so the splits stay valid; only the name is loose.
 ## Session log
 
 Newest first. One entry per session, three to six lines.
+
+### 2026-12-14/15 — ResNet runs fixed and rerun on 305 fruit
+- Decided (Ruben): second recipe (recomputed batch normalisation averages, augmentation without
+  intensity change) beside Hugo's defaults; three seeds; corrected grade head (`--threshold-lr
+  0.01`); 4 x 2 table as the main comparison, notebook 12 only after going through it together.
+- Fixed: ordinal step crash on Windows (`skip_hessian`), GPU memory (limit 0.69 and
+  `max_split_size_mb:128`), grade head that could not call grades 1 and 2.
+- Final runs on 305 fruit: pooled AUC 0.944 to 0.959 (second recipe), 0.929, 0.923, run 2 0.960;
+  grade 1 almost never found by any run (`docs/methods_resnet.md` section 11e).
+- Not done: run folders still on 03173; paired comparison with PLS-DA; counterfactual pilot decode.
 
 ### 2026-12-02 — ResNet preflight check, three fixes, brief for 8 December
 - Decided (Ruben): no ResNet run on the Mac yet (maybe tomorrow); the alignment idea only as a
