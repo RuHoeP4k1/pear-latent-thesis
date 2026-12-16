@@ -212,6 +212,29 @@ def move_to_score(
     )
 
 
+def along_weights_to_score(
+    latent: np.ndarray, body_cells: np.ndarray, model: RingModel, target: float
+) -> np.ndarray:
+    """The whole pear moved along the weights w (the normal of the boundary) to about `target`.
+
+    The direction of Atad et al. (2024, section 3.3) and of our November counterfactuals, beside the
+    pattern of `move_to_score` (`docs/methods_counterfactuals.md` section 13). Change of the 320
+    features = (target - score) x w / (w . w): the smallest change, counting every feature
+    equally, that gives the target score. Split into ring means and SDs as in `move_to_score`, so
+    the target is met only approximately for the same reasons (`MAX_STRETCH`, missing rings).
+    Example: w = (2, 0), score 0.2, target 1.0: change (0.4, 0).
+    """
+    step = (target - model.score_latent(latent, body_cells)) / (
+        model.weights @ model.weights
+    )
+    return move_rings(
+        latent,
+        body_cells,
+        step * model.weights[:N_RINGS],
+        step * model.weights[N_RINGS:],
+    )
+
+
 def shift_to_score(
     latent: np.ndarray, body_cells: np.ndarray, model: RingModel, target: float
 ) -> np.ndarray:

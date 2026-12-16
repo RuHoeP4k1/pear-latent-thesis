@@ -27,13 +27,15 @@ pears are turned at random, so cell (x, y, z) is another side in every pear. It 
 
 ## 3. How much each ring moves
 
-Per outer fold, from the training boxes only: the covariance of every feature with the score, after
-EPO, divided by the variance of the score (Haufe et al. 2014, doi 10.1016/j.neuroimage.2013.10.067).
-This says how pears with a higher score differ. The weights of the model are not used for this: a
-ring can have a large weight only because it corrects for another ring.
+The covariance of every feature with the score, after EPO, divided by the variance of the score
+(Haufe et al. 2014, doi 10.1016/j.neuroimage.2013.10.067). This says how pears with a higher score
+differ. Since 16 December 2026 the weights w are used as a second direction beside it (section 13).
 
-A pear is edited and scored by the fold in which its box is held out (repeat 1 of
-`outer_folds.csv`, the partition the ResNet-18 also has).
+**Which model makes the edit (changed 16 December 2026, Ruben).** The final ring model: 2 LVs (chosen by
+design A), one fit on all 12 open boxes, as every final model of this thesis. One model, one direction.
+Before (14 December, pilot and the first full set `20261216T083509Z_wedge_edits`, not used): the fold model in
+which the pear's box is held out. Editing needs no held-out box (one pear is about 1/300 of the fit);
+judging does, so the judges stay per fold (section 8).
 
 ## 4. The edit: browning, and healing as its opposite
 
@@ -70,7 +72,7 @@ Earlier versions of 14 December, not used, nothing was decoded with them. Scratc
   most, tried every 10°. That this helps our own model most is true by construction; the test is whether the
   other models agree.
 
-## 6. Ten volumes per pear
+## 6. Fourteen volumes per pear
 
 Changed after the pilot (16 December 2026, Ruben; was five volumes, see section 12):
 
@@ -79,6 +81,7 @@ Changed after the pilot (16 December 2026, Ruben; was five volumes, see section 
 | `decoded` | unchanged latent | unchanged latent |
 | `wedge_90`, `wedge_180`, `wedge_270`, `wedge_360` | browned: ring means shifted and rings stretched | healed the same way, around the worst quarter |
 | `shift_90`, `shift_180`, `shift_270`, `shift_360` | browned: ring means shifted only | healed the same way, around the worst quarter |
+| `normal_90`, `normal_180`, `normal_270`, `normal_360` | browned along the weights w instead of the pattern (section 13) | healed the same way, around the worst quarter |
 | `control` | 360°, the same ring changes given to the wrong rings, same total change | best 90° healed (stretch version) |
 
 - **Both versions on every pear:** the pilot did not separate them, and the stretch is our own
@@ -90,6 +93,7 @@ Changed after the pilot (16 December 2026, Ruben; was five volumes, see section 
 - **`strong_90` dropped:** on the pilot images it looks like a cavity, not like browning (Ruben). It is
   reported from the pilot only (section 12). Step (a) of section 9 is thereby tried and rejected.
 - One control per pear, in the stretch version.
+- 16 December 2026: the `normal_` versions added (section 13); 14 volumes per pear, 2,632 in all.
 
 ## 7. Pears
 
@@ -98,7 +102,7 @@ Open 2526 boxes, no faulty volumes. Healthy: defective grade 0. Bad: browning 2 
 tell whether the healing failed). Never chosen on a score.
 
 - **Full set (16 December 2026, Ruben): all of them, no draw.** 141 healthy and 47 bad pears, 188 pears,
-  1,880 volumes. Before: at most 2 of each per box, drawn with seed 369 (44 pears); that cap was set while
+  2,632 volumes (section 6). Before: at most 2 of each per box, drawn with seed 369 (44 pears); that cap was set while
   the decoding time was unknown, and it is 3 s per volume. The intervals come from a bootstrap over the
   12 boxes, so more pears per box mainly make each box's estimate steadier.
 - Left out on purpose: 18 pears with browning ≥ 2 and a cavity of grade 1, 44 with both ≥ 2, 13 with
@@ -107,9 +111,11 @@ tell whether the healing failed). Never chosen on a score.
 
 ## 8. Judges and measures
 
-- **Judges:** Med3D (PLS-DA, 4 LVs) and the ResNet-18 (second recipe), which do not use the latent; and our
-  own ring model on the re-encoded volume. All fitted without the pear's box. Cut-off per judge: Youden on
-  its out-of-fold scores of the real CT.
+- **Judges:** Med3D (PLS-DA, 4 LVs) and the ResNet-18 (second recipe, seed 369), which do not use the latent;
+  and the ring model on the re-encoded volume. All three per fold: each pear is judged by the model of the
+  fold in which its box is held out (repeat 1 of `outer_folds.csv`, the partition the ResNet-18 has), so no
+  judge saw the pear's box. The fold ring model is not the final model that made the edit, but it is fitted
+  the same way: still the weakest evidence. Cut-off per judge: Youden on its out-of-fold scores of the real CT.
 - **Every edit is compared with `decoded` of the same pear.** Decoding itself moves the scores.
 - **Reported per group, judge and step:** mean score change; share that crosses the cut-off, among the
   pears whose `decoded` volume is on the right side of it, with that number; 95 % intervals by a bootstrap over
@@ -196,6 +202,54 @@ Four pears: observations, not results.
 Reading: readable but not writable at normal strength; the stronger change goes through but makes a
 cavity. Next, per section 9 and the design changes of section 6: the full set with both versions and 270°.
 
+## 13. Two directions: the pattern and the weights w (fixed 16 December 2026, before decoding)
+
+**Why.** Atad et al. (2024, MELBA 2:2103-2125, doi 10.59275/j.melba.2024-4862; the journal version of
+Keicher et al. 2023) move the latent along the normal of the boundary, that is along w (section 3.3; Figure 4:
+"perpendicularly to a hyperplane"). Our November counterfactuals did the same (`methods_plsda.md` section 14).
+The wedge design uses the pattern (section 3). Both are decoded, so the choice is shown, not assumed.
+
+**What each is.** Both move every pear in parallel, each by its own distance to the same target score.
+- Along w: the smallest change if every feature counts equally (Euclidean). Only what the model uses changes,
+  but the pear can land where no real pear lies, and features with a large weight only because they correct
+  for another feature are pushed too.
+- Along the pattern: proportional to the covariance matrix times w, so the smallest change measured against
+  how pears vary (Mahalanobis). It lands among real bad pears, but it carries what goes with browning
+  (real size, for example; section 10). Section 14 of `methods_plsda.md` left the centroid line for this reason.
+- Measured on the fold models (16 December 2026): w against pattern 36 to 39°; pattern against the line from
+  the grade 0 to the grade 3 mean after EPO 9 to 13°; w against that line 36 to 38°.
+
+**Volumes.** Every pear also gets `normal_90`, `normal_180`, `normal_270` and `normal_360`: the full w (ring
+means and SDs), to the same target score and around the same wedge centre as the pattern versions.
+
+**The comparison, fixed before the w version is decoded:**
+1. Fair: same pears, target score, wedge centres and widths; only the direction differs.
+2. Both sizes of the change are reported (Euclidean and in SDs of the pear's cells); neither decides, as each
+   direction is the smallest on its own ruler.
+3. **Primary measure:** share of healthy pears that Med3D and the ResNet-18 push across their cut-off at
+   360°, pattern (`wedge_360`) against w (`normal_360`), paired per pear, 95 % interval by a bootstrap over
+   boxes. The other widths and healing are secondary.
+4. Plausibility: distance of the edited latent to real grade 3 pears without cavity (cell values per ring,
+   7 percentiles, inner 6 radii, as the scratch check of section 11). Prediction written beforehand: the
+   pattern lands closer.
+5. Side effect: body volume and length of each decoded CT against its `decoded` volume. If the pattern changes
+   size or shape and w does not, that counts against the pattern.
+6. Place: change outside the wedge, as for the other versions.
+
+What may be said: pattern better on 3 and 4 without a side effect on 5: it goes beyond Atad et al. No difference:
+the direction does not matter here. w better, or the pattern changes size: said so. Not provable: how a real pear
+browns; "better" means only that independent judges agree more, it lies closer to real bad pears, and nothing
+else changes.
+
+**Their code differs from their text** (github repository of Atad, commit 64ce6e5, read 16 December 2026; no
+licence file, only referenced). `manipulate_spider.ipynb` cell 25 (`manipulate_brats.ipynb` and
+`manipulate_retina.ipynb` the same): the linear support vector machine is fitted on unscaled latents
+(`svm_model.fit(train_latents_np, y_train)`), but the edit standardises the latent, adds a multiple of w, and
+scales back, so in the latent itself it moves along SD × w, not along the normal. Step sizes are fixed
+(`np.arange(100, 801, 200)`); the grade calibration of section 3.3 is not in these notebooks. Whether this code
+made the paper's figures is not known. On our fold models SD × w lies 25 to 27° from w and 43 to 44° from the
+pattern. Not decoded as a third direction (Ruben, 16 December 2026): we follow the paper's text.
+
 ## Decision log
 
 | Date | Decision | By |
@@ -214,3 +268,6 @@ cavity. Next, per section 9 and the design changes of section 6: the full set wi
 | 16 Dec 2026 | 270° added: the independent judges crossed mostly only at 360° in the pilot | Ruben |
 | 16 Dec 2026 | All usable pears (141 healthy, 47 bad without cavity) instead of 2 per box | Ruben |
 | 16 Dec 2026 | ResNet judge: second recipe, seed 369 | Ruben, on Claude's advice |
+| 16 Dec 2026 | The edit is made by the final ring model (all 12 boxes, 2 LVs); judges stay per fold | Ruben |
+| 16 Dec 2026 | Second direction w (the normal of the boundary, as Atad et al. 2024) on every pear; comparison fixed in section 13 before decoding | Ruben |
+| 16 Dec 2026 | No third direction along SD × w (the code of Atad et al.); the difference is documented | Ruben |

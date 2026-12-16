@@ -4,7 +4,12 @@ Written 14 December 2026, rewritten 16 December 2026 for the full set. Method:
 `docs/methods_counterfactuals.md` (sections 6 and 7: design; section 12: the pilot). The Mac makes the edited
 latents and scores the volumes; the GPU only decodes. Send the output of each step to Claude before the next one.
 
-Full set: 188 pears (141 healthy, 47 bad without cavity), 10 volumes each, 1,880 volumes.
+Full set: 188 pears (141 healthy, 47 bad without cavity), 14 volumes each, 2,632 volumes; edited by the final
+ring model, judged per fold (methods sections 3, 8 and 13).
+
+**Current run: `20261216T101741Z_wedge_edits`** (prepared 16 December 2026, 329 MB). The run
+`20261216T083509Z_wedge_edits` (fold models, no w version) is superseded: it may finish decoding, it is not
+scored.
 
 ## Copying files between the Mac and 03173 (learned 16 December 2026)
 
@@ -43,14 +48,19 @@ uv run --no-sync python -m pearlatent.wedge_edit_run decode --run derived/wedge_
 Pilot: 3 s and 3.1 GB per volume. If it is much slower or runs out of memory while `nvidia-smi` shows the GPU
 free, stop and send the output to Claude.
 
-## 4. Workstation: decode everything (about 1.5 hours)
+## 4. Workstation: decode everything (about 2.2 hours)
+
+Start it as a separate process, so it keeps running when a window closes (16 December 2026: a decode inside the
+PowerShell window stopped when the window closed). Start it once only: two at a time decode the same volumes.
 
 ```powershell
-uv run --no-sync python -m pearlatent.wedge_edit_run decode --run derived/wedge_edits/<run> 2>&1 | Tee-Object -FilePath wedge_decode_full.log
+$env:PYTHONUNBUFFERED = "1"
+Start-Process -FilePath "uv" -ArgumentList "run --no-sync python -m pearlatent.wedge_edit_run decode --run derived/wedge_edits/<run>" -WorkingDirectory D:\Ruben\pear-latent-thesis -WindowStyle Hidden -RedirectStandardOutput wedge_decode_<run>.log -RedirectStandardError wedge_decode_<run>.err
 ```
 
-It skips volumes that exist, so after a stop start it again. Close the Remote Desktop window to leave it
-running; do not sign out.
+Check: `Get-Process python` shows one pair of processes, and the count of
+`(Get-ChildItem derived\wedge_edits\<run>\volumes).Count` rises. It skips volumes that exist, so after a stop
+start it again.
 
 ## 5. Back to the Mac (on campus)
 
@@ -67,4 +77,4 @@ uv run marimo edit notebooks/27_wedge_counterfactuals.py
 ```
 
 `score` stops when the fruit list changed after step 1, and warns when the ResNet was trained on another list.
-Pilot: 20 s for 26 volumes, so roughly 25 minutes for the full set.
+Pilot: 20 s for 26 volumes, so roughly 35 minutes for the full set.

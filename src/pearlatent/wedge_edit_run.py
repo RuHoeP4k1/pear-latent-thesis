@@ -38,6 +38,7 @@ import polars as pl
 
 from pearlatent.wedge_edit import (
     RingModel,
+    along_weights_to_score,
     fit_ring_model,
     move_to_score,
     only_in_wedge,
@@ -64,6 +65,8 @@ HEALTHY_STEPS = {
     "decoded": 0,
     **{f"wedge_{w}": w for w in WIDTHS},
     **{f"shift_{w}": w for w in WIDTHS},
+    # Along the weights w, the normal of the boundary, as Atad et al. (2024); section 13 of the methods.
+    **{f"normal_{w}": w for w in WIDTHS},
     "control": 360,
 }
 BAD_STEPS = HEALTHY_STEPS | {"control": 90}
@@ -116,7 +119,7 @@ def edits_of_one_pear(
     group: str,
     fruit_id: str,
 ) -> list[dict]:
-    """The ten latents of one pear, each with its step name, wedge width and wedge centre.
+    """The fourteen latents of one pear, each with its step name, wedge width and wedge centre.
 
     Healthy pear: browned towards the mean score of grade 3; the wedges lie at a random angle.
     Bad pear: healed towards the mean score of grade 0; the wedges are centred on the worst
@@ -143,11 +146,14 @@ def edits_of_one_pear(
         raise ValueError(f"group must be 'healthy' or 'bad', not {group!r}")
     # Only the ring means moved, towards the same target score as the full edit.
     shifted = shift_to_score(latent, body, model, target)
+    # Along w instead of the pattern, to the same target score (Ruben, 16 December 2026).
+    normal = along_weights_to_score(latent, body, model, target)
     edited = {"decoded": np.asarray(latent, dtype=float), "control": control}
     for width in WIDTHS:
         selected = wedge(body, centre, width)
         edited[f"wedge_{width}"] = only_in_wedge(latent, full, selected)
         edited[f"shift_{width}"] = only_in_wedge(latent, shifted, selected)
+        edited[f"normal_{width}"] = only_in_wedge(latent, normal, selected)
     out = [
         {
             "step": step,
@@ -209,6 +215,30 @@ def fold_ring_models(cfg, fruit: pl.DataFrame) -> tuple[dict[int, RingModel], fl
     return models, youden_cutoff(oof, y)
 
 
+FINAL = 0  # key of the final ring model (all open boxes) beside the fold models 1 to 4
+
+
+def final_ring_model(cfg, fruit: pl.DataFrame) -> RingModel:
+    """The final ring model: 2 LVs, one fit on all open boxes (design A), which makes every edit.
+
+    Editing needs no held-out box; judging does, so the fold models of `fold_ring_models` stay the
+    judges (Ruben, 16 December 2026; `docs/methods_counterfactuals.md` section 3).
+    """
+    from pearlatent.feature_sets import load_features
+
+    x = load_features(cfg, "hugo_vae_hr_sd", fruit["fruit_id"].to_list()).astype(float)
+    print(
+        f"final ring model: fitted on {fruit.height} fruit, {fruit['box'].n_unique()} boxes"
+    )
+    return fit_ring_model(
+        x,
+        fruit["binary_23"].to_numpy(),
+        fruit["defective"].to_numpy(),
+        fruit["stretch_factor"].to_numpy(),
+        fruit["body_volume_cm3"].to_numpy(),
+    )
+
+
 def save_models(path: Path, models: dict[int, RingModel]) -> None:
     np.savez(
         path,
@@ -239,6 +269,7 @@ def prepare(cfg, fruit_ids: list[str]) -> Path:
 
     fruit = open_model_fruit(cfg)
     models, cutoff = fold_ring_models(cfg, fruit)
+    models[FINAL] = final_ring_model(cfg, fruit)
     if fruit_ids:
         chosen = fruit.filter(pl.col("fruit_id").is_in(fruit_ids)).select(
             "fruit_id",
@@ -267,7 +298,8 @@ def prepare(cfg, fruit_ids: list[str]) -> Path:
     ):
         latent = np.array(mu[pear["position"]], dtype=float).reshape(32, 32, 32)
         body = np.array(masks[pear["position"]], dtype=bool)
-        model = models[pear["outer_fold"]]
+        # Every pear is edited by the final model; the fold models judge (score step).
+        model = models[FINAL]
         for edit in edits_of_one_pear(
             latent, body, model, pear["group"], pear["fruit_id"]
         ):
@@ -301,6 +333,8 @@ def prepare(cfg, fruit_ids: list[str]) -> Path:
             "n_volumes": plan.height,
             "fruit_asked": fruit_ids or None,
             "cutoff_ring_latent": cutoff,
+            "edit_model": "final ring model, all open boxes, 2 LVs (models.npz key 0)",
+            "judge_models": "fold models 1 to 4, repeat 1 of outer_folds.csv",
             "fold_repeat": FOLD_REPEAT,
             "seed": SEED,
             "encoding_run": ENCODING_RUN_DIR,

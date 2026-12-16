@@ -67,7 +67,7 @@ def test_all_healthy_and_all_cavity_free_bad_pears_are_chosen():
 
 
 @pytest.mark.parametrize("group", ["healthy", "bad"])
-def test_ten_volumes_per_pear_and_the_first_is_unchanged(group):
+def test_fourteen_volumes_per_pear_and_the_first_is_unchanged(group):
     latent, body = np.random.default_rng(0).normal(-1, 1, (32, 32, 32)), _body()
     edits = edits_of_one_pear(latent, body, _model(), group, "2526_A01")
     widths = (90, 180, 270, 360)
@@ -75,11 +75,12 @@ def test_ten_volumes_per_pear_and_the_first_is_unchanged(group):
         "decoded",
         *[f"wedge_{w}" for w in widths],
         *[f"shift_{w}" for w in widths],
+        *[f"normal_{w}" for w in widths],
         "control",
     ]
     np.testing.assert_allclose(edits[0]["latent"], latent, atol=1e-6)
     changed = {e["step"]: np.abs(e["latent"] - latent) > 1e-5 for e in edits}
-    for version in ("wedge", "shift"):
+    for version in ("wedge", "shift", "normal"):
         sizes = [changed[f"{version}_{w}"].sum() for w in widths]
         assert sizes == sorted(sizes) and len(set(sizes)) == 4
     assert not any(c[~body].any() for c in changed.values())
@@ -99,11 +100,12 @@ def test_shift_and_stretch_use_the_same_wedge_and_shift_keeps_the_unevenness(gro
         e["step"]: e for e in edits_of_one_pear(latent, body, model, group, "2526_B07")
     }
     for w in (90, 180, 270, 360):
-        assert edits[f"shift_{w}"]["centre"] == edits[f"wedge_{w}"]["centre"]
-        assert edits[f"shift_{w}"]["width"] == edits[f"wedge_{w}"]["width"] == w
+        for other in ("shift", "normal"):
+            assert edits[f"{other}_{w}"]["centre"] == edits[f"wedge_{w}"]["centre"]
+            assert edits[f"{other}_{w}"]["width"] == edits[f"wedge_{w}"]["width"] == w
     # At 360 degrees both versions reach the same target score; only the shift keeps every ring SD.
     target = model.score_bad if group == "healthy" else model.score_healthy
-    for version in ("wedge", "shift"):
+    for version in ("wedge", "shift", "normal"):
         score = model.score_latent(
             edits[f"{version}_360"]["latent"].astype(float), body
         )

@@ -5,6 +5,7 @@ from pearlatent.wedge_edit import (
     MAX_STRETCH,
     N_RINGS,
     RingModel,
+    along_weights_to_score,
     fit_ring_model,
     move_to_score,
     only_in_wedge,
@@ -156,3 +157,26 @@ def test_shifting_only_reaches_the_score_and_keeps_every_ring_sd():
     assert model.score_latent(edited, body) == pytest.approx(0.9, abs=1e-4)
     before, after = ring_features(latent, body), ring_features(edited, body)
     np.testing.assert_allclose(before[N_RINGS:], after[N_RINGS:], atol=1e-5)
+
+
+def _model_with_own_pattern():
+    """Same weights as `_model`, but a pattern that points elsewhere (still pattern · w = 1)."""
+    base = _model()
+    pattern = np.zeros(2 * N_RINGS)
+    pattern[20:60] = -1.0  # half overlapping the rings that carry weight
+    pattern = pattern / (pattern @ base.weights)
+    return RingModel(**{**base.__dict__, "pattern": pattern})
+
+
+def test_moving_along_the_weights_reaches_the_score_in_the_direction_of_w():
+    body, latent, model = _body(), _latent(), _model_with_own_pattern()
+    edited = along_weights_to_score(latent, body, model, 0.9)
+    assert model.score_latent(edited, body) == pytest.approx(0.9, abs=0.02)
+    change = ring_features(edited, body) - ring_features(latent, body)
+
+    def cosine(a, b):
+        return a @ b / np.linalg.norm(a) / np.linalg.norm(b)
+
+    assert cosine(change, model.weights) > 0.95
+    along_pattern = ring_features(move_to_score(latent, body, model, 0.9), body)
+    assert cosine(along_pattern - ring_features(latent, body), model.weights) < 0.9

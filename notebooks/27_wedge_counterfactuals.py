@@ -27,11 +27,19 @@ with app.setup(hide_code=True):
         "bad": ("wedge_90", "worst 90°\nhealed", "best 90°\nhealed"),
     }
     TITLES = {"healthy": "Healthy pears, browned", "bad": "Bad pears, healed"}
-    BLUE, ORANGE, GREY, INK = "#2a78d6", "#d9822b", "#b5b4ae", "#52514e"
+    BLUE, ORANGE, PURPLE, GREY, INK = (
+        "#2a78d6",
+        "#d9822b",
+        "#7b5ea7",
+        "#b5b4ae",
+        "#52514e",
+    )
     # The two versions of the edit (Ruben, 16 December 2026: both on every pear).
     VERSIONS = {
-        "wedge_": ("means shifted and rings stretched", BLUE),
-        "shift_": ("means shifted only", ORANGE),
+        "wedge_": ("pattern: means shifted and rings stretched", BLUE),
+        "shift_": ("pattern: means shifted only", ORANGE),
+        # Along the weights w, the normal of the boundary (Atad et al. 2024); methods section 13.
+        "normal_": ("weights w (normal of the boundary)", PURPLE),
     }
 
 
@@ -186,6 +194,10 @@ def _(cfg, figure_dir, height_choice, pear_choice, plan, run):
             "shift_180": "180°, only shifted",
             "shift_270": "270°, only shifted",
             "shift_360": "360°, only shifted",
+            "normal_90": "90°, along w",
+            "normal_180": "180°, along w",
+            "normal_270": "270°, along w",
+            "normal_360": "360°, along w",
             # Only in the pilot of 14 December 2026; dropped afterwards (looks like a cavity).
             "strong_90": "90°, full score",
         }
@@ -246,7 +258,8 @@ def _():
     ## 3. Score against the size of the changed side
 
     Grey: one pear, means shifted and rings stretched. Blue: the mean of that version, orange: the
-    mean of the version with the means shifted only, each with a 95 % interval over boxes. Dashed: the
+    mean of the version with the means shifted only, purple: moved along the weights w instead of the
+    pattern (methods section 13), each with a 95 % interval over boxes. Dashed: the
     cut-off of that model.
     The scales of the models differ, so compare the shape and not the height.
     """)
