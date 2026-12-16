@@ -324,6 +324,32 @@ from grade 1 (AUC 0.6 to 0.7), so a grade 1 counterfactual would hardly differ f
 belongs to the separate question of what is lost at grade 1. If taken up: one small run after section 14,
 360° only, one direction, targets the mean scores of grade 1 and 2.
 
+## 17. Hugo's generated pears (parked until section 14 is done; written 16 December 2026)
+
+**What they are** (Hugo, mail of 16 December 2026, answer to questions 4 and 5 of 14 December):
+- A diffusion model on the latent of his VAE, trained with seed 369. The 2425 label file was read during its
+  training, but the labels were not used.
+- Generation was unconditional (no grade given) and without a fixed seed, so the samples cannot be made again
+  and carry no grade. Hugo has no healthy or defective call for them.
+- **Disclaimer:** his generation script loaded `checkpoint.pth` (the state at the end of training) instead of
+  `best.pth` (the state we encode with); Hugo confirms this is an error in his script. So the generated pears come
+  from a different state of the VAE than our latents. We do not have `checkpoint.pth`. We judge the generated
+  pears as CT volumes, so this does not block the comparison, but it is stated with every result on them.
+- Use with credit to Hugo's preprint (SSRN 6433761) and repository (Ruben, 16 December 2026).
+
+**Comparison, without labels** (proposal, not yet decided):
+1. In a space that does not come from the VAE: Med3D features (ring features as a second view). Both our
+   counterfactuals and his pears pass the same decoder, so its own latent would partly measure the decoder.
+2. Picture: PCA fitted on real pears only; project his pears and ours into it.
+3. Number: distance of every generated pear to its nearest real pear, against the real-to-real distances; the
+   share that falls among real pears (precision and recall of Kynkäänniemi et al. 2019). Same code as the
+   plausibility measure of section 13 item 4.
+4. Our models score them; their score distribution is compared with that of real 2024 pears. No grades needed.
+5. UMAP or t-SNE only as pictures; no Fréchet distance at about 140 pears per group (unstable).
+
+Watch: our pears are paired with a real pear and his are not; season (his model learned on 2425, our pears are
+2526); grade mix. Grading them by eye or by our own models is not used as truth (circular).
+
 ## Decision log
 
 | Date | Decision | By |
@@ -348,3 +374,5 @@ belongs to the separate question of what is lost at grade 1. If taken up: one sm
 | 16 Dec 2026 | Order of work after the decode fixed in section 14, before any result | Claude, from section 13 |
 | 16 Dec 2026 | Decoded pears looked at in a click-through page (cross-section + longitudinal cut), not a GIF | Ruben |
 | 16 Dec 2026 | Grade counterfactuals (Atad et al. section 3.3) parked, section 16 | Claude's advice; Ruben open |
+| 16 Dec 2026 | Grid model direction (section 9 b) probably not needed | Ruben |
+| 16 Dec 2026 | Hugo's generated pears used with full credit; `checkpoint.pth` disclaimed; comparison without labels (section 17) | Ruben |

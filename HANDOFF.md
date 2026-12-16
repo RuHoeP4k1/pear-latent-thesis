@@ -12,8 +12,10 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
    runs done on 305 fruit overnight 14 December (below).
 4. [x] Tell the counterfactual session: 305 fruit, E21 is healthy, use the runs in `pearlatent.runs`.
 5. [x] Hugo on the grades: E21 healthy (corrected, all PLS-DA rows rerun), H06 and G14 stand, E04 and
-   H01 seem rotten but stay out (Ruben). [ ] Still open in the mail of 14 December: original lengths of
-   2425, generated pears, public repository.
+   H01 seem rotten but stay out (Ruben). Hugo answered on 16 December: 2425 sizes and the generated
+   pears (below). [ ] Still open: ResNet epoch choice (6), MAE test or validation (7), public repository (8).
+6. [ ] Put Hugo's table in the data folder: `cp ~/Downloads/measurement_2425.xlsx ~/data/pear-thesis/`
+   (config key `sizes_2425` added).
 
 **To do, Claude, after that:** sealed test script, rehearsed on open boxes; cut check sheets of the
 sealed fruit (no grades); repository clean-up, once no other session is active (tag first; details:
@@ -57,8 +59,14 @@ rows: `docs/methods_plsda.md`, section 25 (latent 0.971, Med3D 0.968 at 4 LVs). 
   look with the viewer). Observations so far in section 15 (LV plane: pattern closer to the target cloud for
   5 of 8 pears, small gap; CT: the browning edit darkens and enlarges the core). Grade counterfactuals parked
   (section 16). Slides on mock data: claude.ai artifact 9YWhePLHts4YFxceekiXBX (no real data, rule 7).
-  Generated pears: still open how to compare them (PCA, k nearest neighbours, UMAP or t-SNE; 2425 only?);
-  questions are in the mail to Hugo.
+  Generated pears: Hugo's answer and the comparison without labels in methods section 17 (parked until
+  section 14 is done).
+- **2425 sizes (Hugo, 16 December 2026):** `measurement_2425.xlsx`, columns major, minor and intermediate
+  diameter in mm. Every value is a whole number of voxels x 0.6267 mm, so measured on the CT, not with
+  callipers. 360 rows: A01 to J30, and G01 to G30 and I01 to I30 a second time (probably `G_opt` and `I_opt`,
+  but the file does not say which block is which: ask Hugo). The harvest group A31 to J60 is missing. Ruben
+  assumes the stalk is not in the major diameter; checkable from the width-to-length ratio in the 128-voxel
+  volumes. Use: question 2 of 14 December, whether the rescaling makes our models score good 2425 pears too high.
 - **To do, notebook 12 (ordinal, Ruben, 14 December 2026):** Ruben is sceptical of the ordinal
   models; go through the notebook together before using it. Main comparison of all models becomes
   a 4 x 2 table (true grade against consumable or not, Youden cut-off) with the AUC between

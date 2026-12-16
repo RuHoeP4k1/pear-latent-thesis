@@ -12,6 +12,8 @@ ct_orig_dir_2526 = "data/ct_original/2526"
 # The label CSV files (read-only)
 labels_2425 = "data/labels_conference_pear_2425.csv"
 labels_2526 = "data/labels_conference_pear_2526.csv"
+# 2425 fruit sizes from Hugo (mail of 16 December 2026): voxel counts x 0.6267 mm, 360 stored fruit
+sizes_2425 = "data/measurement_2425.xlsx"
 # Hugo's trained VAE: the run folder with checkpoint.pth and vae_hyperparameter.json
 encoder_dir = "data/weights/hugo_vae"
 # Separate clone of github.com/Hugo-Li-Junyan/Synthetic_CT_pear at commit 183112f
