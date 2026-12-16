@@ -18,8 +18,11 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
    (config key `sizes_2425` added).
 7. [ ] Ask Hugo in the next mail: in `measurement_2425.xlsx`, G01 to G30 and I01 to I30 appear twice; which block
    is the optimal storage (`G_opt`, `I_opt`) and which the suboptimal one?
-8. [ ] Workstation 03173: the decode of `20261216T101741Z_wedge_edits` is running (started 16 December); when it is
-   done, copy the run folder back to H: from campus and tell Claude (methods section 14).
+8. [x] Decode of `20261216T101741Z_wedge_edits` done and copied to the Mac (2,632 volumes, all readable);
+   scored on 16 December (`scores.parquet`, 8,460 scores: 3 judges x (2,632 + 188 real CT)).
+9. [ ] Read notebook 27 on that run (rebuilt 16 December to cover the whole counterfactual analysis); press the
+   two buttons of section 7 (distances, body size, a few minutes each). Results not yet seen by anyone; nothing
+   goes into the methods before Ruben has read them.
 
 **To do, Claude, after that:** sealed test script, rehearsed on open boxes; cut check sheets of the
 sealed fruit (no grades); repository clean-up, once no other session is active (tag first; details:

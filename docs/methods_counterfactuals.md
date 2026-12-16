@@ -13,8 +13,8 @@ design of 14 December (section 12).
 
 ## 1. Question
 
-If one side of a healthy pear is browned in the latent, do models that had no part in the edit agree
-after decoding? This is the main direction (Ruben, 14 December 2026): it makes bad pears with a known
+If one side of a healthy pear is browned in the latent, do models on the CT that do not use the VAE latent
+(the CT judges, section 8) agree after decoding? This is the main direction (Ruben, 14 December 2026): it makes bad pears with a known
 place and size of the browning, which is what synthetic data would need. Healing a bad pear is done for
 completeness. Whether such pears help to train a model is not tested here.
 
@@ -88,7 +88,7 @@ Changed after the pilot (16 December 2026, Ruben; was five volumes, see section 
   assumption (section 11), so what it adds over the plain shift is measured on all pears. Both reach the
   same target score at 360°, and use the same wedge centre, so they differ only in how the rings move.
 - **270° added:** it was left out because in the latent every healthy pear already crosses the cut-off
-  at 180°. In the pilot the independent judges crossed mostly only at 360°, so the range between 180° and
+  at 180°. In the pilot the CT judges crossed mostly only at 360°, so the range between 180° and
   360° is where it is decided.
 - **`strong_90` dropped:** on the pilot images it looks like a cavity, not like browning (Ruben). It is
   reported from the pilot only (section 12). Step (a) of section 9 is thereby tried and rejected.
@@ -111,8 +111,8 @@ tell whether the healing failed). Never chosen on a score.
 
 ## 8. Judges and measures
 
-- **Judges:** Med3D (PLS-DA, 4 LVs) and the ResNet-18 (second recipe, seed 369), which do not use the latent;
-  and the ring model on the re-encoded volume. All three per fold: each pear is judged by the model of the
+- **Judges:** the CT judges, Med3D (PLS-DA, 4 LVs) and the ResNet-18 (second recipe, seed 369): models on the
+  CT that do not use the VAE latent, fitted on the real scans and grades of the other boxes of the fold; and the ring model on the re-encoded volume. All three per fold: each pear is judged by the model of the
   fold in which its box is held out (repeat 1 of `outer_folds.csv`, the partition the ResNet-18 has), so no
   judge saw the pear's box. The fold ring model is not the final model that made the edit, but it is fitted
   the same way: still the weakest evidence. Cut-off per judge: Youden on its out-of-fold scores of the real CT.
@@ -143,13 +143,18 @@ decided after the full set.
 - Our own model designs the edit, so its own verdict is the weakest evidence.
 - The edit follows what differs between good and bad training pears. Anything that goes together with
   browning in those pears (real size, for example) is in it too.
+- **The CT judges are not independent of the data** (Ruben, 16 December 2026). Med3D and the ResNet-18 do not
+  use the VAE latent and never saw the pear's box, but they were fitted on the real scans and grades of the
+  same open pears (the other boxes). When they flip, the decoded change holds something that a model on the CT
+  links to the grade; not independent proof that it looks like browning. They were also fitted on real scans
+  and judge decoded, smoother volumes; hence every edit is compared with the same pear decoded without an edit.
 
 ## 11. What the edit may claim, and what the pilot has to settle
 
 **Claim:** we move the ring statistics of a pear towards those of bad pears, until the model calls it bad. That
 is a counterfactual for the model: "with these changes the model would have said bad". It does not
-say that a real pear would brown like this. Whether it looks like browning is for the images and the judges that did
-not take part.
+say that a real pear would brown like this. Whether it looks like browning is for the images and the CT judges (section 8; what
+their agreement means: section 10).
 
 A latent value is not a brightness. Only 32 % of the ring means go down when the score goes up, and
 within a ring the latent follows the CT only partly (correlation about 0.5). So "darker" may be said only of the
@@ -195,7 +200,7 @@ Four pears: observations, not results.
      where it is.
    - Stretch against shift: no clear difference in the judges; the shift darkens the CT slightly more.
 4. **Decoding moves the scores:** C23 (bad) ResNet 1.00 on the real CT, 0.32 decoded; Med3D 0.89 and 0.73.
-   N17 is called healthy by both independent judges already on the real CT (Med3D 0.33, ResNet 0.14).
+   N17 is called healthy by both CT judges already on the real CT (Med3D 0.33, ResNet 0.14).
    So neither bad pilot pear tests healing for the ResNet, and N17 not for Med3D. This is why every edit
    is compared with its own `decoded` volume.
 
@@ -238,7 +243,7 @@ means and SDs), to the same target score and around the same wedge centre as the
 
 What may be said: pattern better on 3 and 4 without a side effect on 5: it goes beyond Atad et al. No difference:
 the direction does not matter here. w better, or the pattern changes size: said so. Not provable: how a real pear
-browns; "better" means only that independent judges agree more, it lies closer to real bad pears, and nothing
+browns; "better" means only that the CT judges agree more, it lies closer to real bad pears, and nothing
 else changes.
 
 **Their code differs from their text** (github repository of Atad, commit 64ce6e5, read 16 December 2026; no
@@ -267,7 +272,7 @@ on 03173 from 16 December 2026; commands in `docs/counterfactual_run_steps.md`.
 5. **Look** at the decoded pears with `scripts/counterfactual_ct_viewer.py <run> wedge_90 wedge_360` and with
    `normal_90 normal_360` (section 15), for pears chosen before the scores are read: the four pilot pears and
    the four drawn in section 15.
-6. **Decide** with Ruben: section 9 (b), the grid model direction, only if the independent judges do not flip
+6. **Decide** with Ruben: section 9 (b), the grid model direction, only if the CT judges do not flip
    at 360° in either direction.
 
 Read the order of section 13: fairness, both sizes of the change, primary measure, then plausibility, side
@@ -365,7 +370,7 @@ Watch: our pears are paired with a real pear and his are not; season (his model 
 | 14 Dec 2026 | Pilot first, with the variants side by side; the decoded images decide between stretching and shifting | Ruben |
 | 16 Dec 2026 | `strong_90` dropped: looks like a cavity on the pilot images | Ruben |
 | 16 Dec 2026 | Full set: shift-only and shift + stretch on every pear, at 90°, 180°, 270° and 360°; one control | Ruben |
-| 16 Dec 2026 | 270° added: the independent judges crossed mostly only at 360° in the pilot | Ruben |
+| 16 Dec 2026 | 270° added: the CT judges crossed mostly only at 360° in the pilot | Ruben |
 | 16 Dec 2026 | All usable pears (141 healthy, 47 bad without cavity) instead of 2 per box | Ruben |
 | 16 Dec 2026 | ResNet judge: second recipe, seed 369 | Ruben, on Claude's advice |
 | 16 Dec 2026 | The edit is made by the final ring model (all 12 boxes, 2 LVs); judges stay per fold | Ruben |
@@ -374,5 +379,6 @@ Watch: our pears are paired with a real pear and his are not; season (his model 
 | 16 Dec 2026 | Order of work after the decode fixed in section 14, before any result | Claude, from section 13 |
 | 16 Dec 2026 | Decoded pears looked at in a click-through page (cross-section + longitudinal cut), not a GIF | Ruben |
 | 16 Dec 2026 | Grade counterfactuals (Atad et al. section 3.3) parked, section 16 | Claude's advice; Ruben open |
+| 16 Dec 2026 | Med3D and the ResNet-18 called the CT judges, not independent: fitted on the same scans and grades (section 10) | Ruben |
 | 16 Dec 2026 | Grid model direction (section 9 b) probably not needed | Ruben |
 | 16 Dec 2026 | Hugo's generated pears used with full credit; `checkpoint.pth` disclaimed; comparison without labels (section 17) | Ruben |
