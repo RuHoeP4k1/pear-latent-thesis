@@ -54,35 +54,63 @@ def _fruit():
     return pl.DataFrame(rows)
 
 
-def test_at_most_two_per_group_and_box_without_cavity():
+def test_all_healthy_and_all_cavity_free_bad_pears_are_chosen():
     fruit = _fruit()
     chosen = choose_pears(fruit)
-    assert chosen.height == 12
+    # Per box: 4 healthy, 3 bad without cavity, 1 bad with cavity (left out).
+    assert chosen.height == 3 * (4 + 3)
     assert chosen.equals(choose_pears(fruit.reverse()))  # row order does not matter
     joined = chosen.join(fruit, on="fruit_id")
     assert (joined["cavity"] == 0).all()
     assert joined.filter(pl.col("group") == "healthy")["defective"].max() == 0
+    assert joined.filter(pl.col("group") == "bad")["browning"].min() >= 2
 
 
 @pytest.mark.parametrize("group", ["healthy", "bad"])
-def test_five_volumes_per_pear_and_the_first_is_unchanged(group):
+def test_ten_volumes_per_pear_and_the_first_is_unchanged(group):
     latent, body = np.random.default_rng(0).normal(-1, 1, (32, 32, 32)), _body()
     edits = edits_of_one_pear(latent, body, _model(), group, "2526_A01")
+    widths = (90, 180, 270, 360)
     assert [e["step"] for e in edits] == [
         "decoded",
-        "wedge_90",
-        "wedge_180",
-        "wedge_360",
+        *[f"wedge_{w}" for w in widths],
+        *[f"shift_{w}" for w in widths],
         "control",
     ]
     np.testing.assert_allclose(edits[0]["latent"], latent, atol=1e-6)
-    changed = [(np.abs(e["latent"] - latent) > 1e-5) for e in edits]
-    assert changed[1].sum() < changed[2].sum() < changed[3].sum()
-    assert not any(c[~body].any() for c in changed)
+    changed = {e["step"]: np.abs(e["latent"] - latent) > 1e-5 for e in edits}
+    for version in ("wedge", "shift"):
+        sizes = [changed[f"{version}_{w}"].sum() for w in widths]
+        assert sizes == sorted(sizes) and len(set(sizes)) == 4
+    assert not any(c[~body].any() for c in changed.values())
     again = edits_of_one_pear(latent, body, _model(), group, "2526_A01")
     assert all(
         (a["latent"] == b["latent"]).all() for a, b in zip(edits, again, strict=True)
     )
+
+
+@pytest.mark.parametrize("group", ["healthy", "bad"])
+def test_shift_and_stretch_use_the_same_wedge_and_shift_keeps_the_unevenness(group):
+    from pearlatent.wedge_edit import ring_features
+
+    latent, body = np.random.default_rng(1).normal(-1, 1, (32, 32, 32)), _body()
+    model = _model()
+    edits = {
+        e["step"]: e for e in edits_of_one_pear(latent, body, model, group, "2526_B07")
+    }
+    for w in (90, 180, 270, 360):
+        assert edits[f"shift_{w}"]["centre"] == edits[f"wedge_{w}"]["centre"]
+        assert edits[f"shift_{w}"]["width"] == edits[f"wedge_{w}"]["width"] == w
+    # At 360 degrees both versions reach the same target score; only the shift keeps every ring SD.
+    target = model.score_bad if group == "healthy" else model.score_healthy
+    for version in ("wedge", "shift"):
+        score = model.score_latent(
+            edits[f"{version}_360"]["latent"].astype(float), body
+        )
+        assert score == pytest.approx(target, abs=1e-3)
+    sd = slice(N_RINGS, None)
+    shifted = ring_features(edits["shift_360"]["latent"].astype(float), body)
+    np.testing.assert_allclose(shifted[sd], ring_features(latent, body)[sd], atol=1e-4)
 
 
 def test_a_box_on_both_sides_of_a_fit_raises():
@@ -166,13 +194,6 @@ def test_flips_count_only_pears_that_started_on_the_right_side():
     assert row["share_flipped"] == pytest.approx(0.5)
     assert row["mean_change"] == pytest.approx((0.7 + 0.1 + 0.2) / 3)
     assert row["flipped_low"] is None and row["change_low"] is not None
-
-
-def test_pilot_adds_the_variants_for_healthy_pears_only():
-    latent, body = np.random.default_rng(0).normal(-1, 1, (32, 32, 32)), _body()
-    healthy = edits_of_one_pear(latent, body, _model(), "healthy", "2526_A01", True)
-    assert [e["step"] for e in healthy][5:] == ["shift_90", "shift_360", "strong_90"]
-    assert len(edits_of_one_pear(latent, body, _model(), "bad", "2526_A01", True)) == 5
 
 
 def test_ring_agreement_reads_direction_and_size():

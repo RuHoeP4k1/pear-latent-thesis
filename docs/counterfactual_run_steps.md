@@ -1,81 +1,70 @@
 # Counterfactual pears: steps on the Mac and on workstation 03173
 
-Written 14 December 2026. Method: `docs/methods_counterfactuals.md`. The Mac makes the edited latents and
-scores the volumes; the GPU only decodes. Send the output of each step to Claude before the next one.
+Written 14 December 2026, rewritten 16 December 2026 for the full set. Method:
+`docs/methods_counterfactuals.md` (sections 6 and 7: design; section 12: the pilot). The Mac makes the edited
+latents and scores the volumes; the GPU only decodes. Send the output of each step to Claude before the next one.
 
-## 0. Tonight: the pilot (14 December 2026)
+Full set: 188 pears (141 healthy, 47 bad without cavity), 10 volumes each, 1,880 volumes.
 
-Four pears, 26 volumes. The ResNet judges later, when it is retrained on the 305 fruit; that does not hold up
-decoding. The full set waits for the choice between the variants (method document, section 11).
+## Copying files between the Mac and 03173 (learned 16 December 2026)
 
-## 1. Mac: prepare (DONE for the pilot: `20261214T162307Z_wedge_edits`)
+- Only through H:. On the Mac: Finder, Cmd + K, `smb://stud-home.icts.kuleuven.be/r0948344`. This works on
+  the campus network (eduroam); over the VPN from home the file server does not answer (port 445 closed).
+- Remote Desktop folder redirection (`\\tsclient`) does not work through the KU Leuven RDP proxy (error 1707).
+- Hugo's VAE weights are on 03173 since 16 December (`data\weights\hugo_vae\`). From now on only the run
+  folder goes over.
+
+## 1. Mac: prepare
 
 ```bash
-uv run --no-sync python -m pearlatent.wedge_edit_run prepare --pilot
+uv run --no-sync python -m pearlatent.wedge_edit_run prepare
 ```
 
-The last line names the run folder. Without `--pilot` it prepares the full set.
+The last line names the run folder `derived/wedge_edits/<run>`. About 250 MB of latents.
 
-## 2. Copy to the workstation (through H:)
+## 2. Mac: copy the run folder to H: (on campus)
 
-On the Mac: Finder, Cmd + K, `smb://stud-home.icts.kuleuven.be/r0948344`. Copy the folder
-`derived/workstation_bundle_pilot` to H: (about 400 MB: the VAE weights and the prepared pilot). It has the
-same folders as the repository. On the workstation:
+Copy `derived/wedge_edits/<run>` to `H:\wedge_edits\<run>`.
 
-```powershell
-robocopy H:\workstation_bundle_pilot D:\Ruben\pear-latent-thesis /E
-```
+## 3. Workstation: copy in, update, test one decode
 
-## 3. Workstation: test one decode (a few minutes)
-
-After the push, and only when no ResNet run is active or queued (`git pull` changes the code under it, and
-both need the GPU).
+Only when no ResNet run is active or queued (`git pull` changes the code under it, and both need the GPU).
 
 ```powershell
 cd D:\Ruben\pear-latent-thesis
-git pull
-nvidia-smi
 $env:PYTORCH_CUDA_ALLOC_CONF = "max_split_size_mb:128"
 $env:PYTHONIOENCODING = "utf-8"
-uv run --no-sync python -m pearlatent.wedge_edit_run decode --run derived/wedge_edits/20261214T162307Z_wedge_edits --limit 1
+robocopy H:\wedge_edits\<run> D:\Ruben\pear-latent-thesis\derived\wedge_edits\<run> /E
+git pull
+nvidia-smi
+uv run --no-sync python -m pearlatent.wedge_edit_run decode --run derived/wedge_edits/<run> --limit 1
 ```
 
-It prints the seconds and the highest GPU memory. Whether decoding fits in the 8 GB is not tested yet.
-"CUDA out of memory": if `nvidia-smi` shows the GPU is free, stop and send the output to Claude.
+Pilot: 3 s and 3.1 GB per volume. If it is much slower or runs out of memory while `nvidia-smi` shows the GPU
+free, stop and send the output to Claude.
 
-## 4. Workstation: decode everything
-
-The same command without `--limit`. It skips volumes that exist, so after a stop start it again.
+## 4. Workstation: decode everything (about 1.5 hours)
 
 ```powershell
-uv run --no-sync python -m pearlatent.wedge_edit_run decode --run derived/wedge_edits/20261214T162307Z_wedge_edits 2>&1 | Tee-Object -FilePath wedge_decode.log
+uv run --no-sync python -m pearlatent.wedge_edit_run decode --run derived/wedge_edits/<run> 2>&1 | Tee-Object -FilePath wedge_decode_full.log
 ```
 
-Close the Remote Desktop window to leave it running; do not sign out.
+It skips volumes that exist, so after a stop start it again. Close the Remote Desktop window to leave it
+running; do not sign out.
 
-## 5. Back to the Mac, and score
+## 5. Back to the Mac (on campus)
 
 ```powershell
-robocopy D:\Ruben\pear-latent-thesis\derived\wedge_edits H:\wedge_edits /E
+robocopy D:\Ruben\pear-latent-thesis\derived\wedge_edits\<run> H:\wedge_edits\<run> /E
 ```
 
-Copy `wedge_edits` from H: into `derived/` on the Mac (at most 4 MB per volume). Then:
+On the Mac copy `H:\wedge_edits\<run>` into `derived/wedge_edits/` (about 750 MB). Then:
 
 ```bash
-uv run --no-sync python -m pearlatent.wedge_edit_run score --run derived/wedge_edits/20261214T162307Z_wedge_edits
-uv run --no-sync python -m pearlatent.wedge_pilot_check --run derived/wedge_edits/20261214T162307Z_wedge_edits
+uv run --no-sync python -m pearlatent.wedge_edit_run score --run derived/wedge_edits/<run> \
+    --resnet-run results/20261214T164832Z_resnet18_binary23_bn_aug
 uv run marimo edit notebooks/27_wedge_counterfactuals.py
 ```
 
-With a ResNet run on the same fruit list: add `--resnet-run results/<ResNet run>` to `score`.
-
-It stops when the fruit list changed after step 1, and warns when the ResNet was trained on another list.
-
-## 6. Pilot: what settles what
-
-`wedge_pilot_check` answers these in numbers, notebook 27 section 2 shows the images. Look at the images first.
-
-1. Same volume on the GPU as on the Mac?
-2. Does browning make the CT darker, inside the wedge only?
-3. Does the CT change in the same rings as in real bad pears? Compare `wedge` (shift and stretch) with `shift`.
-4. Does Med3D agree, and does the control stay behind the real edit?
+`score` stops when the fruit list changed after step 1, and warns when the ResNet was trained on another list.
+Pilot: 20 s for 26 volumes, so roughly 25 minutes for the full set.

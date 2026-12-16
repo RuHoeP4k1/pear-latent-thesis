@@ -6,8 +6,10 @@ and Claude. Code: `src/pearlatent/wedge_edit.py` (the edits), `src/pearlatent/we
 `docs/counterfactual_run_steps.md`. The earlier counterfactuals (latent grid, whole pear) are in
 `docs/methods_plsda.md` section 18.
 
-**Status (14 December 2026): no results.** Nothing is decoded yet. Fruit list: 305 open 2526 fruit
-(`docs/outlier_rule.md` section 11).
+**Status (16 December 2026): pilot decoded and judged (section 12); full set designed, not yet
+decoded.** Fruit list: 305 open 2526 fruit (`docs/outlier_rule.md` section 11). Sections 6 and 7 give
+the design of the full set as changed after the pilot on 16 December 2026; the pilot itself used the
+design of 14 December (section 12).
 
 ## 1. Question
 
@@ -68,26 +70,40 @@ Earlier versions of 14 December, not used, nothing was decoded with them. Scratc
   most, tried every 10°. That this helps our own model most is true by construction; the test is whether the
   other models agree.
 
-## 6. Five volumes per pear
+## 6. Ten volumes per pear
+
+Changed after the pilot (16 December 2026, Ruben; was five volumes, see section 12):
 
 | Step | Healthy pear | Bad pear |
 |---|---|---|
 | `decoded` | unchanged latent | unchanged latent |
-| `wedge_90` | 90° browned | worst 90° healed |
-| `wedge_180` | 180° browned | 180° around the worst quarter healed |
-| `wedge_360` | everything browned | everything healed |
-| `control` | 360°, the same ring changes given to the wrong rings, same total change | best 90° healed |
+| `wedge_90`, `wedge_180`, `wedge_270`, `wedge_360` | browned: ring means shifted and rings stretched | healed the same way, around the worst quarter |
+| `shift_90`, `shift_180`, `shift_270`, `shift_360` | browned: ring means shifted only | healed the same way, around the worst quarter |
+| `control` | 360°, the same ring changes given to the wrong rings, same total change | best 90° healed (stretch version) |
 
-270° is not decoded: in the latent all healthy pears already cross the cut-off at 180° (scratch check).
-
-Backup (Ruben): a wedge pushed until it reaches the score of the 360° edit. A 90° wedge then needs a much larger change
-per cell (2.6 times in a scratch check on the shift of the means), so it is not the main version. One such volume per healthy pilot pear (`strong_90`).
+- **Both versions on every pear:** the pilot did not separate them, and the stretch is our own
+  assumption (section 11), so what it adds over the plain shift is measured on all pears. Both reach the
+  same target score at 360°, and use the same wedge centre, so they differ only in how the rings move.
+- **270° added:** it was left out because in the latent every healthy pear already crosses the cut-off
+  at 180°. In the pilot the independent judges crossed mostly only at 360°, so the range between 180° and
+  360° is where it is decided.
+- **`strong_90` dropped:** on the pilot images it looks like a cavity, not like browning (Ruben). It is
+  reported from the pilot only (section 12). Step (a) of section 9 is thereby tried and rejected.
+- One control per pear, in the stretch version.
 
 ## 7. Pears
 
-Open 2526 boxes, no faulty volumes. Healthy: defective grade 0. Bad: browning 2 or 3 without cavity (the
-edit cannot fill a hole). At most 2 of each per box, drawn with seed 369, never chosen on a
-score. Pilot: C23, N17 (bad), K07, A03 (healthy); Ruben looks at the images before the rest runs.
+Open 2526 boxes, no faulty volumes. Healthy: defective grade 0. Bad: browning 2 or 3 without any cavity
+(the edit cannot fill a hole, so a healed pear with a cavity would still be called bad, and one could not
+tell whether the healing failed). Never chosen on a score.
+
+- **Full set (16 December 2026, Ruben): all of them, no draw.** 141 healthy and 47 bad pears, 188 pears,
+  1,880 volumes. Before: at most 2 of each per box, drawn with seed 369 (44 pears); that cap was set while
+  the decoding time was unknown, and it is 3 s per volume. The intervals come from a bootstrap over the
+  12 boxes, so more pears per box mainly make each box's estimate steadier.
+- Left out on purpose: 18 pears with browning ≥ 2 and a cavity of grade 1, 44 with both ≥ 2, 13 with
+  cavity only, and the 42 pears of grade 1.
+- **Pilot:** C23, N17 (bad), K07, A03 (healthy).
 
 ## 8. Judges and measures
 
@@ -105,6 +121,10 @@ score. Pilot: C23, N17 (bad), K07, A03 (healthy); Ruben looks at the images befo
 
 Fixed beforehand, in this order, and reported as a second step: (a) a stronger change (`strong_wedge`); (b) the direction of
 the grid model. "Readable but not writable" is also a result.
+
+16 December 2026: (a) tried in the pilot as `strong_90` and rejected on the images (looks like a cavity;
+section 12; `strong_wedge` removed from the code, it stays in commit dfb5812). (b) is still open: it is
+decided after the full set.
 
 ## 10. Limits
 
@@ -146,6 +166,36 @@ and equally to both sides; real grade 3 pears stretch slightly more to the low s
 `strong_90`. `pearlatent.wedge_pilot_check` compares them. The choice between stretching and shifting is made on
 the pilot, before the full run, and reported.
 
+## 12. The pilot (decoded 16 December 2026)
+
+Run `derived/wedge_edits/20261214T162307Z_wedge_edits`, 26 volumes, design of 14 December (five steps per
+pear, plus `shift_90`, `shift_360` and `strong_90` for the healthy pears). Decoded on 03173 (3 s and 3.1 GB of
+GPU memory per volume); judged on the Mac with Med3D (4 LVs), the ResNet-18 of
+`results/20261214T164832Z_resnet18_binary23_bn_aug` (second recipe, seed 369: the first seed in the order
+fixed before the runs) and the ring model. Output: `pilot_check.txt` in the run folder, notebook 27.
+Four pears: observations, not results.
+
+1. **GPU against Mac:** the unedited volumes are the same (largest difference 0.000).
+2. **CT change:** the normal edits barely change the CT inside the wedge (−0.012 to +0.006 on the 0 to 1
+   scale); only `strong_90` darkens clearly (−0.06 and −0.05). The side opposite to the wedge moves at most
+   0.008; the brightest voxel does not change, so the 0 to 1 scaling does not remove the edit.
+3. **Judges, healthy pears browned** (cut-offs Med3D 0.33, ResNet 0.53):
+   - Med3D crosses at 180° and 360° for A03, only at 360° for K07; the ResNet only at 360° for A03.
+     The 90° wedge does not convince either judge in either version (`shift_90`: Med3D 0.34 for A03, just over).
+   - `strong_90` crosses for Med3D in both pears, for the ResNet in K07 (0.66), not in A03 (0.19).
+     On the images it looks like a cavity (Ruben): dropped.
+   - Control: for A03, Med3D scores it as high as `wedge_360` (1.35 against 1.35) and the ResNet crosses
+     (0.55); for K07 the control does nothing. For A03 the judges react to the amount of change, not to
+     where it is.
+   - Stretch against shift: no clear difference in the judges; the shift darkens the CT slightly more.
+4. **Decoding moves the scores:** C23 (bad) ResNet 1.00 on the real CT, 0.32 decoded; Med3D 0.89 and 0.73.
+   N17 is called healthy by both independent judges already on the real CT (Med3D 0.33, ResNet 0.14).
+   So neither bad pilot pear tests healing for the ResNet, and N17 not for Med3D. This is why every edit
+   is compared with its own `decoded` volume.
+
+Reading: readable but not writable at normal strength; the stronger change goes through but makes a
+cavity. Next, per section 9 and the design changes of section 6: the full set with both versions and 270°.
+
 ## Decision log
 
 | Date | Decision | By |
@@ -159,3 +209,8 @@ the pilot, before the full run, and reported.
 | 14 Dec 2026 | Browning healthy pears is the main direction; healing for completeness | Ruben |
 | 14 Dec 2026 | Med3D at 4 LVs on the 305 fruit | Ruben |
 | 14 Dec 2026 | Pilot first, with the variants side by side; the decoded images decide between stretching and shifting | Ruben |
+| 16 Dec 2026 | `strong_90` dropped: looks like a cavity on the pilot images | Ruben |
+| 16 Dec 2026 | Full set: shift-only and shift + stretch on every pear, at 90°, 180°, 270° and 360°; one control | Ruben |
+| 16 Dec 2026 | 270° added: the independent judges crossed mostly only at 360° in the pilot | Ruben |
+| 16 Dec 2026 | All usable pears (141 healthy, 47 bad without cavity) instead of 2 per box | Ruben |
+| 16 Dec 2026 | ResNet judge: second recipe, seed 369 | Ruben, on Claude's advice |

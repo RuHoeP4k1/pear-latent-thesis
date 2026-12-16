@@ -27,7 +27,12 @@ with app.setup(hide_code=True):
         "bad": ("wedge_90", "worst 90°\nhealed", "best 90°\nhealed"),
     }
     TITLES = {"healthy": "Healthy pears, browned", "bad": "Bad pears, healed"}
-    BLUE, GREY, INK = "#2a78d6", "#b5b4ae", "#52514e"
+    BLUE, ORANGE, GREY, INK = "#2a78d6", "#d9822b", "#b5b4ae", "#52514e"
+    # The two versions of the edit (Ruben, 16 December 2026: both on every pear).
+    VERSIONS = {
+        "wedge_": ("means shifted and rings stretched", BLUE),
+        "shift_": ("means shifted only", ORANGE),
+    }
 
 
 @app.cell(hide_code=True)
@@ -174,10 +179,14 @@ def _(cfg, figure_dir, height_choice, pear_choice, plan, run):
             "decoded": "only decoded",
             "wedge_90": "90°",
             "wedge_180": "180°",
+            "wedge_270": "270°",
             "wedge_360": "360°",
             "control": "control",
             "shift_90": "90°, only shifted",
+            "shift_180": "180°, only shifted",
+            "shift_270": "270°, only shifted",
             "shift_360": "360°, only shifted",
+            # Only in the pilot of 14 December 2026; dropped afterwards (looks like a cavity).
             "strong_90": "90°, full score",
         }
         fig, axes = plt.subplots(
@@ -236,7 +245,9 @@ def _():
     mo.md(r"""
     ## 3. Score against the size of the changed side
 
-    Grey: one pear. Blue: the mean, with a 95 % interval over boxes. Dashed: the cut-off of that model.
+    Grey: one pear, means shifted and rings stretched. Blue: the mean of that version, orange: the
+    mean of the version with the means shifted only, each with a 95 % interval over boxes. Dashed: the
+    cut-off of that model.
     The scales of the models differ, so compare the shape and not the height.
     """)
     return
@@ -268,25 +279,36 @@ def _(edits, figure_dir, judges, run, scores):
                     color=GREY,
                     lw=0.8,
                 )
-            _mean = _summary.filter(
-                (pl.col("group") == _group)
-                & (pl.col("judge") == _judge)
-                & pl.col("step").str.starts_with("wedge_")
-            ).sort("width")
             if _part.height:
                 _start = _part.unique("fruit_id")["start"].mean()
-                _y = [_start, *(_start + _mean["mean_change"])]
-                _ax.plot([0, *_mean["width"]], _y, color=BLUE, lw=2, marker="o", ms=6)
-                for _r in _mean.iter_rows(named=True):
-                    if _r["change_low"] is not None:
-                        _ax.plot(
-                            [_r["width"]] * 2,
-                            [_start + _r["change_low"], _start + _r["change_high"]],
-                            color=BLUE,
-                            lw=2,
-                        )
+                for _prefix, (_label, _colour) in VERSIONS.items():
+                    _mean = _summary.filter(
+                        (pl.col("group") == _group)
+                        & (pl.col("judge") == _judge)
+                        & pl.col("step").str.starts_with(_prefix)
+                    ).sort("width")
+                    if not _mean.height:
+                        continue
+                    _y = [_start, *(_start + _mean["mean_change"])]
+                    _ax.plot(
+                        [0, *_mean["width"]],
+                        _y,
+                        color=_colour,
+                        lw=2,
+                        marker="o",
+                        ms=5,
+                        label=_label,
+                    )
+                    for _r in _mean.iter_rows(named=True):
+                        if _r["change_low"] is not None:
+                            _ax.plot(
+                                [_r["width"]] * 2,
+                                [_start + _r["change_low"], _start + _r["change_high"]],
+                                color=_colour,
+                                lw=2,
+                            )
                 _ax.axhline(_part["cutoff"][0], color=INK, lw=0.8, ls="--")
-            _ax.set_xticks([0, 90, 180, 360])
+            _ax.set_xticks([0, 90, 180, 270, 360])
             _ax.spines[["top", "right"]].set_visible(False)
             if _row == 0:
                 _ax.set_title(JUDGE_NAMES[_judge], fontsize=10)
@@ -294,6 +316,7 @@ def _(edits, figure_dir, judges, run, scores):
                 _ax.set_ylabel(f"{TITLES[_group]}\nscore (high = bad)")
             if _row == 1:
                 _ax.set_xlabel("changed side (degrees)")
+    _axes[0, 0].legend(fontsize=7, frameon=False)
     size_figure.savefig(figure_dir / f"27_{run.name}_size.png", dpi=150)
     size_figure
     return
