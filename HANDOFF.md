@@ -46,22 +46,26 @@ rows: `docs/methods_plsda.md`, section 25 (latent 0.971, Med3D 0.968 at 4 LVs). 
   `taskkill /im rdpclip.exe /f` then `rdpclip`. In Windows PowerShell 5.1, pipe `Select-String`
   through `Out-String` before `Set-Clipboard`. `final305_*.log` and `smoke_*.log` are in the
   repository root on 03173. Smoke folders of 14 December 16:33 to 16:37 UTC are not results.
-- **Counterfactual pilot, ready to decode (14 December 2026):** method `docs/methods_counterfactuals.md`
-  (section 11: what the pilot settles), commands `docs/counterfactual_run_steps.md`. Run
-  `derived/wedge_edits/20261214T162307Z_wedge_edits`, 4 pears, 26 volumes, 305-fruit list; to copy:
-  `derived/workstation_bundle_pilot`. Nothing decoded yet; whether decoding fits in the 8 GB GPU is
-  not tested. After decoding: `wedge_edit_run score`, `wedge_pilot_check`, notebook 27; Ruben looks
-  at the images and chooses stretching or only shifting, then the full set (44 pears, 220 volumes). The ResNet judge
-  is retrained on the 305 fruit (`docs/methods_resnet.md` section 11e); its run folders are still on 03173. Generated pears: still open how to compare them
-  (PCA, k nearest neighbours, UMAP or t-SNE; 2425 only?); questions are in the mail to Hugo.
+- **Counterfactuals (16 December 2026):** method `docs/methods_counterfactuals.md`, commands
+  `docs/counterfactual_run_steps.md`. Pilot decoded and read (section 12): readable but not writable at normal
+  strength; `strong_90` dropped (looks like a cavity). Full set `derived/wedge_edits/20261216T101741Z_wedge_edits`:
+  188 pears (141 healthy, 47 bad without cavity) x 14 volumes = 2,632; edits by the final ring model (all 12
+  boxes, 2 LVs), judges per fold; three directions (pattern with stretch, shift only, w as in Atad et al.
+  2024) at 90/180/270/360°, plus control. Decoding on 03173 since 16 December afternoon (`Start-Process`, log
+  `wedge_decode_full4.log`, about 2.2 h). The earlier full set `20261216T083509Z_wedge_edits` is superseded.
+  **Next:** section 14 of the methods (copy back, score, notebook 27, write the section 13 comparison code,
+  look with the viewer). Observations so far in section 15 (LV plane: pattern closer to the target cloud for
+  5 of 8 pears, small gap; CT: the browning edit darkens and enlarges the core). Grade counterfactuals parked
+  (section 16). Slides on mock data: claude.ai artifact 9YWhePLHts4YFxceekiXBX (no real data, rule 7).
+  Generated pears: still open how to compare them (PCA, k nearest neighbours, UMAP or t-SNE; 2425 only?);
+  questions are in the mail to Hugo.
 - **To do, notebook 12 (ordinal, Ruben, 14 December 2026):** Ruben is sceptical of the ordinal
   models; go through the notebook together before using it. Main comparison of all models becomes
   a 4 x 2 table (true grade against consumable or not, Youden cut-off) with the AUC between
   neighbouring grades; notebook 12 (4 x 4) at most in the supplement. Rerun and save it: the
   height-radius mean + SD rows come in by themselves through `PLSDA_BINARY23_RUN_DIRS` (scratch
   check: latent mean + SD kappa 0.776, grade 1 never assigned).
-- **Still to do:** N-PLS core-crop and rotation checks on the grid; counterfactuals again with the
-  stretch-EPO direction (question 55); sealed test F, J, M once, all final rows.
+- **Still to do:** sealed test F, J, M once, all final rows.
 - **ResNet-18 as built (27 November, `docs/methods_resnet.md`):** Hugo's `ResNet3D` imported
   from his clone at 183112f, width 16, his training defaults, no augmentation, no
   pseudo-labels; 315 open 2526 fruit; repeat 1 of `outer_folds.csv`; 2 validation boxes per

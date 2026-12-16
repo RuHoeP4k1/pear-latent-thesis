@@ -250,6 +250,80 @@ scales back, so in the latent itself it moves along SD × w, not along the norma
 made the paper's figures is not known. On our fold models SD × w lies 25 to 27° from w and 43 to 44° from the
 pattern. Not decoded as a third direction (Ruben, 16 December 2026): we follow the paper's text.
 
+## 14. After the decode: order of work (written 16 December 2026, before the results)
+
+Run `derived/wedge_edits/20261216T101741Z_wedge_edits` (188 pears, 2,632 volumes, final-model edits), decoded
+on 03173 from 16 December 2026; commands in `docs/counterfactual_run_steps.md`.
+
+1. **Copy back** through H: from campus; check the count (2,632 files in `volumes/`).
+2. **Score** on the Mac: `wedge_edit_run score --resnet-run results/20261214T164832Z_resnet18_binary23_bn_aug`
+   (Med3D, ResNet-18 and ring model, each per fold; about 35 minutes). Writes `scores.parquet` and
+   `ct_change.parquet`.
+3. **Notebook 27** for the measures of section 8, per version (pattern with stretch, shift only, w) and width.
+4. **Code still to write** for section 13: (a) the paired primary measure, `wedge_360` against `normal_360`,
+   with the box bootstrap; (b) the plausibility distance to real grade 3 pears without cavity, on cell values
+   per ring; (c) body volume and length of every decoded CT against its `decoded` volume. Each with a test and
+   a check on the pilot before it is run on the full set.
+5. **Look** at the decoded pears with `scripts/counterfactual_ct_viewer.py <run> wedge_90 wedge_360` and with
+   `normal_90 normal_360` (section 15), for pears chosen before the scores are read: the four pilot pears and
+   the four drawn in section 15.
+6. **Decide** with Ruben: section 9 (b), the grid model direction, only if the independent judges do not flip
+   at 360° in either direction.
+
+Read the order of section 13: fairness, both sizes of the change, primary measure, then plausibility, side
+effects and place. What may be said is fixed there.
+
+## 15. Looking at the edit before the results (16 December 2026)
+
+Two local figure scripts, output in `derived/figures/` (ignored by git: real pears stay off public places,
+rule 7). Observations on a few pears, not results.
+
+**In the plane of the 2 LVs** (`scripts/counterfactual_real_lv.py`, figure `counterfactual_real.gif`, numbers
+`positions.csv`). Both directions of the final model lie almost wholly in the plane spanned by its 2 PLS
+components (w 100 %, pattern 99.5 % of their length), so a drawing in that plane shows the real geometry;
+in that plane they are 32° apart (37° in the full feature space). Final model against the fold models: pattern
+5 to 9°, w 12 to 13°. Eight pears, never chosen on a score: healthy A03, K07 (pilot), O24, I02 browned to the
+mean score of grade 3; bad without cavity C23, N17 (pilot), O11, E29 healed to the mean score of grade 0
+(extra pears drawn with seed 369). Both directions reach the target latent score (0.87 to 0.89 browned, 0.11
+to 0.13 healed). Distance to the mean of the target grade, in SDs of that grade's cloud in the LV plane:
+
+| Pear | Edit | Start | Along w | Along the pattern |
+|---|---|---|---|---|
+| A03 | browned | 2.7 | 0.8 | 0.6 |
+| K07 | browned | 2.8 | 0.7 | 0.8 |
+| O24 | browned | 2.2 | 1.3 | 0.2 |
+| I02 | browned | 2.6 | 0.8 | 0.5 |
+| C23 | healed | 8.0 | 2.8 | 0.2 |
+| N17 | healed | 4.0 | 0.9 | 0.4 |
+| O11 | healed | 5.2 | 0.7 | 1.0 |
+| E29 | healed | 1.6 | 1.3 | 1.6 |
+
+Both land inside the target cloud; the pattern closer for 5 of 8. The gap is far smaller than on the mock data
+of the slides (`scripts/counterfactual_animation.py`, clouds shaped for contrast). E29 scores 0.19 on the
+latent, below the cut-off 0.325, so it hardly moves. This is the LV plane only; section 13 item 4 measures
+plausibility on the cell values and decides.
+
+**On the CT** (`scripts/counterfactual_ct_viewer.py`, `viewer.html`: buttons for unedited, 90° and 360°;
+cross-section at the height of the largest change, and a longitudinal cut through the wedge centre). Pilot,
+pattern direction only. The mean change inside the wedge is small (section 12), but it is not spread evenly:
+in the healthy pears it sits at the core, which becomes darker and larger (largest change per voxel A03 −0.75,
+K07 −0.67). In C23 the scattered dark spots fade (largest 0.30); N17 changes little (0.17).
+
+**What this implies, to check on the full set:** the browning edit of a healthy pear is mostly a darker,
+larger core. That fits browning starting around the core, but it is also what a cavity at the core would
+look like, the reason `strong_90` was dropped. Item 5 of section 14 looks at it on more pears, and item 4 (c)
+at whether the body changes too.
+
+## 16. Grade counterfactuals of Atad et al.: parked (16 December 2026)
+
+Atad et al. (section 3.3) calibrate the distance to the boundary to grades on the grade 0 and grade 3 means
+and invert it to make a pear of a chosen grade. We already use one end of that: the target is the mean score
+of grade 3 (or 0). Other grades would only be another target score (for example the mean score of grade 1
+or 2), so cheap in code. Parked (Claude's advice, Ruben not yet decided): our models barely separate grade 0
+from grade 1 (AUC 0.6 to 0.7), so a grade 1 counterfactual would hardly differ from the unedited pear; it
+belongs to the separate question of what is lost at grade 1. If taken up: one small run after section 14,
+360° only, one direction, targets the mean scores of grade 1 and 2.
+
 ## Decision log
 
 | Date | Decision | By |
@@ -271,3 +345,6 @@ pattern. Not decoded as a third direction (Ruben, 16 December 2026): we follow t
 | 16 Dec 2026 | The edit is made by the final ring model (all 12 boxes, 2 LVs); judges stay per fold | Ruben |
 | 16 Dec 2026 | Second direction w (the normal of the boundary, as Atad et al. 2024) on every pear; comparison fixed in section 13 before decoding | Ruben |
 | 16 Dec 2026 | No third direction along SD × w (the code of Atad et al.); the difference is documented | Ruben |
+| 16 Dec 2026 | Order of work after the decode fixed in section 14, before any result | Claude, from section 13 |
+| 16 Dec 2026 | Decoded pears looked at in a click-through page (cross-section + longitudinal cut), not a GIF | Ruben |
+| 16 Dec 2026 | Grade counterfactuals (Atad et al. section 3.3) parked, section 16 | Claude's advice; Ruben open |
