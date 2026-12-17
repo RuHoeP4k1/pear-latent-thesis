@@ -273,6 +273,27 @@ def _(scores):
         .sort("group", "judge")
     )
     mo.ui.table(decoding_table, selection=None)
+    return (decoding_table,)
+
+
+@app.cell(hide_code=True)
+def _(decoding_table):
+    # Bad pears called bad on the real CT and after decoding alone, per judge: if decoding already
+    # takes a judge below its cut-off, that judge cannot test an edit on decoded volumes.
+    _bad = decoding_table.filter(pl.col("group") == "bad")
+    _lines = [
+        f"- **{JUDGE_NAMES[r['judge']]}:** {r['right side, real CT']} of {r['pears']} bad pears above the"
+        f" cut-off on the real CT, {r['right side, decoded']} after decoding alone."
+        for r in _bad.iter_rows(named=True)
+    ]
+    mo.md(
+        "**What decoding does to the judges (seen 17 December 2026).**\n\n"
+        + "\n".join(_lines)
+        + "\n\nThe ResNet-18 gives probabilities (softmax) with a real cut-off (Youden on its out-of-fold"
+        " real CT), but decoding alone pushes almost every pear towards 0: it relies on detail the VAE does"
+        " not keep. So its flips below say little about the edit, and healing cannot be tested with it."
+        " Med3D still recognises most bad pears after decoding; of the two CT judges, its verdict counts."
+    )
     return
 
 
@@ -574,6 +595,9 @@ def _():
     Only pears the judge called right when unedited count; "flip" = the judge now calls them the other
     class. **Primary: healthy pears, 360°, Med3D and ResNet-18**, in the sentences below. The figure shows the
     share flipped at every width for each direction, with 95 % intervals over boxes (descriptive).
+
+    Read the ResNet-18 rows with section 3: decoding alone already takes it to "healthy" for almost every
+    pear, so a ResNet flip of a healthy pear is a strong edit, and no flip is not evidence against it.
     """)
     return
 

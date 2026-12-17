@@ -14,15 +14,20 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
 5. [x] Hugo on the grades: E21 healthy (corrected, all PLS-DA rows rerun), H06 and G14 stand, E04 and
    H01 seem rotten but stay out (Ruben). Hugo answered on 16 December: 2425 sizes and the generated
    pears (below). [ ] Still open: ResNet epoch choice (6), MAE test or validation (7), public repository (8).
-6. [ ] Put Hugo's table in the data folder: `cp ~/Downloads/measurement_2425.xlsx ~/data/pear-thesis/`
+6. [x] Put Hugo's table in the data folder: `cp ~/Downloads/measurement_2425.xlsx ~/data/pear-thesis/`
    (config key `sizes_2425` added).
 7. [ ] Ask Hugo in the next mail: in `measurement_2425.xlsx`, G01 to G30 and I01 to I30 appear twice; which block
    is the optimal storage (`G_opt`, `I_opt`) and which the suboptimal one?
 8. [x] Decode of `20261216T101741Z_wedge_edits` done and copied to the Mac (2,632 volumes, all readable);
    scored on 16 December (`scores.parquet`, 8,460 scores: 3 judges x (2,632 + 188 real CT)).
-9. [ ] Read notebook 27 on that run (rebuilt 16 December to cover the whole counterfactual analysis); press the
+9. [x] Read notebook 27 on that run (rebuilt 16 December to cover the whole counterfactual analysis); press the
    two buttons of section 7 (distances, body size, a few minutes each). Results not yet seen by anyone; nothing
    goes into the methods before Ruben has read them.
+   Seen 17 December: the ResNet-18 cannot judge decoded pears (47 bad: 36 above its cut-off on real CT, 1 after
+   decoding alone); Med3D is the CT judge that counts (methods section 14, end). Notebook 27 sections 3 and 7a say so.
+   Section 7 buttons pressed (16 December): `compare_plausibility.parquet` and `compare_body.parquet` exist; the
+   section 7 results are not yet discussed or written into the methods.
+10. [ ] Download Hugo's generated pears into `~/data/pear-thesis/` (in progress, manual); then give Claude the file list.
 
 **To do, Claude, after that:** sealed test script, rehearsed on open boxes; cut check sheets of the
 sealed fruit (no grades); repository clean-up, once no other session is active (tag first; details:

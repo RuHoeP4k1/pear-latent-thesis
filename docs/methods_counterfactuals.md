@@ -278,6 +278,21 @@ on 03173 from 16 December 2026; commands in `docs/counterfactual_run_steps.md`.
 Read the order of section 13: fairness, both sizes of the change, primary measure, then plausibility, side
 effects and place. What may be said is fixed there.
 
+**Seen 17 December 2026: the ResNet-18 cannot judge decoded pears** (scores of the run above, read with
+Ruben). Pears above each judge's cut-off, real CT against decoded without an edit:
+
+| Judge (cut-off) | Bad pears (47), real CT | Bad pears, decoded | Healthy pears (141) above, real CT | Healthy, decoded |
+|---|---|---|---|---|
+| ResNet-18 (0.53) | 36 (median 0.81) | 1 (median 0.02) | 5 | 0 |
+| Med3D (0.33) | 41 (median 0.61) | 32 (median 0.45) | 13 | 5 |
+| Ring model (0.33) | 43 | 37 | 6 | 4 |
+
+The ResNet-18 gives softmax probabilities with a Youden cut-off on its out-of-fold real CT, and on real CT
+they are spread (41 % of 305 pears between 0.05 and 0.95). Decoding alone takes 90 % of the 188 pears below
+0.05. So the decoder removes the detail the ResNet-18 uses. Consequence for section 13, item 3: Med3D is
+the CT judge whose flips count; the ResNet-18 rows are reported, with this table beside them, and its
+healing results are not read. The ResNet-18 result itself is a finding: it relies on detail the VAE does not keep.
+
 ## 15. Looking at the edit before the results (16 December 2026)
 
 Two local figure scripts, output in `derived/figures/` (ignored by git: real pears stay off public places,
@@ -380,5 +395,6 @@ Watch: our pears are paired with a real pear and his are not; season (his model 
 | 16 Dec 2026 | Decoded pears looked at in a click-through page (cross-section + longitudinal cut), not a GIF | Ruben |
 | 16 Dec 2026 | Grade counterfactuals (Atad et al. section 3.3) parked, section 16 | Claude's advice; Ruben open |
 | 16 Dec 2026 | Med3D and the ResNet-18 called the CT judges, not independent: fitted on the same scans and grades (section 10) | Ruben |
+| 17 Dec 2026 | ResNet-18 cannot judge decoded pears (47 bad: 36 above cut-off on real CT, 1 decoded); Med3D is the CT judge that counts for section 13, item 3; ResNet rows reported beside the decoding table | Ruben, on Claude's advice |
 | 16 Dec 2026 | Grid model direction (section 9 b) probably not needed | Ruben |
 | 16 Dec 2026 | Hugo's generated pears used with full credit; `checkpoint.pth` disclaimed; comparison without labels (section 17) | Ruben |
