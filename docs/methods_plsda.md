@@ -1124,3 +1124,46 @@ Youden cut-off.
 
 **Not redone yet:** the ResNet-18 runs, the reading of the N-PLS curves (runs on the corrected label
 are saved), the counterfactuals, and the text of the older notebooks.
+
+## 26. Grades: ordered binary models on the primary row (18 December 2026)
+
+**Why** (Ruben, 18 December 2026). The ordinal model of notebook 12 starts from the `binary_23`
+score, which was only trained to separate grades 0 + 1 from 2 + 3; it was never asked to tell grade 0
+from grade 1. So "grade 1 is not found" could be built in. Ordered binary models give every step of
+the grade scale its own model and keep the order: three ordinary PLS-DA models, grade ≥ 1, ≥ 2
+(`binary_23`) and ≥ 3. SIMCA was considered and not used: one model per class, no order.
+
+**How.** Primary row only (latent height-radius mean + SD, EPO on the stretch factor), the same 305
+fruit, folds, centring and EPO as section 25. Run `20261218T103945Z_ordered_binary_hugo_vae_hr_sd_epo_stretch`
+(`pearlatent.ordered_binary_run`); the ≥ 2 model reproduces the saved primary run exactly. LVs: Ruben,
+at the elbow of the RMSECV curves, before the results were shown: 2, 2, 2 (RMSECV at 2 LVs 0.389,
+0.296, 0.329; no model 0.499, 0.490, 0.429). Each model calls a fruit positive at its own Youden
+cut-off; the assigned grade is the number of steps passed. Notebook 28.
+
+**Result.**
+
+| Model | AUC on its own target |
+|---|---|
+| grade ≥ 1 | 0.888 (0.841 to 0.931) |
+| grade ≥ 2 | 0.971 (0.962 to 0.980) |
+| grade ≥ 3 | 0.907 (0.862 to 0.946) |
+
+Grade 1 against grade 0 only (141 / 42 fruit): the ≥ 1 model 0.66 (0.58 to 0.78), the `binary_23`
+score 0.68 (0.60 to 0.78); without cavity 0.65 against 0.68. The ≥ 1 model calls 11 of 42 grade 1
+fruit positive (and 11 of 141 grade 0).
+
+| True grade | assigned 0 | 1 | 2 | 3 |
+|---|---|---|---|---|
+| 0 | 129 | 6 | 4 | 2 |
+| 1 | 29 | 6 | 6 | 1 |
+| 2 | 5 | 3 | 14 | 26 |
+| 3 | 1 | 6 | 8 | 59 |
+
+Right grade 68 %, within one grade 94 %, quadratic weighted kappa 0.834 (ordinal model of
+notebook 12 on the same row: 0.807). Calls out of order: 7 of 305 fruit.
+
+**Reading.** A model trained to find grade 1 does no better than one that was not: grade 1 is not
+separable from healthy fruit in the latent, not merely unread. The second weak step is 2 | 3 (26 of 48
+grade 2 fruit assigned 3). This 4 × 4 table replaces notebook 12 as the grade table (supplement at
+most); notebook 12 stays as the record. Not extended to the other rows (Ruben: the grade question
+gets one section, no more).

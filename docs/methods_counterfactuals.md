@@ -370,6 +370,60 @@ belongs to the separate question of what is lost at grade 1. If taken up: one sm
 Watch: our pears are paired with a real pear and his are not; season (his model learned on 2425, our pears are
 2526); grade mix. Grading them by eye or by our own models is not used as truth (circular).
 
+## 18. Pattern against w: result (read with Ruben, 18 December 2026)
+
+Run `20261216T101741Z_wedge_edits`, notebook 27 section 7; the comparison as fixed in section 13.
+
+**Primary measure (item 3), healthy pears browned, 360°.** Med3D flips 99 of 136 pears along the pattern (73 %)
+and 59 along w (43 %); every pear that flips along w also flips along the pattern. Difference +29 % (95 %
+interval over boxes +21 % to +36 %). By width, pattern / w: 90° 12 / 5 %, 180° 24 / 13 %, 270° 53 / 26 %,
+360° 73 / 43 %. Healing bad pears: 78 % against 69 %, +9 % (+2 % to +20 %). ResNet-18: not read (section 14).
+
+**Plausibility (item 4).** Distance of the ring profile to the mean profile of the 29 real grade 3 pears without
+cavity. What it is: per ring, the root mean square difference of 7 percentiles of the cell values is an
+approximation of the 2-Wasserstein distance between the two distributions of cell values (in one dimension
+the 2-Wasserstein distance is the L2 distance between quantile functions), and the mean of the quantile
+functions is their Wasserstein barycenter; rings pooled with equal weight. Limits: 7 unevenly spaced
+percentiles (2 to 98) weigh the tails more than the exact distance; latent units, so read only against the
+yardstick below. A Fréchet distance (FID, as Hugo's preprint section 2.5.2 with Med3D) is not used: a
+512 × 512 covariance cannot be estimated from 29 reference pears (section 17, item 5).
+
+| Mean distance to the grade 3 mean | Healthy, unedited | Pattern | w | Real grade 3 pears (yardstick) |
+|---|---|---|---|---|
+| Latent | 3.99 | 3.10 | 3.09 | 3.02 (each against the mean of the other 28) |
+| Decoded CT, encoded again | 5.88 | 4.83 | 4.90 | 4.06 (the 29 decoded the same way) |
+
+In the latent both edits land as close to the grade 3 mean as real grade 3 pears; after decoding about
+60 % of that approach remains ((5.88 − 4.83) / (5.88 − 4.06)), for both directions. Pattern minus w,
+paired: latent +0.02 (−0.01 to +0.04); decoded −0.07 (−0.13 to −0.01), pattern closer for 64 % of the
+pears: negligible against pear-to-pear differences of 1 or more. A tie. The prediction written beforehand
+(pattern closer) is not confirmed. The yardstick was computed on 18 December, after the results.
+
+**Side effect (item 5).** Body volume +0.95 % (pattern) and +0.93 % (w) at 360°; healing −0.66 % and −0.64 %;
+length changed in 2 to 6 % of the pears. No difference; shift only changes size most (+1.5 %).
+
+**Brightness (not fixed beforehand; from Ruben's look at the decoded pears, 18 December 2026).** Ruben saw
+w making cores lighter and the pattern darker in pears he checked. Mean CT change inside the edited region,
+healthy pears, 360° (`ct_change.parquet`, 0 to 1 scale): w +0.0018 (lighter in 89 % of the pears), pattern
++0.0004 (lighter in 65 %); the pattern is darker than w in 91 % of the pears. Healing: the pattern lighter
+than w in 94 %. So w raises the model's score while making the CT lighter, against browning; the pattern
+moves brightness towards browning, but on average hardly darkens in absolute terms. Small changes, a mean
+over the whole region.
+
+**What may be said (section 13).** Pattern better on item 3, tie on item 4, no side effect on item 5:
+
+> Along the pattern, Med3D calls 29 % more of the edited healthy pears bad than along w (the direction of
+> Atad et al. 2024), for the same change in the model's score. Both edits bring the pears as close to real
+> grade 3 pears as those are to each other in the latent; after decoding about 60 % of that remains, for
+> both. Size changes by about 1 %, the same for both. Along w the CT becomes slightly lighter, against
+> browning.
+
+Not: that the pattern edit looks realistic to a person; that needs a blind look, not done.
+
+**Widths.** For this comparison 360° alone would have sufficed (it was the primary width); the other widths
+serve sections 5 and 8 of notebook 27 (score against the size of the changed side; whether the CT changes
+where the latent was changed).
+
 ## Decision log
 
 | Date | Decision | By |

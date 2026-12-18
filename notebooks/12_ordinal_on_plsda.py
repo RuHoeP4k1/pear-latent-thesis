@@ -75,7 +75,7 @@ def _():
     `run.json`.
 
     **Status.** draft, 7 November 2026; inputs moved to the 305 fruit and the primary row added
-    on 18 December 2026. Ruben is sceptical of the ordinal model: at most a supplement.
+    on 18 December 2026. **Superseded by notebook 28** (ordered binary models); kept as the record.
     """)
     return
 

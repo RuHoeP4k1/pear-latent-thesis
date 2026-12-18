@@ -82,12 +82,11 @@ rows: `docs/methods_plsda.md`, section 25 (latent 0.971, Med3D 0.968 at 4 LVs). 
   but the file does not say which block is which: ask Hugo). The harvest group A31 to J60 is missing. Ruben
   assumes the stalk is not in the major diameter; checkable from the width-to-length ratio in the 128-voxel
   volumes. Use: question 2 of 14 December, whether the rescaling makes our models score good 2425 pears too high.
-- **To do, notebook 12 (ordinal, Ruben, 14 December 2026):** Ruben is sceptical of the ordinal
-  models; go through the notebook together before using it. Main comparison of all models becomes
-  a 4 x 2 table (true grade against consumable or not, Youden cut-off) with the AUC between
-  neighbouring grades; notebook 12 (4 x 4) at most in the supplement. Rerun and save it: the
-  height-radius mean + SD rows come in by themselves through `PLSDA_BINARY23_RUN_DIRS` (scratch
-  check: latent mean + SD kappa 0.776, grade 1 never assigned).
+- **Grades closed (18 December 2026):** notebook 12 superseded by notebook 28 (ordered binary models
+  ≥ 1, ≥ 2, ≥ 3, primary row only; `docs/methods_plsda.md`, section 26): grade 1 not separable even
+  by a model trained for it (0.66); kappa 0.834. One section in the thesis, no further grade work.
+  **Still to do:** main comparison of all models as a 4 x 2 table (true grade against consumable or
+  not, Youden cut-off) with the AUC between neighbouring grades.
 - **Still to do:** sealed test F, J, M once, all final rows.
 - **ResNet-18 as built (27 November, `docs/methods_resnet.md`):** Hugo's `ResNet3D` imported
   from his clone at 183112f, width 16, his training defaults, no augmentation, no

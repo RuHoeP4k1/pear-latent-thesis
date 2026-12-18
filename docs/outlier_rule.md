@@ -234,4 +234,7 @@ had been seen; no prediction of them exists. Recorded before any feature of the 
 
 Box F loses 7 fruit (box I of the open fruit lost 11). Ruben first wrote B58, which is not a sealed
 fruit; B59 is meant, as far as he remembers (check on `2425_page_01` if it matters). J01 is out for its
-intensity, not for a cut (section 1).
+intensity, not for a cut: code `preprocessing` of section 1 (whole fruit clearly darker because a bright
+voxel set the maximum of the min-max scaling), not "intensity alone". Checked the same day: median
+voxel value of its body (above 0.1 after scaling) 0.43, against 0.84 for the median sealed 2526 fruit
+and at least 0.80 for all others; the brightest voxel lies at height 6 of 128, at the bottom edge.
