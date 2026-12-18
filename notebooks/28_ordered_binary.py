@@ -8,10 +8,10 @@ with app.setup(hide_code=True):
     import marimo as mo
     import numpy as np
     import polars as pl
-    from sklearn.metrics import roc_auc_score
+    from sklearn.metrics import cohen_kappa_score, roc_auc_score
 
     from pearlatent.config import load_config
-    from pearlatent.plsda import box_bootstrap_auc
+    from pearlatent.plsda import box_bootstrap_auc, youden_cutoff
     from pearlatent.runs import EPO_STRETCH_RUN_DIRS
 
     # Run of `pearlatent.ordered_binary_run` (18 December 2026).
@@ -107,7 +107,7 @@ def _():
 @app.cell
 def _():
     # Ruben, at the elbow of each curve. None = not chosen yet.
-    CHOSEN_LV = {1: None, 2: 2, 3: None}
+    CHOSEN_LV = {1: 2, 2: 2, 3: 2}
     return (CHOSEN_LV,)
 
 
@@ -188,6 +188,99 @@ def _(CHOSEN_LV, cfg, fruit, predictions):
         ]
     )
     return (ordered_scores,)
+
+
+@app.cell(hide_code=True)
+def _():
+    mo.md(r"""
+    ## 3. Confusion tables
+
+    Each model calls a fruit positive when its score is at or above that model's Youden
+    cut-off (from the same out-of-fold scores, so slightly optimistic, as for the other rows).
+
+    **Per model, 4 × 2:** true grade against called no / yes. For the ≥ 1 model, the row of
+    grade 1 is the one that matters: how many grade 1 fruit does it call "≥ 1"?
+
+    **Combined, 4 × 4:** the assigned grade is the number of steps a fruit passes (yes on ≥ 1,
+    ≥ 2 and ≥ 3 gives grade 3; no on all gives grade 0). Fruit whose calls are out of order
+    (for example yes on ≥ 3 but no on ≥ 1) are counted and still get the number of yes calls.
+    Quadratic weighted kappa as in notebook 12, so the two can be compared (notebook 12,
+    primary row: 0.807).
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(fruit, ordered_scores):
+    _grade = fruit["defective"].to_numpy()
+    # One Youden cut-off per model, each on its own target.
+    ordered_cutoffs = {
+        _k: youden_cutoff(_score, (_grade >= _k).astype(int))
+        for _k, _score in ordered_scores.items()
+    }
+    ordered_calls = {_k: ordered_scores[_k] >= ordered_cutoffs[_k] for _k in THRESHOLDS}
+
+    def _four_by_two(called):
+        """True grade (rows) against called no / yes, with the share called yes."""
+        _t = (
+            pl.DataFrame({"true grade": _grade, "called": called})
+            .group_by("true grade")
+            .agg(
+                no=(~pl.col("called")).sum(),
+                yes=pl.col("called").sum(),
+            )
+        )
+        return _t.sort("true grade").with_columns(
+            share_yes=(pl.col("yes") / (pl.col("no") + pl.col("yes"))).round(2)
+        )
+
+    mo.hstack(
+        [
+            mo.vstack(
+                [
+                    mo.md(f"**Model ≥ {_k}** (cut-off {ordered_cutoffs[_k]:.3f})"),
+                    _four_by_two(ordered_calls[_k]),
+                ]
+            )
+            for _k in THRESHOLDS
+        ],
+        justify="start",
+        gap=2,
+    )
+    return (ordered_calls,)
+
+
+@app.cell(hide_code=True)
+def _(fruit, ordered_calls):
+    _grade = fruit["defective"].to_numpy()
+    _calls = np.column_stack([ordered_calls[_k] for _k in THRESHOLDS])
+    _assigned = _calls.sum(axis=1)
+    # In order = the yes calls form an unbroken run from >= 1 upwards.
+    _in_order = np.array([list(_row) == sorted(_row, reverse=True) for _row in _calls])
+    _table = (
+        pl.DataFrame({"true grade": _grade, "assigned": _assigned})
+        .group_by("true grade", "assigned")
+        .len()
+        .pivot(on="assigned", index="true grade", values="len", sort_columns=True)
+        .fill_null(0)
+        .sort("true grade")
+    )
+    _table = _table.rename(
+        {_c: f"assigned {_c}" for _c in _table.columns if _c != "true grade"}
+    )
+    _kappa = cohen_kappa_score(_grade, _assigned, weights="quadratic")
+    mo.vstack(
+        [
+            _table,
+            mo.md(
+                f"Right grade {np.mean(_assigned == _grade):.1%}; within one grade "
+                f"{np.mean(np.abs(_assigned - _grade) <= 1):.1%}; quadratic weighted kappa "
+                f"{_kappa:.3f}; calls out of order: {int((~_in_order).sum())} of "
+                f"{_grade.size} fruit."
+            ),
+        ]
+    )
+    return
 
 
 if __name__ == "__main__":
