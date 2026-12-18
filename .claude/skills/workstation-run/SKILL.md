@@ -40,7 +40,7 @@ uv run python -m pearlatent.resnet_baseline 2>&1 | Tee-Object -FilePath resnet_r
 - Keep the PowerShell window open; closing it stops the job.
 - A Windows restart (updates) stops the job. `resnet_baseline` saves weights at the end of each
   fold and cannot resume mid-run. Whether automatic restarts or a limit on disconnected sessions
-  exist was asked to Hugo on 9 December 2026; check `HANDOFF.md` for the answer.
+  exist was asked to Hugo on 9 December 2026; check `docs/log.md` for the answer.
 - Data loading with `num_workers > 0` on Windows starts new Python processes (spawn) and needs
   the `if __name__ == "__main__":` guard; both ResNet scripts have it.
 

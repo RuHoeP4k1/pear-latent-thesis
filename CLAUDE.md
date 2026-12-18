@@ -47,7 +47,8 @@ reference). 433 + 660 = 1,093 volumes.
    browning is a small density shift.
 6. **Claims about our data trace to Tier 1** (Hugo's preprint SSRN 6433761 and its supplement,
    github.com/Hugo-Li-Junyan/Synthetic_CT_pear, the two label CSV files, the grading rubric).
-   If code depends on an unverified fact, mark it `# UNVERIFIED:` and list it in `HANDOFF.md`.
+   If code depends on an unverified fact, mark it `# UNVERIFIED:` and list it in `docs/log.md`
+   ("Unverified assumptions in code").
    Numbers in the thesis come from a run, not from memory.
 7. **No cloud for data.** molab notebooks are public through their link by default. Until Hugo
    confirms in writing that the data may leave university systems, molab is used only for toy or

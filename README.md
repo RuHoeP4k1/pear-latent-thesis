@@ -28,8 +28,9 @@ derived/          rebuildable intermediates such as latents, ignored by git
 results/          per-run outputs with run.json, ignored by git
 reports/figures/  figures that go into the thesis (committed)
 docs/workflow.md  machines, setup, GPU, remote marimo
+docs/log.md       session log, decisions, full open questions (moved from HANDOFF.md)
 CLAUDE.md         rulebook for Claude Code
-HANDOFF.md        current state and next step, updated each session
+HANDOFF.md        current state and next steps, updated each session (under 6 KB)
 .claude/          hooks, skills and commands for Claude Code
 ```
 

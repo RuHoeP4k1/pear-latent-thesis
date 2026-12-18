@@ -13,16 +13,22 @@ Uncommitted changes:
 
 ## Your task
 
-Update `HANDOFF.md`:
+Update `HANDOFF.md` and `docs/log.md`. `HANDOFF.md` must stay under 6,000 bytes (`wc -c`): the
+session-start hook prints the whole file.
 
-1. Rewrite the "Current state" section: date (today), phase, what was done in this session, the
-   single next step (concrete enough to start without asking), and what is blocking.
-2. Remove answered items from "Open questions" and add new ones. An answer only counts if it
+1. Rewrite the "Current state" section of `HANDOFF.md`: what was done in this session, the
+   "Next, in order" list (tick done items, add new ones; concrete enough to start without asking),
+   and what is blocking. Move the previous session's details to `docs/log.md`.
+2. Open questions: keep the full text in `docs/log.md`, "Open questions", and the one-line list in
+   `HANDOFF.md` in step with it. Remove answered items, add new ones. An answer only counts if it
    comes from a Tier 1 source or from Ruben.
-3. Update the "Unverified assumptions in code" table: add any new `# UNVERIFIED:` markers
-   (search the code for them), remove ones that were verified.
-4. Add a session log entry at the top of "Session log": three to six lines, decisions first.
-5. Plain literal language, no metaphors.
+3. Update the "Unverified assumptions in code" table in `docs/log.md`: add any new `# UNVERIFIED:`
+   markers (search the code for them), remove ones that were verified.
+4. Add a session log entry at the top of "Session log" in `docs/log.md`: three to six lines,
+   decisions first. Decisions also go under "Decided" there.
+5. Private details (student number, workstation access, meeting briefs) go to `private/`, never
+   into a tracked file: the repository is public.
+6. Plain literal language, no metaphors.
 
 Then list uncommitted changes and propose a commit message. Do not commit or push unless Ruben
 says so. $ARGUMENTS

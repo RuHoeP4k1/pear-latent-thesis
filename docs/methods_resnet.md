@@ -442,7 +442,7 @@ Corrected head: gaps between the thresholds widened from 0.69 to 0.86 to 1.43 (a
 can now call grade 2 (5 of 48) but still calls no fruit grade 1. Its 4 x 4 table (true grade by
 row, assigned grade by column): 0: 136 / 0 / 1 / 4; 1: 34 / 0 / 4 / 4; 2: 13 / 0 / 5 / 30;
 3: 7 / 0 / 6 / 61. Training on the grades adds nothing over run 1 plus the ordinal step. Claude advises not to
-tune the head further, since that would be done after seeing these numbers (`HANDOFF.md`, question 73).
+tune the head further, since that would be done after seeing these numbers (`docs/log.md`, question 73).
 
 4 x 2 tables (Youden cut-off on each run's own pooled out-of-fold score; so slightly optimistic,
 same for every model). Called non-consumable, of grade 0 / 1 / 2 / 3:

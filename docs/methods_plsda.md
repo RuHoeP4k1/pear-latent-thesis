@@ -351,7 +351,7 @@ Reading:
   It is close to `scale=True`, using the SD of the grade 0 training fruit. The reason for
   centring only (background cells would gain weight, section 2) does not apply to height-radius
   bins, which hold body cells only. These are extra tries on the same folds, with the LVs kept at
-  3, so the gains are optimistic. Not a decision: question 54 in `HANDOFF.md`.
+  3, so the gains are optimistic. Not a decision: question 54 in `docs/log.md`.
 
 **Decision (Ruben, 7 December 2026, before any test box is opened; question 54).** The
 height-radius rows stay centred only, no scaling per bin. The gain on the latent row was small
@@ -496,7 +496,7 @@ bright spot appears above the neck of K07, the same place as the stalk of C23 at
 A03 show none. The direction changes shape and the neck region more than the tissue.
 Ruben, 9 November 2026: the projection and EPO are preferred, as part of the counterfactual work,
 in a session after the meeting of 17 November. First a better stalk length is needed (questions
-41 and 18 in `HANDOFF.md`).
+41 and 18 in `docs/log.md`).
 
 ## 15. SVM-DA check row (20 November 2026, Ruben)
 
@@ -620,7 +620,7 @@ cleaner direction for the counterfactuals.
 - Reading: the size effect is curved; one EPO component removes its straight part only.
   Example: if the score of healthy fruit followed (size − mean)², a straight direction along
   size would remove nothing of it, and a rank correlation could be near 0 while the smallest
-  and the largest fruit both score high. Options in `HANDOFF.md` question 62.
+  and the largest fruit both score high. Options in `docs/log.md` question 62.
 
 **Read again with the measured sizes (2 December 2026, scratch).** The "size" and "stalk" of
 the table above are the old 128³ body voxels and stalk measure, which are mostly the stretch
