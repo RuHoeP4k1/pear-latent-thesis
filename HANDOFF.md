@@ -6,7 +6,8 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
 ## Current state
 
 **To do, Ruben (14 December 2026, audit session)**
-1. [ ] Read and approve `docs/audit_2026-12-14.md` (what the thesis can and cannot say).
+1. [x] Read and approve `docs/audit_2026-12-14.md` (what the thesis can and cannot say). Approved
+   18 December, updates in its section 6.
 2. [ ] Read and approve `docs/sealed_test_protocol.md`. Boxes F, J, M stay closed until then.
 3. [x] Workstation: `git pull` at 1bda219, new `volume_decisions.csv` pasted in (70 rows), final ResNet
    runs done on 305 fruit overnight 14 December (below).
