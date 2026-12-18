@@ -42,7 +42,7 @@ def _():
     `derived/exclusions.csv` (fruit_id, season, reason, action; rule 10 of CHARTER.md).
     Figure `reports/figures/02_volume_qc.pdf` when the save button is pressed.
 
-    **Status.** draft
+    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. draft
     """)
     return
 

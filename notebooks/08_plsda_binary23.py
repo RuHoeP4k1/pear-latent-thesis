@@ -54,7 +54,7 @@ def _():
     **Outputs.** `results/<run_id>_plsda_binary23_<representation>/` (only when the save
     button is pressed): per-fruit predictions, the curves, the scores and `run.json`.
 
-    **Status.** draft (first run, 2 November 2026)
+    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. draft (first run, 2 November 2026)
     """)
     return
 

@@ -40,7 +40,7 @@ def _():
 
     **Outputs.** None. Figures only.
 
-    **Status.** draft
+    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. draft
     """)
     return
 

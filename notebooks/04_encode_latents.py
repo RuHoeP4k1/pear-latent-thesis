@@ -68,7 +68,7 @@ def _():
     with radius one third of the widest body radius) are defined in `pearlatent.reconstruction`,
     fixed on 13 October 2026 before any reconstruction was seen. No labels are read.
 
-    **Status.** draft. Tested on the laptop with `--encoder random_init --limit 2`
+    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. draft. Tested on the laptop with `--encoder random_init --limit 2`
     (5 October 2026); reconstruction added 13 October 2026.
 
     Run on the laptop (plugged in):

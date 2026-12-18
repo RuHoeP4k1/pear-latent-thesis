@@ -49,7 +49,7 @@ def _():
 
     **Inputs.** As notebook 08. **Outputs.** Figures and tables only.
 
-    **Status.** draft (2 November 2026). The first version of 2 November used circular shells
+    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. draft (2 November 2026). The first version of 2 November used circular shells
     of equal cell count (`shell_labels`); replaced by these layers at Ruben's request.
     """)
     return

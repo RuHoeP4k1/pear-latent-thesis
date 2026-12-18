@@ -56,7 +56,7 @@ def _():
     counts and numbers in the text can differ from the output. Final numbers:
     `docs/methods_plsda.md`, section 25.
 
-    **Status.** draft, 6 December 2026. LVs chosen by Ruben the same day (section 2). Method and the
+    **Status.** **In use.** draft, 6 December 2026. LVs chosen by Ruben the same day (section 2). Method and the
     check against MATLAB, Solo and TensorLy: `docs/methods_npls.md`. Test boxes not used.
     """)
     return

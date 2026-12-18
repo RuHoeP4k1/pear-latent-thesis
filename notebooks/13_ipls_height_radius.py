@@ -87,7 +87,7 @@ def _():
     counts and numbers in the text can differ from the output. Final numbers:
     `docs/methods_plsda.md`, section 25.
 
-    **Status.** draft, 7 November 2026; section 3 added 22 November 2026.
+    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. draft, 7 November 2026; section 3 added 22 November 2026.
     """)
     return
 

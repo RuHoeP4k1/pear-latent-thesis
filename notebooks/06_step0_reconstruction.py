@@ -55,7 +55,7 @@ def _():
     **Definitions** (fixed on 23 October 2026 before the numbers were computed): see the
     docstring of `pearlatent.step0` and `pearlatent.reconstruction`.
 
-    **Status.** draft
+    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. draft
     """)
     return
 

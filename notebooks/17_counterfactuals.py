@@ -53,7 +53,7 @@ def _():
     counts and numbers in the text can differ from the output. Final numbers:
     `docs/methods_plsda.md`, section 25.
 
-    **Status.** draft, 9 November 2026.
+    **Status.** **Superseded by notebook 27:** kept as the record. draft, 9 November 2026.
     """)
     return
 

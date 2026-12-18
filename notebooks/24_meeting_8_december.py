@@ -59,7 +59,7 @@ def _():
     counts and numbers in the text can differ from the output. Final numbers:
     `docs/methods_plsda.md`, section 25.
 
-    **Status.** draft, 6 December 2026. Replaces notebook 23 (27 November), fused into this one.
+    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. draft, 6 December 2026. Replaces notebook 23 (27 November), fused into this one.
     What to say: the meeting brief of 2026-12-08 in `private/meetings/`. Methods: `docs/methods_plsda.md` sections 20 to 23.
     """)
     return
