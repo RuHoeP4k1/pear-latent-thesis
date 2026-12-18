@@ -5,44 +5,46 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
 
 ## Current state
 
-**To do, Ruben (14 December 2026, audit session)**
-1. [x] Read and approve `docs/audit_2026-12-14.md` (what the thesis can and cannot say). Approved
-   18 December, updates in its section 6.
-2. [x] Read and approve `docs/sealed_test_protocol.md`. Approved 18 December (its section 6:
-   Youden main, ResNet early stopping on 2 boxes). Boxes F, J, M stay closed until Ruben says go.
-3. [x] Workstation: `git pull` at 1bda219, new `volume_decisions.csv` pasted in (70 rows), final ResNet
-   runs done on 305 fruit overnight 14 December (below).
-4. [x] Tell the counterfactual session: 305 fruit, E21 is healthy, use the runs in `pearlatent.runs`.
-5. [x] Hugo on the grades: E21 healthy (corrected, all PLS-DA rows rerun), H06 and G14 stand, E04 and
-   H01 seem rotten but stay out (Ruben). Hugo answered on 16 December: 2425 sizes and the generated
-   pears (below). Questions 6 to 8 dropped (Ruben, 18 December): epoch = early stopping on 2
-   boxes; MAE and public repository not asked.
-6. [x] Put Hugo's table in the data folder: `cp ~/Downloads/measurement_2425.xlsx ~/data/pear-thesis/`
-   (config key `sizes_2425` added).
-7. [ ] Mail drafted 18 December (`derived/mail_hugo_2026-12-18/mail.txt`), Ruben sends it. Ask Hugo: in `measurement_2425.xlsx`, G01 to G30 and I01 to I30 appear twice; which block
-   is the optimal storage (`G_opt`, `I_opt`) and which the suboptimal one?
-8. [x] Decode of `20261216T101741Z_wedge_edits` done and copied to the Mac (2,632 volumes, all readable);
-   scored on 16 December (`scores.parquet`, 8,460 scores: 3 judges x (2,632 + 188 real CT)).
-9. [x] Read notebook 27 on that run (rebuilt 16 December to cover the whole counterfactual analysis); press the
-   two buttons of section 7 (distances, body size, a few minutes each). Results not yet seen by anyone; nothing
-   goes into the methods before Ruben has read them.
-   Seen 17 December: the ResNet-18 cannot judge decoded pears (47 bad: 36 above its cut-off on real CT, 1 after
-   decoding alone); Med3D is the CT judge that counts (methods section 14, end). Notebook 27 sections 3 and 7a say so.
-   Section 7 buttons pressed (16 December): `compare_plausibility.parquet` and `compare_body.parquet` exist; the
-   section 7 results are not yet discussed or written into the methods.
-10. [ ] Download Hugo's generated pears into `~/data/pear-thesis/` (in progress, manual); then give Claude the file list.
+**Session of 18 December 2026 (Mac, at home): done**
+- Audit approved (its section 6); sealed test protocol approved (its section 6: Youden main cut-off,
+  ResNet early stopping on 2 boxes, 0.92 is a threshold not a pass mark, part B no criterion).
+- Grades closed: ordered binary models, notebook 28, `docs/methods_plsda.md` section 26 (grade 1 not
+  separable even when asked for, 0.66; kappa 0.834). Notebook 12 superseded. No further grade work.
+- Notebook 27 read with Ruben: pattern against w recorded in `docs/methods_counterfactuals.md`,
+  section 18 (Med3D +29 % flips for the pattern; distance a tie; size the same; w lightens the CT).
+- Sealed test prepared: cut check by Ruben (`docs/outlier_rule.md` section 12: part A 76 of 87, part B
+  62 of 66; J01 out as `preprocessing`; B59 meant where Ruben wrote B58); features of all 153 sealed fruit
+  (`derived/sealed/features/20261218T140907Z_sealed_features`); `pearlatent.sealed_test` rehearsed on
+  boxes A, B, I (all five rows equal the cross-validation) and the real mode dry-run on open boxes.
+- Main comparison: notebook 29 (4 × 2 tables, neighbouring-grade AUC, recall by cause, five rows).
+- Notebooks written on 315 fruit carry a dated note; notebook 24's fruit check fixed.
+- Mail to Hugo drafted (`derived/mail_hugo_2026-12-18/mail.txt`, G/I blocks only); Ruben sends it.
 
-**To do, Claude, after that:** sealed test script, rehearsed on open boxes; cut check sheets of the
-sealed fruit (no grades); repository clean-up, once no other session is active (tag first; details:
-`~/.claude/plans/ok-a-parallell-session-enumerated-cascade-of-24722b53-3cf5-4988-b9db-a1f46baaa100.md`,
-part B); older notebooks still describe 315 fruit.
+**Next, in order**
+1. [ ] **Hugo's generated pears** (new session): Ruben downloads them into `~/data/pear-thesis/` and
+   gives the file list. Start from `docs/methods_counterfactuals.md` section 17 (comparison without
+   labels). Use Hugo's 3D-FID with Med3D (preprint section 2.5.2) so the numbers compare with his;
+   FID is fine there (thousands of generated pears), unlike for our counterfactuals.
+2. [ ] **ResNet row** (needs campus or VPN for H:): copy the six run folders of `docs/methods_resnet.md`
+   section 11e from H: to `results/` (Finder, Cmd + K, `smb://stud-home.icts.kuleuven.be/r0948344`).
+   Then: add them to `pearlatent.runs`, the ResNet row in notebook 29, the paired comparison with
+   PLS-DA (bootstrap over boxes, split by cause). Decide with Ruben how the sealed-test ResNet is made:
+   the protocol says one new network (10 boxes, 2 for early stopping); Claude's proposal: average the 4
+   existing fold networks of seed 369 (no retraining, runs on the Mac CPU), a protocol change that is
+   still allowed because no sealed prediction exists.
+3. [ ] **Sealed test**: after the ResNet row, Ruben says go:
+   `uv run python -m pearlatent.sealed_test --sealed --go` (runs once; refuses a second run).
+4. [ ] Optional: two checks on the 2425 cut-off shift (audit section 6); evenly spaced percentiles as
+   a sensitivity row for the 7b distance; the yardstick line in the 7b plot of notebook 27.
+5. [ ] Repository clean-up, last, once no other session is active (tag first; details:
+   `~/.claude/plans/ok-a-parallell-session-enumerated-cascade-of-24722b53-3cf5-4988-b9db-a1f46baaa100.md`,
+   part B).
 
 **State:** 305 open 2526 fruit since the second cut check (`docs/outlier_rule.md`, section 11). Final
 rows: `docs/methods_plsda.md`, section 25 (latent 0.971, Med3D 0.968 at 4 LVs). The title stays
 (Ruben). N-PLS core-crop and rotation checks and the deviation map are dropped.
 
-- **Date:** 2026-12-15 (Mac + workstation 03173). Phase: ResNet-18 baseline finished on the 305
-  fruit; comparison with the PLS-DA rows still to do.
+- **Date:** 2026-12-18 (Mac). Phase: sealed test ready except the ResNet row; then Hugo's pears.
 - **ResNet final runs (overnight 14 December, 03173, `docs/methods_resnet.md` section 11e):** six
   runs, all on 305 fruit with E21 corrected. Pooled AUC on `binary_23`: second recipe (recomputed
   batch normalisation averages + augmentation) 0.959 / 0.958 / 0.944 (seeds 369 / 370 / 371);
@@ -87,7 +89,7 @@ rows: `docs/methods_plsda.md`, section 25 (latent 0.971, Med3D 0.968 at 4 LVs). 
   by a model trained for it (0.66); kappa 0.834. One section in the thesis, no further grade work.
   **Still to do:** main comparison of all models as a 4 x 2 table (true grade against consumable or
   not, Youden cut-off) with the AUC between neighbouring grades.
-- **Still to do:** sealed test F, J, M once, all final rows.
+- **Still to do:** sealed test F, J, M once, all final rows (ready, see Next 3).
 - **ResNet-18 as built (27 November, `docs/methods_resnet.md`):** Hugo's `ResNet3D` imported
   from his clone at 183112f, width 16, his training defaults, no augmentation, no
   pseudo-labels; 315 open 2526 fruit; repeat 1 of `outer_folds.csv`; 2 validation boxes per
