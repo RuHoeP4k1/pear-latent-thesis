@@ -15,11 +15,11 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
 4. [x] Tell the counterfactual session: 305 fruit, E21 is healthy, use the runs in `pearlatent.runs`.
 5. [x] Hugo on the grades: E21 healthy (corrected, all PLS-DA rows rerun), H06 and G14 stand, E04 and
    H01 seem rotten but stay out (Ruben). Hugo answered on 16 December: 2425 sizes and the generated
-   pears (below). [ ] Still open: MAE test or validation (7), public repository (8). Epoch question (6) dropped:
-   early stopping on 2 boxes (Ruben, 18 December).
+   pears (below). Questions 6 to 8 dropped (Ruben, 18 December): epoch = early stopping on 2
+   boxes; MAE and public repository not asked.
 6. [x] Put Hugo's table in the data folder: `cp ~/Downloads/measurement_2425.xlsx ~/data/pear-thesis/`
    (config key `sizes_2425` added).
-7. [ ] Ask Hugo in the next mail: in `measurement_2425.xlsx`, G01 to G30 and I01 to I30 appear twice; which block
+7. [ ] Mail drafted 18 December (`derived/mail_hugo_2026-12-18/mail.txt`), Ruben sends it. Ask Hugo: in `measurement_2425.xlsx`, G01 to G30 and I01 to I30 appear twice; which block
    is the optimal storage (`G_opt`, `I_opt`) and which the suboptimal one?
 8. [x] Decode of `20261216T101741Z_wedge_edits` done and copied to the Mac (2,632 volumes, all readable);
    scored on 16 December (`scores.parquet`, 8,460 scores: 3 judges x (2,632 + 188 real CT)).
