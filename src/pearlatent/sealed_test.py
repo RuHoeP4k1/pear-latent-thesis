@@ -15,12 +15,22 @@ training fruit. Check built in: this is exactly one fit of the cross-validation,
 prediction must equal the saved out-of-fold prediction of repeat 1 at the row's LVs. The rehearsal
 says nothing about the result; it only shows that the code does what the protocol says.
 
-**The real test** (`--sealed`, protocol section 4, step 5): training fruit are the 305 open fruit,
-test fruit the sealed 2526 boxes F, J and M after Ruben's cut check. Refuses to run until the cut
-decisions are complete and the sealed features exist. Not written yet: loading the features of the
-sealed fruit (step 4) and part B (2425); the ResNet-18 row is added separately.
+**The real test** (`--sealed --go`, protocol section 4, step 5): one fit per row on the 305 open
+fruit; test fruit are the sealed fruit, features from `pearlatent.sealed_features`. Reported apart,
+never pooled:
+- part A, the main test: 2526 boxes F, J, M after Ruben's cut check (76 fruit); the 0.92 threshold
+  applies to the primary row here only;
+- part A without the cut check (87 fruit);
+- part B: Hugo's 2425 test fruit after the cut check (62), also per storage group, and without the
+  cut check (66). No threshold: the 2425 cut-off is already known not to transfer
+  (`docs/methods_plsda.md`, section 24), so only the AUC (the ranking) is read there.
+The labels of the sealed fruit are read only inside this mode. It refuses to run without `--go`
+(Ruben says go), with an incomplete cut list, or when a sealed test run exists already (the protocol
+allows one run; after an error, remove the failed run folder and write the reason down). The
+ResNet-18 row is added separately.
 
     uv run python -m pearlatent.sealed_test              # rehearsal
+    uv run python -m pearlatent.sealed_test --sealed --go
 """
 
 from __future__ import annotations
@@ -45,7 +55,11 @@ PRIMARY = "hugo_vae_hr_sd"
 AUC_THRESHOLD = (
     0.92  # protocol section 3: at or above, consistent with cross-validation
 )
-REHEARSAL_REPEAT, REHEARSAL_FOLD = 1, 1  # its three boxes play the sealed boxes
+REHEARSAL_REPEAT, REHEARSAL_FOLD = 1, 1
+SEALED_FEATURES_RUN = "sealed/features/20261218T140907Z_sealed_features"
+CUT_DECISIONS = (
+    "sealed/cut_check/cut_decisions.csv"  # its three boxes play the sealed boxes
+)
 BOOTSTRAP_RESAMPLES, BOOTSTRAP_SEED = 2000, 369
 
 
@@ -249,6 +263,146 @@ def rehearsal(cfg) -> pl.DataFrame:
     return pl.DataFrame(rows, infer_schema_length=None)
 
 
+def epo_inputs(train: pl.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(healthy, stretch factor, real volume) of the training fruit, for the stretch EPO."""
+    return (
+        (train["defective"] == 0).to_numpy(),
+        train["stretch_factor"].to_numpy(),
+        train["body_volume_cm3"].to_numpy(),
+    )
+
+
+def sealed_test_features(cfg, row: str, fruit_ids: list[str]) -> np.ndarray:
+    """Features of sealed fruit for one row, in the order of `fruit_ids` (`pearlatent.sealed_features`)."""
+    run = cfg.path("derived_dir") / SEALED_FEATURES_RUN
+    manifest = pl.read_parquet(run / "manifest.parquet").with_row_index("position")
+    order = pl.DataFrame({"fruit_id": fruit_ids}).join(
+        manifest.select("fruit_id", "position"), on="fruit_id", how="left"
+    )
+    if order["position"].null_count():
+        raise ValueError(f"{row}: some test fruit have no sealed features")
+    positions = order["position"].to_numpy()
+    if row == "tissue_features":
+        from pearlatent.tissue_features import FEATURE_NAMES
+
+        table = pl.read_parquet(run / "tissue_features.parquet")
+        table = pl.DataFrame({"fruit_id": fruit_ids}).join(
+            table, on="fruit_id", how="left"
+        )
+        return table.select(FEATURE_NAMES).to_numpy().astype(float)
+    return np.load(run / f"{row}.npy")[positions].astype(float)
+
+
+def sealed_fruit_with_labels(cfg) -> pl.DataFrame:
+    """The 153 sealed fruit with grades, `binary_23`, cause, storage group and Ruben's cut decision.
+
+    Reads the labels of the sealed fruit: only called by the real test.
+    """
+    from pearlatent.fruit_table import cause
+    from pearlatent.labels import load_labels
+
+    derived = cfg.path("derived_dir")
+    manifest = pl.read_parquet(derived / SEALED_FEATURES_RUN / "manifest.parquet")
+    decisions = pl.read_csv(
+        derived / CUT_DECISIONS, schema_overrides={"decision": pl.String}
+    )
+    undecided = decisions.filter(~pl.col("decision").is_in(["keep", "out"]))
+    if undecided.height:
+        raise SystemExit(f"cut check incomplete: {undecided['fruit_id'].to_list()[:5]}")
+    fruit = (
+        manifest.join(
+            decisions.select("fruit_id", "decision"),
+            on="fruit_id",
+            how="left",
+            validate="1:1",
+        )
+        .join(
+            load_labels(cfg).select("fruit_id", "browning", "cavity"),
+            on="fruit_id",
+            how="left",
+            validate="1:1",
+        )
+        .with_columns(defective=pl.max_horizontal("browning", "cavity"))
+        .with_columns(
+            binary_23=(pl.col("defective") >= 2).cast(pl.Int8), **{"cause": cause()}
+        )
+    )
+    if fruit["browning"].null_count() or fruit["decision"].null_count():
+        raise ValueError("a sealed fruit has no grade or no cut decision")
+    return fruit
+
+
+def real_test(cfg) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """One fit per row on the 305 open fruit; scores and reports of every sealed part."""
+    from pearlatent.epo_stretch_run import model_fruit
+    from pearlatent.feature_sets import load_features
+
+    train = model_fruit(cfg)
+    sealed = sealed_fruit_with_labels(cfg)
+    if set(train["fruit_id"]) & set(sealed["fruit_id"]):
+        raise AssertionError("a sealed fruit is among the training fruit")
+    print(f"training: {train.height} open fruit; sealed: {sealed.height} fruit")
+
+    scores = sealed.select(
+        "fruit_id",
+        "season",
+        "box",
+        "storage",
+        "decision",
+        "defective",
+        "binary_23",
+        "cause",
+    )
+    for row, (n_lv, scale, epo) in FINAL_ROWS.items():
+        x_train = load_features(cfg, row, train["fruit_id"].to_list()).astype(float)
+        x_test = sealed_test_features(cfg, row, sealed["fruit_id"].to_list())
+        score = fit_and_score(
+            x_train,
+            train["binary_23"].to_numpy(),
+            x_test,
+            n_lv,
+            scale,
+            epo_inputs(train) if epo else None,
+        )
+        scores = scores.with_columns(pl.Series(row, score))
+
+    parts = {
+        "A: 2526 F, J, M, after cut check": (pl.col("season") == "2526")
+        & (pl.col("decision") == "keep"),
+        "A: 2526 F, J, M, all fruit": pl.col("season") == "2526",
+        "B: 2425 test fruit, after cut check": (pl.col("season") == "2425")
+        & (pl.col("decision") == "keep"),
+        "B: 2425 test fruit, all fruit": pl.col("season") == "2425",
+    }
+    for group in sorted(sealed.filter(pl.col("season") == "2425")["storage"].unique()):
+        parts[f"B: 2425, {group}, after cut check"] = (
+            (pl.col("season") == "2425")
+            & (pl.col("decision") == "keep")
+            & (pl.col("storage") == group)
+        )
+    reports = []
+    for part, condition in parts.items():
+        test = scores.filter(condition)
+        y = test["binary_23"].to_numpy()
+        if test.height == 0:
+            print(f"{part}: no fruit")
+            continue
+        if y.min() == y.max():
+            print(f"{part}: only one class ({test.height} fruit), no AUC")
+            continue
+        for row in FINAL_ROWS:
+            item = {
+                "part": part,
+                **report_row(row, test[row].to_numpy(), test, frozen_cutoff(cfg, row)),
+            }
+            if row != PRIMARY:
+                item.update(
+                    paired_difference(test[PRIMARY].to_numpy(), test[row].to_numpy(), y)
+                )
+            reports.append(item)
+    return scores, pl.DataFrame(reports, infer_schema_length=None)
+
+
 def check_against_saved(
     cfg,
     row: str,
@@ -294,16 +448,49 @@ def main(argv: list[str] | None = None) -> None:
     from pearlatent.runs import new_run_dir, write_run_record
 
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--sealed", action="store_true", help="the real test, once")
     parser.add_argument(
-        "--sealed", action="store_true", help="the real test (not ready yet)"
+        "--go", action="store_true", help="Ruben said go (protocol step 5)"
     )
     args = parser.parse_args(argv)
-    if args.sealed:
-        raise SystemExit(
-            "the real test needs Ruben's cut check and the sealed features (protocol step 3 and 4)"
-        )
-
     cfg = load_config()
+    if args.sealed:
+        if not args.go:
+            raise SystemExit("the real test runs once, after Ruben says go: add --go")
+        done = sorted(cfg.path("results_dir").glob("*_sealed_test"))
+        if done:
+            raise SystemExit(f"a sealed test run exists already: {done[-1].name}")
+        scores, report = real_test(cfg)
+        out_dir = new_run_dir(cfg.path("results_dir"), "sealed_test")
+        scores.write_parquet(out_dir / "scores.parquet")
+        report.write_parquet(out_dir / "report.parquet")
+        write_run_record(
+            out_dir,
+            {
+                "what": "the sealed test (docs/sealed_test_protocol.md), one run",
+                "rows": {k: list(v) for k, v in FINAL_ROWS.items()},
+                "sealed_features": SEALED_FEATURES_RUN,
+                "auc_threshold": AUC_THRESHOLD,
+                "bootstrap": {
+                    "resamples": BOOTSTRAP_RESAMPLES,
+                    "seed": BOOTSTRAP_SEED,
+                    "unit": "fruit",
+                },
+            },
+            root=cfg.root,
+        )
+        main_part = report.filter(
+            (pl.col("part") == "A: 2526 F, J, M, after cut check")
+            & (pl.col("row") == PRIMARY)
+        ).row(0, named=True)
+        side = "at or above" if main_part["auc"] >= AUC_THRESHOLD else "below"
+        print(
+            f"\nprimary row, part A: AUC {main_part['auc']:.3f} ({main_part['auc_low']:.3f} to "
+            f"{main_part['auc_high']:.3f}), {side} {AUC_THRESHOLD}"
+        )
+        print(f"-> {out_dir.name}")
+        return
+
     report = rehearsal(cfg)
     out_dir = new_run_dir(cfg.path("results_dir"), "sealed_test_rehearsal")
     report.write_parquet(out_dir / "report.parquet")
