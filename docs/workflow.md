@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Laptop | Windows | Main editing, Claude Code sessions, statistics on saved latents, figures | CPU |
 | School PC | Windows, no administrator rights | Same as laptop when away from it | CPU |
-| Lab workstation 03173 | Windows, Quadro RTX 4000 (8 GB), reached by Remote Desktop through the KU Leuven RDP proxy, shared with other users | ResNet-18 baseline (encoding runs on the laptop) | CUDA 12.8 |
+| Lab workstation | Windows, Quadro RTX 4000 (8 GB), reached by Remote Desktop (see `private/workstation.md`), shared with other users | ResNet-18 baseline (encoding runs on the laptop) | CUDA 12.8 |
 | Mac | macOS | Editing, Claude Code, statistics | CPU |
 
 Git is the only route by which code moves between machines. Data moves separately (university
@@ -43,10 +43,9 @@ Claude Code on the school PC: install it in the user folder with the native inst
 Claude Code documentation, and sign in. If installation is not allowed, edit code there and run
 Claude Code only on the laptop.
 
-### Lab workstation 03173 (Windows, Remote Desktop)
+### Lab workstation (Windows, Remote Desktop)
 
-Connect with the Windows App (Mac) following the ICTS guide "Connecting to internal Windows
-device through an external RDP proxy", A-zone instructions. Then, in PowerShell on the workstation:
+Connect with the Windows App (Mac); access details in `private/workstation.md` (not in git). Then, in PowerShell on the workstation:
 
 ```powershell
 # 1. uv, if not yet installed (zip into the user folder, no installer script)
@@ -86,7 +85,7 @@ out stops every program in the session.
 index). Each machine names one in `uv sync --extra ...`; uv refuses both at once. The choice is
 by extra and not by operating system because the workstation runs Windows like the laptop
 (changed 9 December 2026). `uv run` keeps the build that is installed. The CUDA
-wheel works only if the workstation's NVIDIA driver supports that CUDA version (03173: driver
+wheel works only if the workstation's NVIDIA driver supports that CUDA version (lab workstation: driver
 572.60, CUDA 12.8, 9 December 2026). Check with
 `nvidia-smi`: the "CUDA Version" in its header is the highest version the driver supports.
 

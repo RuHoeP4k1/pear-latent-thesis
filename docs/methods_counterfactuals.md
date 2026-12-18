@@ -180,7 +180,7 @@ the pilot, before the full run, and reported.
 ## 12. The pilot (decoded 16 December 2026)
 
 Run `derived/wedge_edits/20261214T162307Z_wedge_edits`, 26 volumes, design of 14 December (five steps per
-pear, plus `shift_90`, `shift_360` and `strong_90` for the healthy pears). Decoded on 03173 (3 s and 3.1 GB of
+pear, plus `shift_90`, `shift_360` and `strong_90` for the healthy pears). Decoded on the lab workstation (3 s and 3.1 GB of
 GPU memory per volume); judged on the Mac with Med3D (4 LVs), the ResNet-18 of
 `results/20261214T164832Z_resnet18_binary23_bn_aug` (second recipe, seed 369: the first seed in the order
 fixed before the runs) and the ring model. Output: `pilot_check.txt` in the run folder, notebook 27.
@@ -258,7 +258,7 @@ pattern. Not decoded as a third direction (Ruben, 16 December 2026): we follow t
 ## 14. After the decode: order of work (written 16 December 2026, before the results)
 
 Run `derived/wedge_edits/20261216T101741Z_wedge_edits` (188 pears, 2,632 volumes, final-model edits), decoded
-on 03173 from 16 December 2026; commands in `docs/counterfactual_run_steps.md`.
+on the lab workstation from 16 December 2026; commands in `docs/counterfactual_run_steps.md`.
 
 1. **Copy back** through H: from campus; check the count (2,632 files in `volumes/`).
 2. **Score** on the Mac: `wedge_edit_run score --resnet-run results/20261214T164832Z_resnet18_binary23_bn_aug`

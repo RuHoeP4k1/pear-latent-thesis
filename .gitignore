@@ -93,3 +93,6 @@ skills-lock.json
 
 # graphify knowledge graph output (may quote local files; rebuilt with /graphify)
 graphify-out/
+
+# Private notes (student number, workstation access, meeting briefs): never in git
+private/

@@ -154,7 +154,7 @@ def _(cfg):
 def _(REPRESENTATIONS, grid_reader, representation_choice):
     representation = representation_choice.value
     representation_name = REPRESENTATIONS[representation]
-    # Saved figures of Hugo's latent keep their names (docs/meeting_2026-10-29.md uses them);
+    # Saved figures of Hugo's latent keep their names (the meeting brief of 2026-10-29 uses them);
     # the other representations get their key appended.
     figure_suffix = "" if representation == "hugo_vae" else f"_{representation}"
     # Grids of the representation chosen in the dropdown; used by every section.
@@ -311,7 +311,7 @@ def _():
     2526 fruit only, coloured by stalk length, body voxels (both in grid voxels, so relative to
     the 128-voxel length of each fruit) and defective grade. Panel 4: Hugo's 2425 validation
     fruit projected onto the same components, coloured by season. For the meeting with Hugo
-    (`docs/meeting_2026-10-29.md`, Part 2 item 2): if the colour runs along PC1 in panels 1
+    (the meeting brief of 2026-10-29 in `private/meetings/`, Part 2 item 2): if the colour runs along PC1 in panels 1
     and 2 but not in panel 3, the first component describes the fruit shape in the grid,
     not the defect.
     """)

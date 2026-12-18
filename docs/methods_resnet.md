@@ -287,7 +287,7 @@ Smoke runs on the Mac CPU (1 epoch; numbers meaningless, only that the code runs
 | `20261127T163132Z_resnet18_grades_smoke` | run 2, 4 folds, 6 per box, 2 min |
 | `20261127T163338Z_resnet18_binary23_smoke` | run 1 after the run 2 changes, fold 1 |
 
-Full runs: none yet. Workstation 03173 preflight (9 December 2026): at most 0.5 hours (run 1)
+Full runs: none yet. Lab workstation preflight (9 December 2026): at most 0.5 hours (run 1)
 and 0.6 hours (run 2) with `--amp` (section 6a).
 
 ## 11a. Cause of the loss spikes in run 1 (14 December 2026)
@@ -296,7 +296,7 @@ and 0.6 hours (run 2) with `--amp` (section 6a).
 0.839, 0.935, 0.929): the validation loss jumps between epochs (fold 4: 0.30 at epoch 17, 7.93
 at epoch 18, 0.32 at epoch 19), so the epoch that is kept depends partly on luck.
 
-**Check** (`pearlatent.resnet_bn_check`, run `20261214T100624Z_resnet18_bn_check` on 03173):
+**Check** (`pearlatent.resnet_bn_check`, run `20261214T100624Z_resnet18_bn_check` on the lab workstation):
 fold 2 trained again, 46 epochs, settings and seed of run 1. After every epoch the validation
 loss was measured twice with the same weights: with the batch normalisation averages stored
 during training, and with averages recomputed over the training fruit. Validation boxes D and E
@@ -341,7 +341,7 @@ Everything else as run 1: fruit, folds, validation boxes, network, optimiser, at
 epochs, patience 20, first epoch kept 11. Run 2 uses the same recipe, so runs 1 and 2 still
 differ only in the label and the last layer.
 
-Memory on 03173 (14 December 2026): the first start of this recipe stalled (no epoch in 9
+Memory on the lab workstation (14 December 2026): the first start of this recipe stalled (no epoch in 9
 minutes). PyTorch held up to 8.0 GB although a step needs 4.4 GB. Two changes, neither of which
 changes the calculation: augmentation one fruit at a time, and a limit of 0.69 of the GPU memory
 (`pearlatent.device.limit_gpu_memory`; augmented step 1.52 s without, 0.71 s with, same loss).
@@ -353,7 +353,7 @@ score of the first seed; each seed is reported by itself, with the spread.
 
 ## 11c. Result of run 1 with the second recipe, seed 369 (14 December 2026)
 
-Run `20261214T112358Z_resnet18_binary23_bn_aug` on 03173, 315 fruit, same folds as run 1.
+Run `20261214T112358Z_resnet18_binary23_bn_aug` on the lab workstation, 315 fruit, same folds as run 1.
 
 | Fold | Test AUC run 1 | Test AUC second recipe | Highest validation loss after epoch 10, run 1 | Same, second recipe | Epoch kept |
 |---|---|---|---|---|---|
@@ -402,7 +402,7 @@ their own learning rate, 0.01, without weight decay; same start, same cosine sch
 the run above. Test: on perfectly separated grades the old head calls only 0 and 3, the new one
 all four. The flawed run stays on record.
 
-## 11e. Final runs on the 305 fruit (14 December 2026, overnight on 03173)
+## 11e. Final runs on the 305 fruit (14 December 2026, overnight on the lab workstation)
 
 Rerun because the second cut check left 305 open 2526 fruit (`docs/outlier_rule.md` section 11)
 and 2526_E21 was corrected to healthy. All runs printed `label corrected, 2526_E21` and
@@ -411,7 +411,7 @@ boxes as before; `--amp` throughout. Smoke test first (fold 1, 3 epochs, all fou
 passed, 12 to 25 s per epoch. The earlier runs on 315 fruit (sections 11a to 11d) are superseded
 as results; their reasoning stands.
 
-| Run folder (`results/` on 03173) | Settings | Fold 1 | 2 | 3 | 4 | Pooled AUC |
+| Run folder (`results/` on the lab workstation) | Settings | Fold 1 | 2 | 3 | 4 | Pooled AUC |
 |---|---|---|---|---|---|---|
 | `20261214T164832Z_resnet18_binary23_bn_aug` | second recipe, seed 369 | 0.953 | 0.944 | 0.976 | 0.980 | 0.959 |
 | `20261214T182543Z_resnet18_binary23_bn_aug_seed370` | second recipe, seed 370 | 0.921 | 0.952 | 0.984 | 0.979 | 0.958 |
@@ -457,7 +457,7 @@ same for every model). Called non-consumable, of grade 0 / 1 / 2 / 3:
 | Run 2, P(>= 2) | 0.376 | 5/141 | 13/42 | 38/48 | 71/74 | 0.89 | 0.90 |
 
 The Youden cut-off picks a different balance per run, so rank by AUC, not by these tables. The
-misses are in grade 2 (8 to 12 of 48 called consumable). Printed on 03173 from
+misses are in grade 2 (8 to 12 of 48 called consumable). Printed on the lab workstation from
 `oof_predictions.parquet` with `pearlatent.plsda.youden_cutoff`; the run folders are not yet on
 the Mac.
 

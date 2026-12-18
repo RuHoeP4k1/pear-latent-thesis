@@ -31,7 +31,7 @@ dependencies = [
 [project.optional-dependencies]
 # Exactly one of these two is installed. Same torch, different build:
 cpu = ["torch>=2.7"]    # laptop, school PC, Mac: `uv sync --extra cpu`
-cu128 = ["torch>=2.7"]  # lab workstation 03173 (Windows, Quadro RTX 4000): `uv sync --extra cu128`
+cu128 = ["torch>=2.7"]  # lab workstation (Windows, Quadro RTX 4000): `uv sync --extra cu128`
 
 [dependency-groups]
 dev = [

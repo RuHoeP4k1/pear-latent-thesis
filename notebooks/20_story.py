@@ -629,7 +629,7 @@ def _():
     | 9 | Sealed test (F, J, M) | Once the rows stop changing. |
 
     **Questions for Hugo** (full list with what each answer decides:
-    `docs/meeting_2026-11-24.md`, section 4):
+    the meeting brief of 2026-11-24 in `private/meetings/`, section 4):
 
     - Q1. Height-radius rows as model rows beside the full grid? On 29 October he said
       exploration only; they now carry the best latent result.

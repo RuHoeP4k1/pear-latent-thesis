@@ -1,4 +1,4 @@
-# Counterfactual pears: steps on the Mac and on workstation 03173
+# Counterfactual pears: steps on the Mac and on the lab workstation
 
 Written 14 December 2026, rewritten 16 December 2026 for the full set. Method:
 `docs/methods_counterfactuals.md` (sections 6 and 7: design; section 12: the pilot). The Mac makes the edited
@@ -11,12 +11,12 @@ ring model, judged per fold (methods sections 3, 8 and 13).
 `20261216T083509Z_wedge_edits` (fold models, no w version) is superseded: it may finish decoding, it is not
 scored.
 
-## Copying files between the Mac and 03173 (learned 16 December 2026)
+## Copying files between the Mac and the lab workstation (learned 16 December 2026)
 
-- Only through H:. On the Mac: Finder, Cmd + K, `smb://stud-home.icts.kuleuven.be/r0948344`. This works on
-  the campus network (eduroam); over the VPN from home the file server does not answer (port 445 closed).
-- Remote Desktop folder redirection (`\\tsclient`) does not work through the KU Leuven RDP proxy (error 1707).
-- Hugo's VAE weights are on 03173 since 16 December (`data\weights\hugo_vae\`). From now on only the run
+- Only through H:. On the Mac: Finder, Cmd + K, Ruben's H: drive (see `private/workstation.md`). This works on
+  the campus network, not from home (see `private/workstation.md`).
+- Remote Desktop folder sharing does not work for this (see `private/workstation.md`).
+- Hugo's VAE weights are on the lab workstation since 16 December (`data\weights\hugo_vae\`). From now on only the run
   folder goes over.
 
 ## 1. Mac: prepare

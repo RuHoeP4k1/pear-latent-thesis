@@ -1,4 +1,4 @@
-# ResNet-18 runs on workstation 03173: steps
+# ResNet-18 runs on the lab workstation: steps
 
 Written 9 December 2026. In PowerShell on the workstation, one block at a time.
 Send the output of each step to Claude before the next one.
@@ -106,5 +106,5 @@ Send the output to Claude.
 robocopy D:\Ruben\pear-latent-thesis\results H:\results /E
 ```
 
-Then on the Mac: Finder, Cmd + K, `smb://stud-home.icts.kuleuven.be/r0948344`, and tell Claude the
+Then on the Mac: Finder, Cmd + K, Ruben's H: drive (see `private/workstation.md`), and tell Claude the
 `results` folder is there; Claude copies it into the repository and runs the ordinal step.

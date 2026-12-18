@@ -26,7 +26,7 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
    labels). Use Hugo's 3D-FID with Med3D (preprint section 2.5.2) so the numbers compare with his;
    FID is fine there (thousands of generated pears), unlike for our counterfactuals.
 2. [ ] **ResNet row** (needs campus or VPN for H:): copy the six run folders of `docs/methods_resnet.md`
-   section 11e from H: to `results/` (Finder, Cmd + K, `smb://stud-home.icts.kuleuven.be/r0948344`).
+   section 11e from H: to `results/` (Finder, Cmd + K, Ruben's H: drive (see `private/workstation.md`)).
    Then: add them to `pearlatent.runs`, the ResNet row in notebook 29, the paired comparison with
    PLS-DA (bootstrap over boxes, split by cause). Decide with Ruben how the sealed-test ResNet is made:
    the protocol says one new network (10 boxes, 2 for early stopping); Claude's proposal: average the 4
@@ -45,14 +45,14 @@ rows: `docs/methods_plsda.md`, section 25 (latent 0.971, Med3D 0.968 at 4 LVs). 
 (Ruben). N-PLS core-crop and rotation checks and the deviation map are dropped.
 
 - **Date:** 2026-12-18 (Mac). Phase: sealed test ready except the ResNet row; then Hugo's pears.
-- **ResNet final runs (overnight 14 December, 03173, `docs/methods_resnet.md` section 11e):** six
+- **ResNet final runs (overnight 14 December, lab workstation, `docs/methods_resnet.md` section 11e):** six
   runs, all on 305 fruit with E21 corrected. Pooled AUC on `binary_23`: second recipe (recomputed
   batch normalisation averages + augmentation) 0.959 / 0.958 / 0.944 (seeds 369 / 370 / 371);
   recomputed averages only 0.929; Hugo's defaults 0.923; run 2 with the corrected grade head 0.960.
   Corrected head calls grade 2 sometimes (5 of 48) and grade 1 never; kappa 0.773 against 0.770 to
-  0.808 for run 1 + ordinal step. 4 x 2 tables printed on 03173 (section 11e). Runs on 315 fruit
+  0.808 for run 1 + ordinal step. 4 x 2 tables printed on the lab workstation (section 11e). Runs on 315 fruit
   of 9 and 14 December are superseded as results.
-- **Next step:** copy the run folders to the Mac. On 03173 (campus network or VPN for H:):
+- **Next step:** copy the run folders to the Mac. On the lab workstation (campus network for H:):
   `robocopy D:\Ruben\pear-latent-thesis\results H:\results /E`; on the Mac copy the six folders of
   section 11e into `results/`. Then: 4 x 2 table and neighbouring-grade AUC for every model on the
   305 fruit (the PLS-DA 4 x 2 must be redone on 305), paired comparison ResNet against PLS-DA with a
@@ -64,13 +64,13 @@ rows: `docs/methods_plsda.md`, section 25 (latent 0.971, Med3D 0.968 at 4 LVs). 
   Small text files go over the Remote Desktop clipboard (Notepad paste); when the clipboard hangs,
   `taskkill /im rdpclip.exe /f` then `rdpclip`. In Windows PowerShell 5.1, pipe `Select-String`
   through `Out-String` before `Set-Clipboard`. `final305_*.log` and `smoke_*.log` are in the
-  repository root on 03173. Smoke folders of 14 December 16:33 to 16:37 UTC are not results.
+  repository root on the lab workstation. Smoke folders of 14 December 16:33 to 16:37 UTC are not results.
 - **Counterfactuals (16 December 2026):** method `docs/methods_counterfactuals.md`, commands
   `docs/counterfactual_run_steps.md`. Pilot decoded and read (section 12): readable but not writable at normal
   strength; `strong_90` dropped (looks like a cavity). Full set `derived/wedge_edits/20261216T101741Z_wedge_edits`:
   188 pears (141 healthy, 47 bad without cavity) x 14 volumes = 2,632; edits by the final ring model (all 12
   boxes, 2 LVs), judges per fold; three directions (pattern with stretch, shift only, w as in Atad et al.
-  2024) at 90/180/270/360°, plus control. Decoding on 03173 since 16 December afternoon (`Start-Process`, log
+  2024) at 90/180/270/360°, plus control. Decoding on the lab workstation since 16 December afternoon (`Start-Process`, log
   `wedge_decode_full4.log`, about 2.2 h). The earlier full set `20261216T083509Z_wedge_edits` is superseded.
   **Next:** section 14 of the methods (copy back, score, notebook 27, write the section 13 comparison code,
   look with the viewer). Observations so far in section 15 (LV plane: pattern closer to the target cloud for
@@ -175,7 +175,7 @@ Source: github.com/Hugo-Li-Junyan/Synthetic_CT_pear, commit 183112f (2026-08-31)
 
 Read on the laptop on 13 October 2026 (handoff B1), on CPU, with `torch.load(weights_only=True)`.
 
-- Received: one file, `best.pth` (389,867,547 bytes, SHA-256 `b416375b…2c64d37`), copied from
+- Received: one file, `best.pth` (389,867,547 bytes, SHA-256 in `private/workstation.md`), copied from
   Ruben's Downloads folder to `data/weights/hugo_vae/best.pth` (ignored by git). Not received:
   `checkpoint.pth`, `vae_hyperparameter.json`, the rest of the run folder.
 - Keys: `epoch` = 430, `random_state` = 369 (matches Hugo's statement), `vae_state_dict`,
@@ -204,32 +204,26 @@ Read on the laptop on 13 October 2026 (handoff B1), on CPU, with `torch.load(wei
   use unaugmented volumes, `decode(mu)` and `best.pth`, so they need not match Table D.1 or
   section 3.1.1 exactly. Hugo's PSNR is averaged per batch of 4, ours per fruit.
 
-## Points to raise with Hugo (found in his code)
+## Points to raise with Hugo
 
-1. Discussed 13 October 2026. Hugo's VAE train/validation/test split is random by fruit
-   (`utils/splits.py`). This does not affect us if the 2025 and 2026 fruit are truly unseen, but
-   it should be stated in the thesis.
-2. Hugo's 3D classifier (`train_clf_3d.py`, `split_train_val_test_by_batch`) puts fruit from every
-   box into train, validation and test. Our rule keeps whole boxes together. Classification numbers
-   from his script and from ours are therefore not directly comparable.
-3. `README.md` describes `test_clf_3d.py`, but that file was deleted in commit e9982b8 (2026-06-23).
+Moved to `private/points_for_hugo.md` (not in git) on 18 December 2026.
 
 ## 2526 volumes as downloaded (listed 3 October 2026, names and sizes only)
 
-- 15 archives `set-r0948344-2526_<box>.tar`, one per box A to O, in Ruben's Downloads folder.
+- 15 archives `set-<student number>-2526_<box>.tar`, one per box A to O, in Ruben's Downloads folder.
 - Inside each: one folder, files `<box><NN>.nii` (for example `A01.nii`), 4,194,656 bytes each:
   a 352-byte NIfTI-1 header plus 128³ voxels of 2 bytes (16-bit integers). Already 128³.
 - 433 volumes, not 450. Missing: C27, E24, F13, F22, F28, G08, G15, G16, G19, G23, G25, G28,
   H08, H24, I16, K25, N24 (17; 7 of them in box G). Check against the label file whether these
   fruit have labels, and ask Hugo why they have no scan.
-- 2425 (listed the same day): one archive `set-r0948344-2425.tar`, one top folder, 660 volumes,
+- 2425 (listed the same day): one archive `set-<student number>-2425.tar`, one top folder, 660 volumes,
   complete. A01–J60 (60 per letter) plus G_opt01–G_opt30 and I_opt01–I_opt30. Same file size.
   The `_opt` names do not match the box pattern; `box_from_filename` will refuse them on purpose.
 
 ## Plan items to settle with Ruben
 
 1. Test boxes: decided 5 Oct to hold out 2526 test boxes; the rule (restricted randomisation,
-   proposal in `docs/meeting_2026-10-15.md` section 2) is discussed with Hugo first. Also still to
+   proposal in the meeting brief of 2026-10-15 in `private/meetings/` section 2) is discussed with Hugo first. Also still to
    do: the reversed evaluation design (charter rule 2) in the Approved ideas tab.
 2. "2025 and 2026 fruit" or one harvest (2025) stored into 2026? Wording in charter and plan.
 3. Settled in the charter of 10 October: "Constraints" now states that most 2526 volumes include
@@ -240,7 +234,7 @@ Read on the laptop on 13 October 2026 (handoff B1), on CPU, with `torch.load(wei
 
 ## Open questions (must be answered from Tier 1 or by Hugo)
 
-Answered and removed on 15 Dec: 9 (workstation 03173: Windows, Quadro RTX 4000 8 GB, driver 572.60, no tmux; `workstation-run` skill), 71 (mixed precision with a gradient scaler chosen by Ruben on 9 Dec after the preflight on 03173). Answered and removed on 7 Dec: 54 (height-radius rows stay centred only, Ruben; methods section 12). Answered and removed on 28 Nov: 70 (sealed test: one ResNet trained on the 12 open boxes with 2 validation boxes, Ruben). Answered and removed on 27 Nov: 68 (run 2 uses a cumulative head, Ruben; built), 66 (validation group: 2 whole boxes per fold, fixed for the whole training of that fold, drawn with seed 369; clean nested version kept, Ruben), 5 (threshold is a market decision, Hugo and Ruben, 24 Nov), 64 (outcome written in `docs/meeting_2026-11-24.md` section 8), 18 (originals received, uniform rescaling verified, `pearlatent.real_size`), 52 (cause: the stretch to 128 voxels plus real size, methods sections 20 to 22), 59 (stretch part is an artefact, real size is a real risk factor; Ruben), 62 (replaced by EPO on the measured stretch factor, methods section 23). Answered and removed on 23 Nov (from the outcome of 29 Oct, `docs/meeting_2026-10-29.md`, never removed then): 2, 4, 12, 13, 16, 17, 30, 31, 33, 34, 35, 37, 38. Answered and removed on 21 Nov (Ruben): 57 (core region: height 0.05 to 0.60 over the body, all radii; route then dropped). Answered and removed on 7 Nov (Ruben): 39 (height-radius rows added beside the full grid, `docs/methods_plsda.md` section 10), 49 (notebook 10 built and saved), 50 (runs of 2 November deleted). Answered and removed on 2 Nov (Ruben): 40 (Med3D choices, see Current state and `pearlatent.med3d_features`). Removed on 3 Nov: 44 (`docs/med3d_open_points.md` updated), 48 (nnU-Net dropped, Ruben). Answered and removed on 5 Oct (Hugo, October 2026): the 17 unscanned 2526 fruit are excluded
+Answered and removed on 15 Dec: 9 (the lab workstation: Windows, Quadro RTX 4000 8 GB, driver 572.60, no tmux; `workstation-run` skill), 71 (mixed precision with a gradient scaler chosen by Ruben on 9 Dec after the preflight on the lab workstation). Answered and removed on 7 Dec: 54 (height-radius rows stay centred only, Ruben; methods section 12). Answered and removed on 28 Nov: 70 (sealed test: one ResNet trained on the 12 open boxes with 2 validation boxes, Ruben). Answered and removed on 27 Nov: 68 (run 2 uses a cumulative head, Ruben; built), 66 (validation group: 2 whole boxes per fold, fixed for the whole training of that fold, drawn with seed 369; clean nested version kept, Ruben), 5 (threshold is a market decision, Hugo and Ruben, 24 Nov), 64 (outcome written in the meeting brief of 2026-11-24 in `private/meetings/` section 8), 18 (originals received, uniform rescaling verified, `pearlatent.real_size`), 52 (cause: the stretch to 128 voxels plus real size, methods sections 20 to 22), 59 (stretch part is an artefact, real size is a real risk factor; Ruben), 62 (replaced by EPO on the measured stretch factor, methods section 23). Answered and removed on 23 Nov (from the outcome of 29 Oct, the meeting brief of 2026-10-29 in `private/meetings/`, never removed then): 2, 4, 12, 13, 16, 17, 30, 31, 33, 34, 35, 37, 38. Answered and removed on 21 Nov (Ruben): 57 (core region: height 0.05 to 0.60 over the body, all radii; route then dropped). Answered and removed on 7 Nov (Ruben): 39 (height-radius rows added beside the full grid, `docs/methods_plsda.md` section 10), 49 (notebook 10 built and saved), 50 (runs of 2 November deleted). Answered and removed on 2 Nov (Ruben): 40 (Med3D choices, see Current state and `pearlatent.med3d_features`). Removed on 3 Nov: 44 (`docs/med3d_open_points.md` updated), 48 (nnU-Net dropped, Ruben). Answered and removed on 5 Oct (Hugo, October 2026): the 17 unscanned 2526 fruit are excluded
 (poor scan setup); a 2526 box letter is an orchard ID. Answered and removed on 21 Oct (Hugo's mail): 19 (his VAE split
 confirmed). Answered and removed on 23 Oct (Ruben): 23 (outlier rule,
 `docs/outlier_rule.md`), 26 (van der Voet test per box, `docs/cv_explained.md` section 4),
@@ -494,7 +488,7 @@ Newest first. One entry per session, three to six lines.
   `max_split_size_mb:128`), grade head that could not call grades 1 and 2.
 - Final runs on 305 fruit: pooled AUC 0.944 to 0.959 (second recipe), 0.929, 0.923, run 2 0.960;
   grade 1 almost never found by any run (`docs/methods_resnet.md` section 11e).
-- Not done: run folders still on 03173; paired comparison with PLS-DA; counterfactual pilot decode.
+- Not done: run folders still on the lab workstation; paired comparison with PLS-DA; counterfactual pilot decode.
 
 ### 2026-12-02 — ResNet preflight check, three fixes, brief for 8 December
 - Decided (Ruben): no ResNet run on the Mac yet (maybe tomorrow); the alignment idea only as a
@@ -503,7 +497,7 @@ Newest first. One entry per session, three to six lines.
   run 8.5 to 27.5 hours on CPU. `--amp` lacks a gradient scaler: run in float32 like Hugo.
 - Fixed: methods section 18 core reading; notebook 20 empty cell; variant B reread with
   measured sizes (alike to stretch EPO, slightly lower AUC).
-- Brief `docs/meeting_2026-12-08.md` drafted; new questions 71 (Hugo) and 72 (Ruben).
+- The meeting brief of 2026-12-08 in `private/meetings/` drafted; new questions 71 (Hugo) and 72 (Ruben).
 
 ### 2026-11-27 (second session) — ResNet-18 baseline written and smoke-run
 - Decided (Ruben): width 16; 2526 fruit only (no 2425); run 1 on `binary_23`, run 2 a network
@@ -527,7 +521,7 @@ Newest first. One entry per session, three to six lines.
 - Decided (Ruben): grading label noise accepted as is (53); Ruben contacts Wouter Saeys
   directly (60); ask Hugo for the scale factor per fruit, used as a measurement, not to
   reprocess (18). Figure for check C before and after EPO added; iPLS curve figure not wanted.
-- Built: `docs/meeting_2026-11-24.md`; notebook 22 sections 5 (PCA) and 6 (check C figure).
+- Built: the meeting brief of 2026-11-24 in `private/meetings/`; notebook 22 sections 5 (PCA) and 6 (check C figure).
 - Found: 13 answered questions had stayed open since 29 October; EPO removes only the
   straight part of the size effect (smallest fruit overshoot, largest still grouped).
 ### 2026-11-22 — story notebook, Youden mirrors, iPLS selection
@@ -663,7 +657,7 @@ Newest first. One entry per session, three to six lines.
 - Found: 2425 defect = storage group; rot explains 11 of 175 fruit with browning 3 and cavity 3;
   all volumes pass; most 2526 volumes include the stalk within the 128-voxel length.
 - Corrected the same day: "the 2526 volumes include the stalk" to "most" (8 of 12 random).
-- Meeting notes in `docs/meeting_2026-10-15.md`.
+- Meeting notes in the brief of 2026-10-15 in `private/meetings/`.
 
 ### 2026-10-03 — label inventory
 - Decided: G_opt and I_opt fruit join boxes `2425_G` / `2425_I`; storage group in a separate

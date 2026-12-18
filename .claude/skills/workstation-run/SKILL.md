@@ -1,13 +1,13 @@
 ---
 name: workstation-run
-description: How to prepare, launch and collect long or GPU jobs on the MeBioS lab workstation 03173 (Windows, reached by Remote Desktop) — ResNet-18 baseline. Load before writing anything that will run on the workstation or when the user asks to run something on the GPU.
+description: How to prepare, launch and collect long or GPU jobs on the MeBioS lab workstation (Windows, reached by Remote Desktop) — ResNet-18 baseline. Load before writing anything that will run on the workstation or when the user asks to run something on the GPU.
 ---
 
 # Running work on the lab workstation
 
-Workstation 03173 runs **Windows** (checked 9 December 2026; it was assumed to be Linux before).
-Ruben reaches it by Remote Desktop through the KU Leuven RDP proxy (ICTS guide, A-zone
-instructions), from the Windows App on the Mac. There is no SSH and no tmux. Commands run in
+The lab workstation runs **Windows** (checked 9 December 2026; it was assumed to be Linux before).
+Ruben reaches it by Remote Desktop from the Windows App on the Mac (access details:
+`private/workstation.md`, not in git). There is no SSH and no tmux. Commands run in
 PowerShell inside the remote session. Ruben has no administrator rights there.
 
 Hardware: Quadro RTX 4000, 8 GB GPU memory, driver 572.60 (CUDA 12.8). The machine is shared:

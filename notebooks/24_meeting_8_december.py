@@ -60,7 +60,7 @@ def _():
     `docs/methods_plsda.md`, section 25.
 
     **Status.** draft, 6 December 2026. Replaces notebook 23 (27 November), fused into this one.
-    What to say: `docs/meeting_2026-12-08.md`. Methods: `docs/methods_plsda.md` sections 20 to 23.
+    What to say: the meeting brief of 2026-12-08 in `private/meetings/`. Methods: `docs/methods_plsda.md` sections 20 to 23.
     """)
     return
 
