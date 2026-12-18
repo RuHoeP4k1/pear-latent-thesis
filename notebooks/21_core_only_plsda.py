@@ -78,6 +78,11 @@ def _():
     button is pressed): per-fruit predictions, curves, scores, check C, the regression vector
     and fill of the fit on all 12 boxes (for the counterfactuals), and `run.json`.
 
+    **Fruit list (18 December 2026).** The text was written on the 315 open 2526 fruit; since the
+    second cut check of 14 December the code runs on 305 (`docs/outlier_rule.md`, section 11), so
+    counts and numbers in the text can differ from the output. Final numbers:
+    `docs/methods_plsda.md`, section 25.
+
     **Status.** draft (20 November 2026)
     """)
     return

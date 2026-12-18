@@ -54,6 +54,11 @@ def _():
     in `derived/figures/24_*.png`. Fitted here: the N-PLS model of the map (section 5) and
     the EPO direction (section C), only to draw them. All scores come from saved runs.
 
+    **Fruit list (18 December 2026).** The text was written on the 315 open 2526 fruit; since the
+    second cut check of 14 December the code runs on 305 (`docs/outlier_rule.md`, section 11), so
+    counts and numbers in the text can differ from the output. Final numbers:
+    `docs/methods_plsda.md`, section 25.
+
     **Status.** draft, 6 December 2026. Replaces notebook 23 (27 November), fused into this one.
     What to say: `docs/meeting_2026-12-08.md`. Methods: `docs/methods_plsda.md` sections 20 to 23.
     """)
@@ -553,8 +558,12 @@ def _(compare_with_latent, results_dir):
         _text = "**Result of run 1:** none yet, the full run has not finished."
     else:
         _oof = pl.read_parquet(_file)
-        if _oof.height != 315:
-            _text = f"**Result of run 1:** `{_run.name}` holds {_oof.height} of 315 fruit, not shown."
+        # The current open fruit list (305 since 14 December 2026), as in the saved PLS-DA runs.
+        _expected = pl.read_parquet(
+            results_dir / PLSDA_BINARY23_RUN_DIRS["hugo_vae"] / "predictions.parquet"
+        ).height
+        if _oof.height != _expected:
+            _text = f"**Result of run 1:** `{_run.name}` holds {_oof.height} of {_expected} fruit, not shown."
         else:
             _d = compare_with_latent(_oof.select("fruit_id", score="probability"))
             _text = (

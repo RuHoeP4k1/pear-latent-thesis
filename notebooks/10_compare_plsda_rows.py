@@ -63,6 +63,11 @@ def _():
     pressed): the pair table, the bootstrap differences, the two nuisance tables and
     `run.json`.
 
+    **Fruit list (18 December 2026).** The text was written on the 315 open 2526 fruit; since the
+    second cut check of 14 December the code runs on 305 (`docs/outlier_rule.md`, section 11), so
+    counts and numbers in the text can differ from the output. Final numbers:
+    `docs/methods_plsda.md`, section 25.
+
     **Status.** draft (7 November 2026)
     """)
     return

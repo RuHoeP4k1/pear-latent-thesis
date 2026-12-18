@@ -51,6 +51,11 @@ def _():
     cross-validation, centring only, with and without EPO on the stretch factor); the saved
     PLS-DA runs. **Outputs.** `derived/figures/25_*.png`.
 
+    **Fruit list (18 December 2026).** The text was written on the 315 open 2526 fruit; since the
+    second cut check of 14 December the code runs on 305 (`docs/outlier_rule.md`, section 11), so
+    counts and numbers in the text can differ from the output. Final numbers:
+    `docs/methods_plsda.md`, section 25.
+
     **Status.** draft, 6 December 2026. LVs chosen by Ruben the same day (section 2). Method and the
     check against MATLAB, Solo and TensorLy: `docs/methods_npls.md`. Test boxes not used.
     """)

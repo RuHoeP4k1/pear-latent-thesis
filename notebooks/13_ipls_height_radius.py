@@ -82,6 +82,11 @@ def _():
     `ct_32_hr_sd`) and the saved `binary_23` runs of the same rows (`PLSDA_BINARY23_RUN_DIRS`).
     **Outputs.** Figures and tables only.
 
+    **Fruit list (18 December 2026).** The text was written on the 315 open 2526 fruit; since the
+    second cut check of 14 December the code runs on 305 (`docs/outlier_rule.md`, section 11), so
+    counts and numbers in the text can differ from the output. Final numbers:
+    `docs/methods_plsda.md`, section 25.
+
     **Status.** draft, 7 November 2026; section 3 added 22 November 2026.
     """)
     return

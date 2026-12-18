@@ -34,6 +34,10 @@ def _():
 
     **Inputs.** Saved figures in `derived/figures/`. **Outputs.** None.
 
+    **Fruit list (18 December 2026).** Text and numbers are on the 315 open 2526 fruit of before
+    14 December; on the 305 fruit after the second cut check the final numbers are in
+    `docs/methods_plsda.md`, section 25.
+
     **Status.** draft, 21 November 2026, for Ruben to read and correct.
     """)
     return
