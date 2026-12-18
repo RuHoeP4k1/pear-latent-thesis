@@ -29,8 +29,6 @@ MASK_THRESHOLD = 0.1
 MASK_MIN_FRACTION = 0.5
 # Slices of the fruit body have at least this many cells; thinner slices are stalk
 MIN_BODY_CELLS = 4
-N_HEIGHT = 8
-N_RADIUS = 4
 
 
 def scale_minmax(volume: np.ndarray) -> np.ndarray:
@@ -84,80 +82,22 @@ def body_mask(
     return ndimage.binary_fill_holes(largest)
 
 
-def cylindrical_coordinates(mask: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Normalised height and radius of every cell, NaN outside the mask.
+def pool_grid(grid: np.ndarray, mask: np.ndarray) -> dict[str, float]:
+    """Features of one grid: mean and 99th percentile inside the mask.
 
-    Height: position along the third axis between the first (0) and last (1) masked slice.
-    Radius: distance in the plane of the first two axes from the centroid of the masked cells of
-    the same slice, divided by the largest such distance in that slice (so the skin is near 1 at
-    every height and the core near 0). A slice with a single masked cell gets radius 0.
+    The cylindrical profile (`cyl_*` columns) was removed on 18 December 2026; it was dropped
+    from the analysis on 10 October 2026 (height-radius rows use `pearlatent.height_radius`).
     """
-    m = np.asarray(mask, dtype=bool)
-    height = np.full(m.shape, np.nan, dtype=np.float32)
-    radius = np.full(m.shape, np.nan, dtype=np.float32)
-    slices = np.flatnonzero(m.any(axis=(0, 1)))
-    if len(slices) == 0:
-        return height, radius
-    first, last = slices[0], slices[-1]
-    span = max(last - first, 1)
-    ii, jj = np.meshgrid(np.arange(m.shape[0]), np.arange(m.shape[1]), indexing="ij")
-    for k in slices:
-        s = m[:, :, k]
-        ci, cj = ii[s].mean(), jj[s].mean()
-        d = np.hypot(ii - ci, jj - cj)
-        dmax = d[s].max()
-        radius[:, :, k] = np.where(s, d / dmax if dmax > 0 else 0.0, np.nan)
-        height[:, :, k] = np.where(s, (k - first) / span, np.nan)
-    return height, radius
-
-
-def cylindrical_profile(
-    grid: np.ndarray,
-    mask: np.ndarray,
-    n_height: int = N_HEIGHT,
-    n_radius: int = N_RADIUS,
-) -> np.ndarray:
-    """Mean of `grid` in each (height bin, radius bin), averaged over angle; NaN for empty bins.
-
-    Height bin 0 is the low end of the third axis (the calyx end, notebook 02).
-    """
-    height, radius = cylindrical_coordinates(mask)
-    m = np.asarray(mask, dtype=bool)
-    h = np.minimum((height[m] * n_height).astype(int), n_height - 1)
-    r = np.minimum((radius[m] * n_radius).astype(int), n_radius - 1)
-    values = np.asarray(grid, dtype=np.float64)[m]
-    sums = np.zeros((n_height, n_radius))
-    counts = np.zeros((n_height, n_radius))
-    np.add.at(sums, (h, r), values)
-    np.add.at(counts, (h, r), 1)
-    with np.errstate(invalid="ignore"):
-        return sums / np.where(counts > 0, counts, np.nan)
-
-
-def pool_grid(
-    grid: np.ndarray,
-    mask: np.ndarray,
-    n_height: int = N_HEIGHT,
-    n_radius: int = N_RADIUS,
-) -> dict[str, float]:
-    """Features of one grid: mean and 99th percentile inside the mask, and the cylindrical profile."""
     inside = np.asarray(grid, dtype=np.float64)[np.asarray(mask, dtype=bool)]
     if inside.size == 0:
         raise ValueError("empty mask")
-    features = {"mean": float(inside.mean()), "p99": float(np.percentile(inside, 99))}
-    profile = cylindrical_profile(grid, mask, n_height, n_radius)
-    for i in range(n_height):
-        for j in range(n_radius):
-            features[f"cyl_h{i}_r{j}"] = float(profile[i, j])
-    return features
+    return {"mean": float(inside.mean()), "p99": float(np.percentile(inside, 99))}
 
 
 def pool_grids(
     grids: np.ndarray,
     masks: np.ndarray,
     fruit_ids: list[str],
-    n_height: int = N_HEIGHT,
-    n_radius: int = N_RADIUS,
 ) -> pl.DataFrame:
     """Feature table, one row per fruit: `fruit_id`, `n_mask_cells`, `n_mask_slices` (slices
     along the third axis that contain mask cells, the body length in cells when `masks` are
@@ -170,7 +110,7 @@ def pool_grids(
             "n_mask_cells": int(np.asarray(m).sum()),
             "n_mask_slices": int(np.asarray(m).any(axis=(0, 1)).sum()),
         }
-        | pool_grid(g, m, n_height, n_radius)
+        | pool_grid(g, m)
         for g, m, f in zip(grids, masks, fruit_ids, strict=True)
     ]
     return pl.DataFrame(rows)

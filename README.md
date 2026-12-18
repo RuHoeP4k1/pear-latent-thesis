@@ -14,7 +14,7 @@ cp config/local.example.toml config/local.toml     # then set the data paths for
 uv run marimo edit notebooks/00_environment_check.py
 ```
 
-Windows: `scripts\setup.ps1`. Linux workstation: `bash scripts/setup.sh`.
+Windows: `scripts\setup.ps1`.
 
 ## Layout
 

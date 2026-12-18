@@ -7,13 +7,6 @@ descriptors, so the same checks apply to every model row whatever is inside the 
   the same box) in which the non-consumable fruit gets the higher score.
 - `box_bootstrap` : 95 % interval of any of these statistics by drawing boxes with
   replacement (charter rule 4).
-- `within_between_logit` (not used; dropped by Ruben on 7 November 2026, kept for the record):
-  `binary_23` on the box mean of the score and the fruit's
-  deviation from it. A logistic regression with standard errors clustered by box, not the
-  random-intercept model the note asks for: statsmodels has no frequentist mixed logistic
-  model and R's lme4 is not installed (2 November 2026). With the box mean as a predictor the
-  two models estimate the same within-box effect (the Mundlak argument); to be repeated with
-  lme4 `glmer` if Ruben wants the mixed model itself.
 - `score_icc` (reported beside check A): share of the variation of the score between boxes once the defective
   grade is accounted for (linear mixed model, random intercept per box).
 - `healthy_fruit_correlations` (check C): on grade 0 fruit only, Spearman correlation of the
@@ -30,7 +23,6 @@ import warnings
 
 import numpy as np
 import polars as pl
-import statsmodels.api as sm
 import statsmodels.formula.api as smf
 from scipy.stats import spearmanr
 
@@ -87,41 +79,6 @@ def box_bootstrap(
         if np.isfinite(value):
             values.append(value)
     return float(np.percentile(values, 2.5)), float(np.percentile(values, 97.5))
-
-
-def split_score(table: pl.DataFrame) -> pl.DataFrame:
-    """Add `score_box_mean` and `score_within` (the score minus its box mean)."""
-    return table.with_columns(
-        score_box_mean=pl.col("score").mean().over("box")
-    ).with_columns(score_within=pl.col("score") - pl.col("score_box_mean"))
-
-
-def within_between_logit(table: pl.DataFrame) -> pl.DataFrame:
-    """Not used (see the module docstring). In: a table with `score`, `box`, `binary_23`. Out: one row per predictor.
-
-    Both parts of the score are divided by the standard deviation of the score over all fruit,
-    so the two coefficients are on the same scale (change in log-odds per standard deviation
-    of the score). Standard errors are clustered by box.
-    """
-    data = split_score(table)
-    sd = data["score"].std()
-    data = data.with_columns(
-        box_mean_sd=pl.col("score_box_mean") / sd, within_sd=pl.col("score_within") / sd
-    ).to_pandas()
-    groups = data["box"].astype("category").cat.codes
-    fit = smf.glm(
-        "binary_23 ~ box_mean_sd + within_sd", data=data, family=sm.families.Binomial()
-    ).fit(cov_type="cluster", cov_kwds={"groups": groups})
-    interval = fit.conf_int()
-    return pl.DataFrame(
-        {
-            "predictor": ["box mean of the score", "within-box deviation"],
-            "log_odds_per_sd": [fit.params["box_mean_sd"], fit.params["within_sd"]],
-            "lower_95": [interval.loc["box_mean_sd", 0], interval.loc["within_sd", 0]],
-            "upper_95": [interval.loc["box_mean_sd", 1], interval.loc["within_sd", 1]],
-            "p_value": [fit.pvalues["box_mean_sd"], fit.pvalues["within_sd"]],
-        }
-    )
 
 
 def score_icc(table: pl.DataFrame) -> float:

@@ -38,7 +38,7 @@ def _():
     14 December; on the 305 fruit after the second cut check the final numbers are in
     `docs/methods_plsda.md`, section 25.
 
-    **Status.** draft, 21 November 2026, for Ruben to read and correct.
+    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. draft, 21 November 2026, for Ruben to read and correct.
     """)
     return
 
@@ -197,7 +197,7 @@ def _():
 
 @app.cell(hide_code=True)
 def _(show_figure):
-    show_figure("18_auc_rows.png", "AUC per row with box intervals (notebook 18).")
+    show_figure("18_auc_rows.png", "AUC per row with box intervals (notebook 18, since removed).")
     return
 
 
@@ -241,7 +241,7 @@ def _():
 def _(show_figure):
     show_figure(
         "18_auc_by_cause.png",
-        "AUC of each defect group against grade 0, per row (notebook 18).",
+        "AUC of each defect group against grade 0, per row (notebook 18, since removed).",
     )
     return
 

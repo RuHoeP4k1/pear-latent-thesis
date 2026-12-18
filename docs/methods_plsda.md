@@ -106,8 +106,9 @@ the two height-radius rows of section 10):
   coefficient repeats check A; its box-mean coefficient cannot tell a box effect in the
   features from real differences in defect rate between orchards (example: a box with 20
   non-consumable fruit out of 30 has a high mean score whether or not the features carry the
-  orchard), and it rests on 12 boxes. `pearlatent.nuisance.within_between_logit` stays in the
-  code but is not used.
+  orchard), and it rests on 12 boxes. `pearlatent.nuisance.within_between_logit` was kept
+  unused until 18 December 2026 and then removed (in git history before tag
+  `before-cleanup-2026-12`).
 - C. Grade 0 fruit only (145): Spearman correlation of the score minus its box median with
   stalk length and with body size (`derived/descriptors/20261023T155219Z_descriptors`);
   interval from 1,000 box draws.
@@ -535,7 +536,7 @@ spread of the healthy-fruit scores is not yet checked.
 **Why.** The stalk and the neck could carry the stalk and size link of the latent rows (check C,
 section 6). If only the core region enters the model, that link should drop.
 
-**Region** (`pearlatent.core_region`, notebook 21). Height over the fruit body (from
+**Region** (`pearlatent.core_region` and notebook 21, both removed on 18 December 2026; in git history before tag `before-cleanup-2026-12`). Height over the fruit body (from
 `body_mask`, 0 = calyx end, 1 = top of the body) from 0.05 to 0.60, all radii. Cells outside a
 fruit's own region get the training-fold mean of the fruit that have the cell inside their
 region, so after centring they are 0 and do not enter the model; the fill is fitted inside

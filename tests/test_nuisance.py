@@ -10,7 +10,6 @@ from pearlatent.nuisance import (
     partial_spearman,
     score_icc,
     size_thirds,
-    within_between_logit,
     within_box_auc,
 )
 
@@ -53,13 +52,6 @@ def test_within_box_auc_counts_only_pairs_inside_a_box():
     y = np.array([1, 0, 1, 0])
     boxes = np.array(["A", "A", "B", "B"])
     assert within_box_auc(score, y, boxes) == 0.5
-
-
-def test_logit_separates_box_and_fruit_parts():
-    # fruit_effect small enough that the classes overlap (no perfect separation).
-    rows = within_between_logit(_table(box_effect=0.0, fruit_effect=0.3))
-    within = rows.filter(pl.col("predictor") == "within-box deviation")
-    assert within["lower_95"][0] > 0
 
 
 def test_icc_is_near_zero_without_box_effect_and_large_with_one():

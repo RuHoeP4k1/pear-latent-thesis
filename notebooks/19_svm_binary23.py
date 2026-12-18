@@ -49,7 +49,7 @@ def _():
     counts and numbers in the text can differ from the output. Final numbers:
     `docs/methods_plsda.md`, section 25.
 
-    **Status.** draft. One check row, not a new main line (`pearlatent.svm`, module docstring).
+    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. draft. One check row, not a new main line (`pearlatent.svm`, module docstring).
 
     Reading guide: same 315 fruit, same 20 × 4-fold box partitions and same bootstrap seed as
     the PLS-DA rows. Only the 12 open boxes are used.
@@ -245,7 +245,7 @@ def _():
     mo.md(r"""
     ## 3. Which defects, and grade 0 against grade 1
 
-    AUC of grade 0 against one group (as in notebook 18), for both models. The question of
+    AUC of grade 0 against one group (as in notebook 18, now removed), for both models. The question of
     this notebook is mostly the row "browning only 1": does the non-linear boundary see
     grade 1 where the linear one does not? Both models were trained on `binary_23`, where
     grade 1 counts as consumable.
