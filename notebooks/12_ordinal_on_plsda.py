@@ -21,7 +21,19 @@ with app.setup:
         fit_ordinal,
         slope_and_cutpoints,
     )
-    from pearlatent.runs import PLSDA_BINARY23_RUN_DIRS, new_run_dir, write_run_record
+    from pearlatent.runs import (
+        EPO_STRETCH_RUN_DIRS,
+        PLSDA_BINARY23_RUN_DIRS,
+        new_run_dir,
+        write_run_record,
+    )
+
+    # The primary row (latent height-radius mean + SD with EPO, 2 LVs) first, then the rows
+    # without EPO.
+    INPUT_RUN_DIRS = {
+        "hugo_vae_hr_sd_epo": EPO_STRETCH_RUN_DIRS["hugo_vae_hr_sd"],
+        **PLSDA_BINARY23_RUN_DIRS,
+    }
 
 
 @app.cell(hide_code=True)
@@ -44,17 +56,19 @@ def _():
 
     with one slope β and three cut-points c_0 < c_1 < c_2. On the score axis the boundary
     between grade j and j + 1 lies at c_j / β. No new PLS model and no new choice of LVs: the
-    prediction comes from the saved runs at Ruben's LVs (latent 4, CT at 32³ 5, tissue
-    features 7, Med3D 7; height-radius rows of the latent and of CT 3 each).
+    prediction comes from the saved runs on the 305 open fruit at Ruben's LVs
+    (`docs/methods_plsda.md`, section 25). `hugo_vae_hr_sd_epo` is the primary row (latent
+    height-radius mean + SD with EPO, 2 LVs); the other rows are without EPO.
 
-    **Inputs.** `results/<run>/predictions.parquet` of the six runs in
+    **Inputs.** `results/<run>/predictions.parquet` of the primary EPO run and the eight runs in
     `PLSDA_BINARY23_RUN_DIRS`; `derived/outer_folds_20/outer_folds.csv`.
 
     **Outputs.** On request: `results/<run_id>_ordinal_defective/` with the class
     probabilities per fruit, the summary per representation, the confusion tables and
     `run.json`.
 
-    **Status.** draft, 7 November 2026.
+    **Status.** draft, 7 November 2026; inputs moved to the 305 fruit and the primary row added
+    on 18 December 2026. Ruben is sceptical of the ordinal model: at most a supplement.
     """)
     return
 
@@ -71,7 +85,7 @@ def _(cfg):
     # The saved out-of-fold prediction of every representation (mean over the 20 repeats
     # of the box cross-validation), one row per fruit and representation.
     _frames = []
-    for _rep, _dir in PLSDA_BINARY23_RUN_DIRS.items():
+    for _rep, _dir in INPUT_RUN_DIRS.items():
         _p = pl.read_parquet(cfg.path("results_dir") / _dir / "predictions.parquet")
         print(f"{_rep}: {_p.height} fruit from {_dir}")
         _frames.append(
@@ -85,7 +99,7 @@ def _(cfg):
     assert all(
         _s.to_list() == _sets["fruit_id"][0].to_list() for _s in _sets["fruit_id"]
     )
-    REPRESENTATIONS = list(PLSDA_BINARY23_RUN_DIRS)
+    REPRESENTATIONS = list(INPUT_RUN_DIRS)
     folds = pl.read_csv(cfg.path("derived_dir") / "outer_folds_20" / "outer_folds.csv")
     scores.filter(pl.col("representation") == REPRESENTATIONS[0]).group_by(
         "defective"
@@ -134,7 +148,7 @@ def _(scores):
 @app.cell(hide_code=True)
 def _():
     mo.md(r"""
-    ## 2. The model fitted on all 315 fruit: where the boundaries fall
+    ## 2. The model fitted on all 305 fruit: where the boundaries fall
 
     Only to read the model, not to score it (section 3 scores it out of fold). The boundary
     between two grades on the prediction axis is c_j / β: a fruit with a prediction above it
@@ -333,7 +347,7 @@ def _(boundaries, cfg, probabilities, save, summary):
         _run_dir,
         {
             "target": "defective",
-            "input_runs": PLSDA_BINARY23_RUN_DIRS,
+            "input_runs": INPUT_RUN_DIRS,
             "model": "statsmodels OrderedModel, distr logit, no constant, bfgs",
             "folds": "derived/outer_folds_20/outer_folds.csv",
             "assignment": "highest class probability, averaged over 20 repeats",
