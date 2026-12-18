@@ -72,8 +72,7 @@ Private details are in `private/` (not in git).
   - Mac: `/Users/rubenhoeven/code/pear-latent-thesis`, Python 3.12.15, torch 2.14.1 (CPU),
     marimo 0.25.1; Hugo's repository `../Synthetic_CT_pear` at 183112f; MedicalNet
     `../MedicalNet` at 20f76aa.
-  - Working note: with `marimo edit --watch` open, quick edits in a row can be overwritten;
-    after code changes run `graphify update .`.
+  - Working note: with `marimo edit --watch` open, quick edits in a row can be overwritten.
 
 ## Setting up the Mac (written 17 Oct, on the Windows laptop)
 
