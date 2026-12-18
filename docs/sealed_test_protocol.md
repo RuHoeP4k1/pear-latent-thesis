@@ -1,7 +1,7 @@
 # Protocol of the sealed test
 
-Draft of 14 December 2026. **Not valid until Ruben approves it.** It is committed before any test
-fruit is looked at; after that it is not changed.
+Draft of 14 December 2026, **approved by Ruben on 18 December 2026** (section 6). It is committed
+before any test fruit is looked at; after that it is not changed.
 
 ## 1. What is tested
 
@@ -27,9 +27,11 @@ tested.
 **Cut-off:** Youden from the out-of-fold predictions of each row, frozen; 0.3398 for the primary
 row. 0.5 is reported beside it. Nothing is tuned on the test fruit.
 
-## 3. When the test counts as confirmed
+## 3. When the test agrees with cross-validation
 
-One criterion, for the primary row on part A: **AUC of at least 0.92.**
+One threshold, set before the test, for the primary row on part A: **AUC of at least 0.92.** At or
+above it the test is consistent with cross-validation; below it, the cross-validation was too
+optimistic. It is not read as a pass or a fail.
 
 This is the 2.5 % limit of what 3 boxes give when the model is as good as in cross-validation
 (`scripts/sealed_test_limits.py`: boxes redrawn from the 12 open ones):
@@ -71,3 +73,18 @@ Part B has no criterion. Expected from the validation fruit: high AUC, too many 
 
 If the script fails with an error, the error is fixed and it runs again; the reason is written down.
 A disappointing result is no reason to run it again.
+
+## 6. Approval (18 December 2026)
+
+Approved by Ruben on 18 December 2026, with these choices:
+
+- **Main cut-off: Youden** from the out-of-fold predictions (0.3398 for the primary row); 0.5 beside it.
+  This settles the point left open in `docs/methods_plsda.md`, section 24.
+- **ResNet-18 on the test: 2 of the 12 open boxes kept apart for early stopping**, as in
+  cross-validation (Ruben: "our epoch methods are sound"). Not waiting for Hugo; question 6 of the mail
+  of 14 December is dropped.
+- **0.92 is a threshold, not a pass mark** (section 3). Ruben finds the level somewhat arbitrary: the
+  value comes from the box redraws, the 2.5 % is convention. It is kept because it is fixed before
+  the test.
+- **Part B:** looked at, no criterion; the 2425 cut-off is already known not to transfer
+  (`docs/methods_plsda.md`, section 24). Per storage group only if Hugo says which fruit were stored.

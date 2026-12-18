@@ -8,13 +8,15 @@ the "Current state" section) and updates it with `/handoff` at the end. Ruben ma
 **To do, Ruben (14 December 2026, audit session)**
 1. [x] Read and approve `docs/audit_2026-12-14.md` (what the thesis can and cannot say). Approved
    18 December, updates in its section 6.
-2. [ ] Read and approve `docs/sealed_test_protocol.md`. Boxes F, J, M stay closed until then.
+2. [x] Read and approve `docs/sealed_test_protocol.md`. Approved 18 December (its section 6:
+   Youden main, ResNet early stopping on 2 boxes). Boxes F, J, M stay closed until Ruben says go.
 3. [x] Workstation: `git pull` at 1bda219, new `volume_decisions.csv` pasted in (70 rows), final ResNet
    runs done on 305 fruit overnight 14 December (below).
 4. [x] Tell the counterfactual session: 305 fruit, E21 is healthy, use the runs in `pearlatent.runs`.
 5. [x] Hugo on the grades: E21 healthy (corrected, all PLS-DA rows rerun), H06 and G14 stand, E04 and
    H01 seem rotten but stay out (Ruben). Hugo answered on 16 December: 2425 sizes and the generated
-   pears (below). [ ] Still open: ResNet epoch choice (6), MAE test or validation (7), public repository (8).
+   pears (below). [ ] Still open: MAE test or validation (7), public repository (8). Epoch question (6) dropped:
+   early stopping on 2 boxes (Ruben, 18 December).
 6. [x] Put Hugo's table in the data folder: `cp ~/Downloads/measurement_2425.xlsx ~/data/pear-thesis/`
    (config key `sizes_2425` added).
 7. [ ] Ask Hugo in the next mail: in `measurement_2425.xlsx`, G01 to G30 and I01 to I30 appear twice; which block
