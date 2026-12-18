@@ -218,3 +218,20 @@ G 7, L 6, E 5, D 4, A 3, K 2, C 1, H 1, N 1.
 The sealed boxes F, J and M get the same sheets and the same limit before any prediction is looked
 at. Earlier lists: `derived/volume_decisions_before_2026-12-14.csv`.
 
+
+## 12. Cut check of the sealed fruit (Ruben, 18 December 2026)
+
+Protocol of the sealed test, section 4, step 3. Same limit as section 11 (straight side at height 14 or
+108 of 128), judged by eye on sheets with two long sections and cross-sections at heights 14, 35, 80
+and 108, showing only the fruit code (`scripts/sealed_cut_sheets.py`; sheets and the decision list
+`cut_decisions.csv` in `derived/sealed/cut_check/`, not in git). No grade or score of these fruit
+had been seen; no prediction of them exists. Recorded before any feature of the sealed fruit is computed.
+
+| Part | Fruit | Out | Kept |
+|---|---|---|---|
+| A: 2526 boxes F, J, M | 87 | 11: F01, F04, F07, F10, F16, F19, F25, J01 (intensity), J06, J25, M10 | **76** |
+| B: Hugo's 2425 test fruit | 66 | 4: B59, C44, G18, I43 | **62** |
+
+Box F loses 7 fruit (box I of the open fruit lost 11). Ruben first wrote B58, which is not a sealed
+fruit; B59 is meant, as far as he remembers (check on `2425_page_01` if it matters). J01 is out for its
+intensity, not for a cut (section 1).
