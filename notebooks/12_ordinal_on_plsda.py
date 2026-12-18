@@ -34,6 +34,11 @@ with app.setup:
         "hugo_vae_hr_sd_epo": EPO_STRETCH_RUN_DIRS["hugo_vae_hr_sd"],
         **PLSDA_BINARY23_RUN_DIRS,
     }
+    # N-PLS on (mean, SD) x height x ring with EPO, 305 fruit, E21 corrected; LVs chosen by
+    # Ruben on 6 December 2026 (`docs/methods_npls.md`, section 4). The run saves the
+    # out-of-fold prediction per repeat and LV, so the mean over the 20 repeats is taken here.
+    NPLS_RUN_DIR = "20261214T161516Z_npls_binary23_hugo_vae_hr_sd_epo_stretch"
+    NPLS_LVS = 4
 
 
 @app.cell(hide_code=True)
@@ -58,7 +63,9 @@ def _():
     between grade j and j + 1 lies at c_j / β. No new PLS model and no new choice of LVs: the
     prediction comes from the saved runs on the 305 open fruit at Ruben's LVs
     (`docs/methods_plsda.md`, section 25). `hugo_vae_hr_sd_epo` is the primary row (latent
-    height-radius mean + SD with EPO, 2 LVs); the other rows are without EPO.
+    height-radius mean + SD with EPO, 2 LVs); the other PLS-DA rows are without EPO.
+    `npls_hr_sd_epo` is N-PLS on (mean, SD) × height × ring with EPO, 4 LVs
+    (`docs/methods_npls.md`).
 
     **Inputs.** `results/<run>/predictions.parquet` of the primary EPO run and the eight runs in
     `PLSDA_BINARY23_RUN_DIRS`; `derived/outer_folds_20/outer_folds.csv`.
@@ -93,13 +100,23 @@ def _(cfg):
                 "fruit_id", "box", "defective", "browning", "cavity", "prediction"
             ).with_columns(representation=pl.lit(_rep))
         )
-    scores = pl.concat(_frames)
+    _npls = pl.read_parquet(cfg.path("results_dir") / NPLS_RUN_DIR / "fruit.parquet")
+    _npls_score = np.load(cfg.path("results_dir") / NPLS_RUN_DIR / "predictions.npy")[
+        :, :, NPLS_LVS - 1
+    ].mean(axis=0)
+    print(f"npls_hr_sd_epo: {_npls.height} fruit from {NPLS_RUN_DIR}, {NPLS_LVS} LVs")
+    _frames.append(
+        _npls.select("fruit_id", "box", "defective", "browning", "cavity").with_columns(
+            prediction=pl.Series(_npls_score), representation=pl.lit("npls_hr_sd_epo")
+        )
+    )
+    scores = pl.concat(_frames, how="diagonal_relaxed")
     # Every representation must hold the same fruit, or the comparison is not paired.
     _sets = scores.group_by("representation").agg(pl.col("fruit_id").sort())
     assert all(
         _s.to_list() == _sets["fruit_id"][0].to_list() for _s in _sets["fruit_id"]
     )
-    REPRESENTATIONS = list(INPUT_RUN_DIRS)
+    REPRESENTATIONS = [*INPUT_RUN_DIRS, "npls_hr_sd_epo"]
     folds = pl.read_csv(cfg.path("derived_dir") / "outer_folds_20" / "outer_folds.csv")
     scores.filter(pl.col("representation") == REPRESENTATIONS[0]).group_by(
         "defective"
@@ -347,7 +364,8 @@ def _(boundaries, cfg, probabilities, save, summary):
         _run_dir,
         {
             "target": "defective",
-            "input_runs": INPUT_RUN_DIRS,
+            "input_runs": {**INPUT_RUN_DIRS, "npls_hr_sd_epo": NPLS_RUN_DIR},
+            "npls_lvs": NPLS_LVS,
             "model": "statsmodels OrderedModel, distr logit, no constant, bfgs",
             "folds": "derived/outer_folds_20/outer_folds.csv",
             "assignment": "highest class probability, averaged over 20 repeats",
