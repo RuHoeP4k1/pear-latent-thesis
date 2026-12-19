@@ -7,6 +7,20 @@ Private details are in `private/` (not in git).
 
 ## State notes before 18 December 2026
 
+- **Session of 18 December 2026 (Mac, morning), moved from HANDOFF.md on 19 December:**
+  - Audit approved (its section 6); sealed test protocol approved (its section 6: Youden main cut-off,
+    ResNet early stopping on 2 boxes, 0.92 is a threshold not a pass mark, part B no criterion).
+  - Grades closed: ordered binary models, notebook 28, `docs/methods_plsda.md` section 26 (grade 1 not
+    separable even when asked for, 0.66; kappa 0.834). Notebook 12 superseded. No further grade work.
+  - Notebook 27 read with Ruben: pattern against w recorded in `docs/methods_counterfactuals.md`,
+    section 18 (Med3D +29 % flips for the pattern; distance a tie; size the same; w lightens the CT).
+  - Sealed test prepared: cut check by Ruben (`docs/outlier_rule.md` section 12: part A 76 of 87, part B
+    62 of 66; J01 out as `preprocessing`; B59 meant where Ruben wrote B58); features of all 153 sealed fruit
+    (`derived/sealed/features/20261218T140907Z_sealed_features`); `pearlatent.sealed_test` rehearsed on
+    boxes A, B, I (all five rows equal the cross-validation) and the real mode dry-run on open boxes.
+  - Main comparison: notebook 29 (4 × 2 tables, neighbouring-grade AUC, recall by cause, five rows).
+  - Notebooks written on 315 fruit carry a dated note; notebook 24's fruit check fixed.
+  - Mail to Hugo drafted (`derived/mail_hugo_2026-12-18/mail.txt`, G/I blocks only); Ruben sends it.
 - **Date:** 2026-12-18 (Mac). Phase: sealed test ready except the ResNet row; then Hugo's pears.
 - **ResNet final runs (overnight 14 December, lab workstation, `docs/methods_resnet.md` section 11e):** six
   runs, all on 305 fruit with E21 corrected. Pooled AUC on `binary_23`: second recipe (recomputed
@@ -322,6 +336,11 @@ For Ruben, added 27 Nov (ResNet-18):
     partial Spearman of `pearlatent.stretch_check` on its healthy-fruit out-of-fold scores after
     the full run?
 
+For Hugo, added 19 Dec (generated pears):
+75. 1,856 of the 6,000 generated pears (31 %) have more than 300 bright voxels outside the fruit
+    (real pears: at most 607, 2 of 940 above 300). Is this known, and does it come from decoding
+    with `checkpoint.pth` instead of `best.pth`? (`docs/outlier_rule.md` section 13)
+
 For Ruben, added 15 Dec (ResNet-18):
 73. Grade head: report run 2 with the corrected head as it is (calls no fruit grade 1), without
     further tuning? Claude advises yes: any change now is chosen after seeing the results.
@@ -335,6 +354,10 @@ For Ruben, added 2 Dec:
 
 ## Decided
 
+- 18 Dec (Ruben): Hugo's generated pears are not excluded for noise or shape; pears with more than
+  300 stray voxels outside the fruit get the flag `noisy` and are coloured, not dropped. They are
+  never used for fitting, only projected and scored (`docs/outlier_rule.md` section 13).
+- 19 Dec (Ruben): work on the generated pears paused until Ruben has spoken with Hugo.
 - 28 Nov (Ruben): for the sealed test F, J, M the ResNet is one network trained on the 12 open
   boxes, 2 of them as validation boxes, not the mean of the 4 fold networks
   (`docs/methods_resnet.md` section 12). Code for that final fit still to write.
@@ -435,6 +458,14 @@ stricter than grouping by box, so the splits stay valid; only the name is loose.
 ## Session log
 
 Newest first. One entry per session, three to six lines.
+
+### 2026-12-18/19 — Hugo's generated pears downloaded, flagged, encoded, projected
+- Decided (Ruben): no exclusion of generated pears; flag `noisy` at > 300 stray voxels (1,856 of
+  6,000), shape is not a criterion; paused until Ruben has spoken with Hugo.
+- 6,000 volumes downloaded from ManGO; stray check and Med3D features (1 h), encoding with `best.pth`
+  (2 h 50 min), Med3D of the 376 wedge-run 360° edits.
+- Blind check of 40 pears by Ruben: 38 of 40 agree with the 300 threshold.
+- Notebooks 31 (viewer) and 32 (PCA on real pears, others projected in); 32 not yet read by Ruben.
 
 ### 2026-12-14/15 — ResNet runs fixed and rerun on 305 fruit
 - Decided (Ruben): second recipe (recomputed batch normalisation averages, augmentation without

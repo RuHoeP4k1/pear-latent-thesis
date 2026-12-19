@@ -6,39 +6,35 @@ unverified assumptions are in `docs/log.md`. Private details: `private/` (not in
 
 ## Current state
 
-**Session of 18 December 2026 (Mac, at home): done**
-- Audit approved (its section 6); sealed test protocol approved (its section 6: Youden main cut-off,
-  ResNet early stopping on 2 boxes, 0.92 is a threshold not a pass mark, part B no criterion).
-- Grades closed: ordered binary models, notebook 28, `docs/methods_plsda.md` section 26 (grade 1 not
-  separable even when asked for, 0.66; kappa 0.834). Notebook 12 superseded. No further grade work.
-- Notebook 27 read with Ruben: pattern against w recorded in `docs/methods_counterfactuals.md`,
-  section 18 (Med3D +29 % flips for the pattern; distance a tie; size the same; w lightens the CT).
-- Sealed test prepared: cut check by Ruben (`docs/outlier_rule.md` section 12: part A 76 of 87, part B
-  62 of 66; J01 out as `preprocessing`; B59 meant where Ruben wrote B58); features of all 153 sealed fruit
-  (`derived/sealed/features/20261218T140907Z_sealed_features`); `pearlatent.sealed_test` rehearsed on
-  boxes A, B, I (all five rows equal the cross-validation) and the real mode dry-run on open boxes.
-- Main comparison: notebook 29 (4 × 2 tables, neighbouring-grade AUC, recall by cause, five rows).
-- Notebooks written on 315 fruit carry a dated note; notebook 24's fruit check fixed.
-- Mail to Hugo drafted (`derived/mail_hugo_2026-12-18/mail.txt`, G/I blocks only); Ruben sends it.
+**Session of 18–19 December 2026 (Mac): Hugo's generated pears, paused**
+- Downloaded Hugo's 6,000 generated pears from ManGO (`scripts/download_mango.py`, key `synthetic_dir`
+  in `config/local.toml`): uint16 128³, the same format as the real volumes.
+- `pearlatent.synthetic_run`: stray-voxel check and Med3D features of all 6,000
+  (`derived/synthetic/20261218T163708Z_check_med3d`), latents with `best.pth`
+  (`derived/latents/hugo_vae/20261218T174511Z_synthetic`), Med3D of the 360° wedge edits
+  (`derived/synthetic/20261218T213831Z_wedge_med3d`).
+- Decided (Ruben): noise outside the fruit is the problem, shape is not a criterion; no exclusion,
+  only a flag `noisy` (> 300 stray voxels; 1,856 of 6,000), because generated pears are only
+  projected and scored, never used for fitting (`docs/outlier_rule.md` section 13, blind check 38/40).
+- Notebook 31 (viewer) and notebook 32 (PCA fitted on real pears; generated, decoded real and the
+  360° edits along the pattern and along w projected in; latent and Med3D). Ruben has not read 32 yet.
+- Paused by Ruben until he has sat down with Hugo about the generated pears.
 
 **Next, in order**
-1. [ ] **Hugo's generated pears** (new session): Ruben downloads them into `~/data/pear-thesis/` and
-   gives the file list. Start from `docs/methods_counterfactuals.md` section 17 (comparison without
-   labels). Use Hugo's 3D-FID with Med3D (preprint section 2.5.2) so the numbers compare with his;
-   FID is fine there (thousands of generated pears), unlike for our counterfactuals.
+1. [ ] **Talk with Hugo about his generated pears** (Ruben). Show notebooks 31 and 32 and the noisy
+   share (31 %, question 75). Until then no new analysis on them. Afterwards, the remaining steps of
+   the plan (`docs/methods_counterfactuals.md` section 17): scores and histograms, precision and
+   recall (Kynkäänniemi 2019, k = 3), FID with Med3D; record them in section 17.
 2. [ ] **ResNet row** (needs the campus network for H:): copy the six run folders of `docs/methods_resnet.md`
    section 11e from H: to `results/` (H: path in `private/workstation.md`).
    Then: add them to `pearlatent.runs`, the ResNet row in notebook 29, the paired comparison with
-   PLS-DA (bootstrap over boxes, split by cause). Decide with Ruben how the sealed-test ResNet is made:
-   the protocol says one new network (10 boxes, 2 for early stopping); Claude's proposal: average the 4
-   existing fold networks of seed 369 (no retraining, runs on the Mac CPU), a protocol change that is
-   still allowed because no sealed prediction exists.
+   PLS-DA (bootstrap over boxes, split by cause). Decide with Ruben how the sealed-test ResNet is made
+   (question 74; Claude's proposal: average the 4 fold networks of seed 369, a protocol change still
+   allowed because no sealed prediction exists).
 3. [ ] **Sealed test**: after the ResNet row, Ruben says go:
    `uv run python -m pearlatent.sealed_test --sealed --go` (runs once; refuses a second run).
 4. [ ] Optional: two checks on the 2425 cut-off shift (audit section 6); evenly spaced percentiles as
    a sensitivity row for the 7b distance; the yardstick line in the 7b plot of notebook 27.
-5. [x] Repository clean-up (18 December; tag `before-cleanup-2026-12`; plan part B in
-   `~/.claude/plans/ok-a-parallell-session-enumerated-cascade-of-24722b53-3cf5-4988-b9db-a1f46baaa100.md`).
 
 **State:** 305 open 2526 fruit since the second cut check (`docs/outlier_rule.md`, section 11). Final
 rows: `docs/methods_plsda.md`, section 25 (latent 0.971, Med3D 0.968 at 4 LVs). The title stays
@@ -55,7 +51,7 @@ CPU (`uv sync --extra cpu`); Hugo's repository `../Synthetic_CT_pear` at 183112f
 
 Full text and history: `docs/log.md`, "Open questions". Still open (number: subject):
 - For Hugo: 21 (test or validation set for MAE 0.0022), 63 (voxel size of the 2526 originals),
-  72 (raise the representation-alignment note?).
+  72 (raise the representation-alignment note?), 75 (stray voxels in 31 % of the generated pears).
 - For Wouter Saeys: 60 (EPO on a measured stretch factor: accepted form?).
 - For Ruben: 11 (grades against visible voids), 14 (reference coordinates for the deviation map),
   15 (four-way arrays in Solo), 24 (fit on cells inside the fruit only?), 27 (test-set bootstrap

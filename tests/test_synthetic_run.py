@@ -1,8 +1,9 @@
 """Tests for the file table and the stray-voxel measure of the generated pears."""
 
 import numpy as np
+import polars as pl
 
-from pearlatent.synthetic_run import generated_volumes, stray_voxels
+from pearlatent.synthetic_run import generated_labels, generated_volumes, stray_voxels
 
 
 def test_generated_volumes_sorted_by_number_and_ignores_other_files(tmp_path):
@@ -29,3 +30,16 @@ def test_stray_voxels_clean_volume_is_zero():
     scaled[2:4, 2:4, 2:4] = 1.0
     out = stray_voxels(scaled, scaled > 0.1, threshold=0.1)
     assert out == {"stray_voxels": 0, "stray_pieces": 0, "stray_largest": 0}
+
+
+def test_generated_labels_flags_above_threshold_and_keeps_every_pear():
+    stray = pl.DataFrame(
+        {
+            "fruit_id": ["syn_0", "syn_1", "syn_2", "2425_A01"],
+            "group": ["generated", "generated", "generated", "real_2425"],
+            "stray_voxels": [0, 300, 301, 5000],
+        }
+    )
+    out = generated_labels(stray)
+    assert out["fruit_id"].to_list() == ["syn_0", "syn_1", "syn_2"]
+    assert out["noisy"].to_list() == [False, False, True]

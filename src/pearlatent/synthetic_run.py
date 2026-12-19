@@ -36,6 +36,9 @@ import polars as pl
 # The decoded real pears that serve as yardstick (run of 16 December 2026, step `decoded`).
 WEDGE_RUN_DIR = "wedge_edits/20261216T101741Z_wedge_edits"
 N_GENERATED = 6000
+# A generated pear with more stray voxels than this is labelled `noisy` (not excluded);
+# evidence in docs/outlier_rule.md section 13 (Ruben, 18 December 2026).
+NOISY_THRESHOLD = 300
 
 
 def generated_volumes(folder: Path) -> pl.DataFrame:
@@ -76,6 +79,21 @@ def stray_voxels(scaled: np.ndarray, fruit: np.ndarray, threshold: float) -> dic
         "stray_pieces": int(n),
         "stray_largest": largest,
     }
+
+
+def generated_labels(stray: pl.DataFrame) -> pl.DataFrame:
+    """Label every generated pear: `fruit_id`, `stray_voxels`, `noisy` (more than `NOISY_THRESHOLD`).
+
+    In: the `stray.parquet` table of the check run (all groups). Out: one row per generated pear.
+    No pear is dropped; the counts are printed.
+    """
+    out = stray.filter(pl.col("group") == "generated").select(
+        "fruit_id",
+        "stray_voxels",
+        (pl.col("stray_voxels") > NOISY_THRESHOLD).alias("noisy"),
+    )
+    print(f"generated pears: {out.height}, noisy: {int(out['noisy'].sum())}")
+    return out
 
 
 def _one_volume(backbone, scaled: np.ndarray) -> tuple[np.ndarray, dict]:
@@ -213,6 +231,54 @@ def encode(cfg, generated: pl.DataFrame, resume: str | None) -> Path:
     return out_dir
 
 
+# Counterfactual pears shown beside the generated ones (Ruben, 18 December 2026): the whole
+# pear (360 degrees) edited along the pattern and along the weights w.
+WEDGE_STEPS = ("wedge_360", "normal_360")
+
+
+def wedge_med3d(cfg, steps: tuple[str, ...] = WEDGE_STEPS) -> Path:
+    """Med3D features of the decoded counterfactual pears of `steps` (wedge run of 16 December).
+
+    In: the config and the step names. Out: a run folder with `features.npy` (n, 512) and
+    `manifest.parquet` (the plan rows, same order). Same input handling as every other Med3D
+    feature: min-max scaling, z-score inside the fruit, 0 outside.
+    """
+    import torch
+
+    from pearlatent.med3d_features import WEIGHTS_SHA256, _sha256, load_backbone
+    from pearlatent.pooling import scale_minmax
+    from pearlatent.runs import new_run_dir, write_run_record
+
+    weights = cfg.path("med3d_weights")
+    if _sha256(weights) != WEIGHTS_SHA256:
+        raise ValueError(f"{weights} is not the published Med3D file")
+    backbone = load_backbone(weights, cfg.path("med3d_repo"))
+    torch.set_grad_enabled(False)
+    wedge = cfg.path("derived_dir") / WEDGE_RUN_DIR
+    plan = pl.read_parquet(wedge / "plan.parquet").filter(pl.col("step").is_in(steps))
+    print(f"wedge volumes of steps {steps}: {plan.height}", flush=True)
+    features = np.zeros((plan.height, 512), np.float32)
+    for k, row in enumerate(plan.iter_rows(named=True)):
+        with np.load(wedge / "volumes" / f"{row['row']:04d}.npz") as saved:
+            scaled = scale_minmax(saved["volume"].astype(np.float32))
+        features[k], _stray = _one_volume(backbone, scaled)
+    out_dir = new_run_dir(cfg.path("derived_dir") / "synthetic", "wedge_med3d")
+    np.save(out_dir / "features.npy", features)
+    plan.write_parquet(out_dir / "manifest.parquet")
+    write_run_record(
+        out_dir,
+        {
+            "what": "Med3D features of decoded counterfactual pears",
+            "source": WEDGE_RUN_DIR,
+            "steps": list(steps),
+            "volumes": plan.height,
+        },
+        root=cfg.root,
+    )
+    print(f"written to {out_dir}", flush=True)
+    return out_dir
+
+
 def main(argv: list[str] | None = None) -> None:
     from pearlatent.config import load_config
 
@@ -225,9 +291,17 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "--skip-med3d", action="store_true", help="only the encoding stage"
     )
+    parser.add_argument(
+        "--wedge-med3d",
+        action="store_true",
+        help="only Med3D features of the 360-degree counterfactual pears",
+    )
     args = parser.parse_args(argv)
 
     cfg = load_config()
+    if args.wedge_med3d:
+        wedge_med3d(cfg)
+        return
     generated = generated_volumes(cfg.path("synthetic_dir"))
     if generated.height != N_GENERATED:
         raise ValueError(

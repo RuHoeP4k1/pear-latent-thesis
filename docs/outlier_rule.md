@@ -238,3 +238,43 @@ intensity, not for a cut: code `preprocessing` of section 1 (whole fruit clearly
 voxel set the maximum of the min-max scaling), not "intensity alone". Checked the same day: median
 voxel value of its body (above 0.1 after scaling) 0.43, against 0.84 for the median sealed 2526 fruit
 and at least 0.80 for all others; the brightest voxel lies at height 6 of 128, at the bottom edge.
+
+
+## 13. Hugo's generated pears: flagged, not excluded (Ruben, 18 December 2026)
+
+What: the 6,000 generated pears of Hugo (`docs/methods_counterfactuals.md` section 17; run
+`derived/synthetic/20261218T163708Z_check_med3d`). Many carry bright material outside the fruit: a frame
+of noise along the walls of the 128³ volume, in about 24 the whole volume filled with noise.
+
+**Measure.** Stray voxels: voxels above 0.1 (min-max scaled) outside the fruit mask (largest connected
+part above 0.1, enclosed holes filled; the Med3D `fruit_mask`), counted in total per volume
+(`pearlatent.synthetic_run.stray_voxels`).
+
+**Rule.** A generated pear is labelled `noisy` when it has more than **300** stray voxels in total. No
+generated pear is excluded: nothing is fitted on them (PCA and models are fitted on real pears only); they
+are only projected and scored, and every result on them is shown for all pears and split by the label.
+
+**Evidence for the threshold.**
+- Reference, scans known to have a clean background: above 300 are 1 of 594 real 2425, 1 of 346 real
+  2526 and 0 of 188 decoded real pears (the `decoded` volumes of run `20261216T101741Z_wedge_edits`).
+  Largest value among real pears: 607.
+- Blind check by Ruben: 40 generated pears, 10 drawn at random (seed 369) from each of four levels of the
+  largest stray piece (≤ 100, 100 to 3,000, 3,000 to 30,000, > 30,000 voxels), shuffled (seed 2026),
+  numbered 1 to 40, shown as side-view maximum projections without the count
+  (`derived/figures/31_blind_check_sheet.png`, key `derived/synthetic/31_blind_check_key.parquet`).
+  Ruben's call per pear (noise around the pear or not) against the rule: 38 of 40 agree for any threshold
+  from 100 to 300; 36 of 40 at 607 (misses three pears with 303 to 441 stray voxels that he saw as a bit
+  of noise). The two disagreements (pears 2 and 31, 365 and 58,766 stray voxels) he called odd or broken
+  shapes. The threshold was chosen after seeing these 40 calls.
+- An earlier level based on the largest piece instead of the total missed pear 24 (441 voxels in small
+  pieces); the total is used.
+- A faint-noise check (voxels above 0.02 outside the fruit grown by 2 voxels) found nothing in the
+  pears called clean, and nothing in 20 random real pears: the 0.1 threshold misses no faint noise.
+
+**Result.** 1,856 of 6,000 generated pears (31 %) are `noisy`.
+
+**Shape is not a criterion** (Ruben): oddly shaped or deformed generated pears are kept and not labelled.
+
+**Med3D input.** Everything outside the fruit mask is set to 0 before Med3D (rule of 2 November 2026,
+`pearlatent.med3d_features`), so the frame does not reach the Med3D features unless the mask itself picks
+the noise instead of the pear. The VAE encoder sees the whole volume, frame included.
