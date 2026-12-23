@@ -45,6 +45,9 @@ from scratch except the ResNet-18 baseline.
 - `CHARTER.md`: question, fixed decisions, evaluation rules
 - `HANDOFF.md`: current state and next steps
 - `docs/facts.md`: data, latent, pipeline, statistics, machines, commands ("CLAUDE.md section N" elsewhere = section N there)
-- `docs/log.md`: decisions, open questions, history
+- `docs/claims.md`: what the thesis can say, with evidence for and against; `docs/results.md`: every result with its run;
+  `docs/decisions.md`: every decision with its reason (new ones only here)
+- `thesis/`: the text in LaTeX, one file per chapter (not in git)
+- `docs/log.md`: open questions, history
 - `docs/methods_*.md`: method records and results
 - Skills: `thesis-notebook` before touching `notebooks/`, `workstation-run` before a GPU job

@@ -356,6 +356,8 @@ Closed on 23 Dec (Ruben: only questions that block the work go to Hugo), full te
 
 ## Decided
 
+Up to 23 December 2026. New decisions go only in `docs/decisions.md`, which also lists these in short form.
+
 - 23 Dec (Ruben): grade 1 is described as "separates from healthy fruit only weakly (AUC 0.66), too weakly to
   detect reliably", not as "not separable"; grades are a reference only (`docs/methods_plsda.md` section 26).
 - 23 Dec (Ruben): only what blocks the work goes to Hugo: question 75 stays; 21 and 63 become limits stated in

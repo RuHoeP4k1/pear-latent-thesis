@@ -411,7 +411,7 @@ boxes as before; `--amp` throughout. Smoke test first (fold 1, 3 epochs, all fou
 passed, 12 to 25 s per epoch. The earlier runs on 315 fruit (sections 11a to 11d) are superseded
 as results; their reasoning stands.
 
-| Run folder (`results/` on the lab workstation) | Settings | Fold 1 | 2 | 3 | 4 | Pooled AUC |
+| Run folder (`results/`) | Settings | Fold 1 | 2 | 3 | 4 | Pooled AUC |
 |---|---|---|---|---|---|---|
 | `20261214T164832Z_resnet18_binary23_bn_aug` | second recipe, seed 369 | 0.953 | 0.944 | 0.976 | 0.980 | 0.959 |
 | `20261214T182543Z_resnet18_binary23_bn_aug_seed370` | second recipe, seed 370 | 0.921 | 0.952 | 0.984 | 0.979 | 0.958 |
@@ -458,8 +458,8 @@ same for every model). Called non-consumable, of grade 0 / 1 / 2 / 3:
 
 The Youden cut-off picks a different balance per run, so rank by AUC, not by these tables. The
 misses are in grade 2 (8 to 12 of 48 called consumable). Printed on the lab workstation from
-`oof_predictions.parquet` with `pearlatent.plsda.youden_cutoff`; the run folders are not yet on
-the Mac.
+`oof_predictions.parquet` with `pearlatent.plsda.youden_cutoff`; the run folders are
+on the Mac too (seen 23 December 2026).
 
 ## 12. Limits and open points
 

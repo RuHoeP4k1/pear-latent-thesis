@@ -25,7 +25,8 @@ session-start hook prints the whole file.
 3. Update the "Unverified assumptions in code" table in `docs/log.md`: add any new `# UNVERIFIED:`
    markers (search the code for them), remove ones that were verified.
 4. Add a session log entry at the top of "Session log" in `docs/log.md`: three to six lines,
-   decisions first. Decisions also go under "Decided" there.
+   decisions first. Decisions go in `docs/decisions.md` (date, reason, what it replaced), results whose
+   output was read in `docs/results.md`, and a changed claim in `docs/claims.md`.
 5. Private details (student number, workstation access, meeting briefs) go to `private/`, never
    into a tracked file: the repository is public.
 6. Methods record: a method rule fixed or changed in this session (definition, bins, averaging, correction, model

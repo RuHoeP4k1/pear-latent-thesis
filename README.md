@@ -29,7 +29,11 @@ results/          per-run outputs with run.json, ignored by git
 reports/figures/  figures that go into the thesis (committed)
 docs/facts.md     data, latent, pipeline, statistics, machines, commands
 docs/workflow.md  machines, setup, GPU, remote marimo
-docs/log.md       session log, decisions, full open questions (moved from HANDOFF.md)
+docs/claims.md    what the thesis can say, with evidence for and against
+docs/results.md   every result with its interval, run, commit and check
+docs/decisions.md every decision with its date and reason
+docs/log.md       session log, full open questions, decisions up to 23 December 2026
+thesis/           LaTeX text, one file per chapter, ignored by git
 CLAUDE.md         rulebook for Claude Code
 HANDOFF.md        current state and next steps, updated each session (under 6 KB)
 .claude/          hooks, skills and commands for Claude Code

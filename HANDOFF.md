@@ -6,6 +6,13 @@ unverified assumptions are in `docs/log.md`. Private details: `private/` (not in
 
 ## Current state
 
+**Session of 23 December 2026 (Mac): set up for the final phase**
+- One place each: `docs/claims.md` (was the audit), `docs/results.md`, `docs/decisions.md`; `thesis/` (LaTeX, not in
+  git: copy it to OneDrive or Overleaf). Final numbers checked against the saved outputs.
+- `open_fruit` leaves out Hugo's 528 training fruit; the PCA of notebook 32 changed, look at it again.
+- Tests of the box splits, the 528 and the sealed fruit: `tests/test_thesis_validity.py`. Reviewers in
+  `.claude/agents/`, run only when Ruben asks.
+
 **Session of 18–19 December 2026 (Mac): Hugo's generated pears, paused**
 - Downloaded Hugo's 6,000 generated pears from ManGO (`scripts/download_mango.py`, key `synthetic_dir`
   in `config/local.toml`): uint16 128³, the same format as the real volumes.
@@ -13,9 +20,7 @@ unverified assumptions are in `docs/log.md`. Private details: `private/` (not in
   (`derived/synthetic/20261218T163708Z_check_med3d`), latents with `best.pth`
   (`derived/latents/hugo_vae/20261218T174511Z_synthetic`), Med3D of the 360° wedge edits
   (`derived/synthetic/20261218T213831Z_wedge_med3d`).
-- Decided (Ruben): noise outside the fruit is the problem, shape is not a criterion; no exclusion,
-  only a flag `noisy` (> 300 stray voxels; 1,856 of 6,000), because generated pears are only
-  projected and scored, never used for fitting (`docs/outlier_rule.md` section 13, blind check 38/40).
+- No exclusion, only a flag `noisy` (1,856 of 6,000; `docs/outlier_rule.md` section 13).
 - Notebook 31 (viewer) and notebook 32 (PCA fitted on real pears; generated, decoded real and the
   360° edits along the pattern and along w projected in; latent and Med3D). Ruben has not read 32 yet.
 - Paused by Ruben until he has sat down with Hugo about the generated pears.
@@ -25,15 +30,14 @@ unverified assumptions are in `docs/log.md`. Private details: `private/` (not in
    share (31 %, question 75). Until then no new analysis on them. Afterwards, the remaining steps of
    the plan (`docs/methods_counterfactuals.md` section 17): scores and histograms, precision and
    recall (Kynkäänniemi 2019, k = 3), FID with Med3D; record them in section 17.
-2. [ ] **ResNet row** (needs the campus network for H:): copy the six run folders of `docs/methods_resnet.md`
-   section 11e from H: to `results/` (H: path in `private/workstation.md`).
-   Then: add them to `pearlatent.runs`, the ResNet row in notebook 29, the paired comparison with
+2. [ ] **ResNet row**: the six run folders of `docs/methods_resnet.md` section 11e are in `results/` on the Mac.
+   Add them to `pearlatent.runs`, the ResNet row in notebook 29, the paired comparison with
    PLS-DA (bootstrap over boxes, split by cause). Decide with Ruben how the sealed-test ResNet is made
    (question 74; Claude's proposal: average the 4 fold networks of seed 369, a protocol change still
    allowed because no sealed prediction exists).
 3. [ ] **Sealed test**: after the ResNet row, Ruben says go:
    `uv run python -m pearlatent.sealed_test --sealed --go` (runs once; refuses a second run).
-4. [ ] Optional: two checks on the 2425 cut-off shift (audit section 6); evenly spaced percentiles as
+4. [ ] Optional: two checks on the 2425 cut-off shift (`docs/claims.md`, C10); evenly spaced percentiles as
    a sensitivity row for the 7b distance; the yardstick line in the 7b plot of notebook 27.
 
 **State:** 305 open 2526 fruit since the second cut check (`docs/outlier_rule.md`, section 11). Final
