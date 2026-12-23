@@ -12,7 +12,8 @@ unverified assumptions are in `docs/log.md`. Private details: `private/` (not in
 - `open_fruit` leaves out Hugo's 528 training fruit; the PCA of notebook 32 changed, and it has parallel
   coordinates now: look at it again.
 - Ten finished notebooks in `notebooks/archive/`. New: 33 (stretch and size, 305 fruit), 29 has the ResNet-18
-  and the paired comparison (R57). Found: Med3D follows the stretch at 4 LVs (R56), for Ruben to decide.
+  and the paired comparison (R57). Med3D follows the stretch at 4 LVs (R56); with EPO the AUC is 0.960
+  (R59). The sealed test protocol is unchanged.
 - Tests of the box splits, the 528 and the sealed fruit: `tests/test_thesis_validity.py`. Reviewers in
   `.claude/agents/`, run only when Ruben asks.
 
@@ -33,9 +34,9 @@ unverified assumptions are in `docs/log.md`. Private details: `private/` (not in
    share (31 %, question 75). Until then no new analysis on them. Afterwards, the remaining steps of
    the plan (`docs/methods_counterfactuals.md` section 17): scores and histograms, precision and
    recall (Kynkäänniemi 2019, k = 3), FID with Med3D; record them in section 17.
-2. [ ] **Sealed-test ResNet**: the comparison on open boxes is done (notebook 29). Ruben confirms the recipe
-   and seed (question 74: second recipe, seed 369) and one network (decided) or the average of the 4 fold
-   networks (Claude's earlier proposal). Then write the final fit (not in the code) and run it on the lab workstation.
+2. [ ] **Sealed-test ResNet**: code written and rehearsed (`docs/methods_resnet.md` section 13). Ruben confirms one
+   network, second recipe, seed 369 (question 74). Push, then on the lab workstation `uv run python -m
+   pearlatent.resnet_final --smoke`, then without `--smoke`; copy the `*_resnet18_final` folder to `results/` on the Mac.
 3. [ ] **Sealed test**: after the ResNet row, Ruben says go:
    `uv run python -m pearlatent.sealed_test --sealed --go` (runs once; refuses a second run).
 4. [ ] Optional: two checks on the 2425 cut-off shift (`docs/claims.md`, C10); evenly spaced percentiles as

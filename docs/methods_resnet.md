@@ -472,8 +472,23 @@ on the Mac too (seen 23 December 2026).
 - Sealed test boxes F, J, M (Ruben, 28 November 2026): one network, trained on the 12 open
   boxes, with 2 of them as validation boxes for early stopping (drawn with seed 369, as in the
   folds), predicts the test boxes once. Not the mean of the 4 fold networks. Same rule as the
-  PLS-DA rows (one fit on all 12 boxes). Not yet in the code; written before the test.
+  PLS-DA rows (one fit on all 12 boxes). In the code since 23 December 2026 (section 13).
 - Ordinal step scale (probability or log-odds): question 67.
+
+## 13. The network of the sealed test (code of 23 December 2026, not trained yet)
+
+`pearlatent.resnet_final`. Settings are read from the run of the second recipe with seed 369 (section 11e). Seed 369 gives
+validation boxes K and L (51 fruit, 12 not consumable); the other 10 boxes train (254 fruit, 110 not
+consumable). **Limit:** 12 bad fruit is few to choose the epoch on. The boxes are not redrawn for that reason.
+
+Trained on the lab workstation, on open fruit only. The sealed fruit are predicted on the Mac by
+`pearlatent.sealed_test`, which stops before it reads anything sealed when the network is missing.
+
+Cut-off: Youden on the out-of-fold probabilities of the cross-validation run (0.532). Those networks trained on 7 boxes, this
+one on 10, so the cut-off may fit it less well; the AUC does not depend on it.
+
+Rehearsal on open boxes A, B and I (`20261223T105236Z_sealed_test_rehearsal`): the saved network of fold 1 gives the
+same probabilities on the Mac as on the lab workstation (largest difference 2.6e-6).
 
 ## Decision log
 

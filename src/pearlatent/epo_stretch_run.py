@@ -16,10 +16,16 @@ AUC with and without, the paired difference, and the healthy-fruit partial corre
 the stretch factor, real volume and stalk length, before and after.
 
     uv run python -m pearlatent.epo_stretch_run
+
+`--rows med3d` (Ruben, 23 December 2026): the same for Med3D at its 4 LVs, as a check, not a row of the
+sealed test. Its channels are centred and scaled, as without EPO. The direction is removed before the
+scaling; after that no channel changes with the stretch any more (straight line, at equal real volume, healthy
+training fruit), and scaling a channel afterwards does not bring it back.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 
 import numpy as np
@@ -31,6 +37,7 @@ LATENT_ROWS = ("hugo_vae", "hugo_vae_hr", "hugo_vae_hr_sd")
 # Kept on the curves of the new fruit list (305 fruit, Ruben, 14 December 2026).
 # None = the LVs chosen for the row without EPO (the first runs of 27 November).
 FINAL_N_LV = {"hugo_vae": 3, "hugo_vae_hr": 2, "hugo_vae_hr_sd": 2}
+SCALED_ROWS = ("med3d",)
 
 
 def model_fruit(cfg) -> pl.DataFrame:
@@ -79,8 +86,8 @@ def healthy_links(table: pl.DataFrame) -> dict:
     }
 
 
-def main() -> None:
-    """Cross-validate the three latent rows with stretch EPO and save one run per row."""
+def main(argv: list[str] | None = None) -> None:
+    """Cross-validate the rows (default: the three latent rows) with stretch EPO, one run per row."""
     from pearlatent.config import load_config
     from pearlatent.feature_sets import load_features
     from pearlatent.nuisance import box_bootstrap
@@ -96,6 +103,14 @@ def main() -> None:
     )
     from pearlatent.runs import PLSDA_BINARY23_RUN_DIRS, new_run_dir, write_run_record
 
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--rows",
+        nargs="+",
+        choices=(*LATENT_ROWS, *SCALED_ROWS),
+        default=list(LATENT_ROWS),
+    )
+    args = parser.parse_args(argv)
     cfg = load_config()
     results = cfg.path("results_dir")
     fruit = model_fruit(cfg)
@@ -110,7 +125,8 @@ def main() -> None:
         fruit["body_volume_cm3"].to_numpy(),
     )
 
-    for row in LATENT_ROWS:
+    for row in args.rows:
+        scale = row in SCALED_ROWS
         base_dir = results / PLSDA_BINARY23_RUN_DIRS[row]
         base_n_lv = json.loads((base_dir / "scores.json").read_text())["n_lv"]
         n_lv = FINAL_N_LV.get(row) or base_n_lv
@@ -125,7 +141,7 @@ def main() -> None:
             y,
             boxes,
             folds,
-            scale=False,
+            scale=scale,
             max_components=n_components,
             epo_stretch=epo_stretch,
         )
@@ -180,10 +196,12 @@ def main() -> None:
                 "base_run": PLSDA_BINARY23_RUN_DIRS[row],
                 "n_fruit": table.height,
                 "n_lv": n_lv,
-                "n_lv_rule": "Ruben, elbow of the RMSECV curve with EPO; confirmed 14 December 2026",
+                "n_lv_rule": "Ruben, elbow of the RMSECV curve with EPO; confirmed 14 December 2026"
+                if row in FINAL_N_LV
+                else "the LVs of the row without EPO",
                 "base_n_lv": base_n_lv,
                 "epo": "stretch direction at equal real volume, healthy training fruit, per fold",
-                "scale": False,
+                "scale": scale,
                 "cutoff": CUTOFF,
                 "cutoff_youden": cutoff,
                 "folds": "derived/outer_folds_20/outer_folds.csv",

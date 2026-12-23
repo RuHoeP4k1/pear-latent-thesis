@@ -12,9 +12,9 @@ CV = `docs/cv_explained.md`; SEAL = `docs/sealed_test_protocol.md`; BOX = `docs/
 
 | Subject | What conflicts | Settled by |
 |---|---|---|
-| ResNet-18 in the sealed test | Decided 28 November and approved 18 December: one network on the 12 open boxes, 2 of them for early stopping. `HANDOFF.md` carries Claude's proposal to average the 4 fold networks (question 74). **The decision stands until Ruben changes it** | Ruben, before the sealed test |
+| ResNet-18 in the sealed test | Decided 28 November and approved 18 December: one network on the 12 open boxes, 2 of them for early stopping. `HANDOFF.md` carries Claude's proposal to average the 4 fold networks (question 74). **The decision stands until Ruben changes it.** On 23 December Ruben remembered it as the 4 networks, which need no new training. The code for the one network is written (`pearlatent.resnet_final`: second recipe, seed 369) | Ruben, before the sealed test |
 | Random encoder | `CHARTER.md` says dropped (Hugo, 29 October), but it is a control row in the final results and carries a claim (C03). When it came back: UNKNOWN. Ruben, 23 December, not sure: without it nothing shows that training the encoder helps, though that is fairly obvious | Ruben: a charter amendment, or drop the claim |
-| Med3D and the stretch | The reason for EPO on the latent rows only was that the other rows do not follow the stretch (27 November). At the 4 LVs chosen on 14 December Med3D does follow it (R56) | Ruben, before the sealed test |
+| Med3D and the stretch | *Checked 23 December (R59): with EPO the AUC is 0.960 against 0.968 and the tie with the latent stays. Claude proposes to leave the sealed test protocol as it is and to state this as a limit.* The reason for EPO on the latent rows only was that the other rows do not follow the stretch (27 November). At the 4 LVs chosen on 14 December Med3D does follow it (R56) | Ruben, before the sealed test |
 
 ## Question and scope
 

@@ -249,7 +249,11 @@ def _():
     The difference is the number of LVs, not the fruit: on these 305 fruit the link is −0.42 at the chosen
     4 LVs and −0.15 (−0.32 to +0.07) at the earlier 7 LVs, with nearly the same AUC (0.968 and 0.965; scratch
     check of 23 December 2026, no saved run). The reason given on 27 November for EPO on the latent rows only, that the
-    other rows do not follow the stretch, no longer holds for Med3D. Ruben decides what to do with it.
+    other rows do not follow the stretch, no longer holds for Med3D.
+
+    **Checked with EPO on Med3D** (23 December 2026, 4 LVs, `docs/results.md` R59): the link goes to −0.10 (−0.26 to
+    +0.11) and the AUC from 0.968 to 0.960 (difference −0.008, −0.021 to +0.004). So Med3D does not need the stretch
+    to score well.
     """)
     return
 

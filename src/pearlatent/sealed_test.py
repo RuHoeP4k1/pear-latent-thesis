@@ -25,9 +25,14 @@ never pooled:
   cut check (66). No threshold: the 2425 cut-off is already known not to transfer
   (`docs/methods_plsda.md`, section 24), so only the AUC (the ranking) is read there.
 The labels of the sealed fruit are read only inside this mode. It refuses to run without `--go`
-(Ruben says go), with an incomplete cut list, or when a sealed test run exists already (the protocol
-allows one run; after an error, remove the failed run folder and write the reason down). The
-ResNet-18 row is added separately.
+(Ruben says go), with an incomplete cut list, without the trained ResNet-18, or when a sealed test run
+exists already (the protocol allows one run; after an error, remove the failed run folder and write the
+reason down).
+
+**ResNet-18** (`pearlatent.resnet_final`): not fitted here; the real test loads the one network trained on the
+open boxes. The rehearsal loads the network of fold 1 of the cross-validation run, which held out the same three
+boxes, so its probabilities must equal the saved out-of-fold ones up to the difference between the GPU
+and this CPU.
 
     uv run python -m pearlatent.sealed_test              # rehearsal
     uv run python -m pearlatent.sealed_test --sealed --go
@@ -43,6 +48,8 @@ import polars as pl
 from sklearn.cross_decomposition import PLSRegression
 from sklearn.metrics import roc_auc_score
 
+from pearlatent.resnet_final import CV_RUN, ROW, final_run, predict, resnet_cutoff
+
 # Protocol section 2: row -> (LVs, scaled, EPO on the stretch factor). Primary row first.
 FINAL_ROWS = {
     "hugo_vae_hr_sd": (2, False, True),
@@ -56,6 +63,9 @@ AUC_THRESHOLD = (
     0.92  # protocol section 3: at or above, consistent with cross-validation
 )
 REHEARSAL_REPEAT, REHEARSAL_FOLD = 1, 1
+RESNET_TOLERANCE = (
+    1e-3  # probability, GPU against CPU; fixed before the first rehearsal
+)
 SEALED_FEATURES_RUN = "sealed/features/20261218T140907Z_sealed_features"
 CUT_DECISIONS = (
     "sealed/cut_check/cut_decisions.csv"  # its three boxes play the sealed boxes
@@ -256,11 +266,39 @@ def rehearsal(cfg) -> pl.DataFrame:
         print(f"{row}: {check_against_saved(cfg, row, fruit, is_test, score, x)}")
         scores[row] = score
         rows.append(report_row(row, score, test, frozen_cutoff(cfg, row)))
+    scores[ROW] = rehearse_resnet(cfg, test)
+    rows.append(report_row(ROW, scores[ROW], test, resnet_cutoff(cfg)))
     y = test["binary_23"].to_numpy()
     for item in rows:
         if item["row"] != PRIMARY:
             item.update(paired_difference(scores[PRIMARY], scores[item["row"]], y))
     return pl.DataFrame(rows, infer_schema_length=None)
+
+
+def rehearse_resnet(cfg, test: pl.DataFrame) -> np.ndarray:
+    """Probabilities of the fold 1 network for the rehearsal boxes; must equal the saved ones."""
+    from pearlatent.resnet_baseline import FOLD_REPEAT
+    from pearlatent.runs import RESNET_RUN_DIRS
+
+    if FOLD_REPEAT != REHEARSAL_REPEAT:
+        raise AssertionError("the ResNet-18 was trained on another partition")
+    run = cfg.path("results_dir") / RESNET_RUN_DIRS[CV_RUN]
+    score = predict(cfg, run / f"best_fold{REHEARSAL_FOLD}.pth", test)
+    saved = pl.read_parquet(run / "oof_predictions.parquet").filter(
+        pl.col("outer_fold") == REHEARSAL_FOLD
+    )
+    both = test.select("fruit_id").join(
+        saved, on="fruit_id", how="left", validate="1:1", maintain_order="left"
+    )
+    if both["probability"].null_count() or saved.height != test.height:
+        raise AssertionError(f"{ROW}: not the fruit of fold {REHEARSAL_FOLD}")
+    difference = float(np.abs(score - both["probability"].to_numpy()).max())
+    if difference > RESNET_TOLERANCE:
+        raise AssertionError(
+            f"{ROW}: rehearsal differs from the saved run by {difference:.2e}"
+        )
+    print(f"{ROW}: matches the saved run (max difference {difference:.1e})")
+    return score
 
 
 def epo_inputs(train: pl.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -337,6 +375,7 @@ def real_test(cfg) -> tuple[pl.DataFrame, pl.DataFrame]:
     from pearlatent.epo_stretch_run import model_fruit
     from pearlatent.feature_sets import load_features
 
+    resnet_run = final_run(cfg)  # first: without it nothing sealed is read
     train = model_fruit(cfg)
     sealed = sealed_fruit_with_labels(cfg)
     if set(train["fruit_id"]) & set(sealed["fruit_id"]):
@@ -365,6 +404,17 @@ def real_test(cfg) -> tuple[pl.DataFrame, pl.DataFrame]:
             epo_inputs(train) if epo else None,
         )
         scores = scores.with_columns(pl.Series(row, score))
+    stems = pl.read_parquet(
+        cfg.path("derived_dir") / SEALED_FEATURES_RUN / "manifest.parquet"
+    ).select("fruit_id", "file_stem")
+    volumes = scores.select("fruit_id", "season").join(
+        stems, on="fruit_id", how="left", validate="1:1", maintain_order="left"
+    )
+    scores = scores.with_columns(
+        pl.Series(ROW, predict(cfg, resnet_run / "best.pth", volumes))
+    )
+    cutoffs = {row: frozen_cutoff(cfg, row) for row in FINAL_ROWS}
+    cutoffs[ROW] = resnet_cutoff(cfg)
 
     parts = {
         "A: 2526 F, J, M, after cut check": (pl.col("season") == "2526")
@@ -390,10 +440,10 @@ def real_test(cfg) -> tuple[pl.DataFrame, pl.DataFrame]:
         if y.min() == y.max():
             print(f"{part}: only one class ({test.height} fruit), no AUC")
             continue
-        for row in FINAL_ROWS:
+        for row, cutoff in cutoffs.items():
             item = {
                 "part": part,
-                **report_row(row, test[row].to_numpy(), test, frozen_cutoff(cfg, row)),
+                **report_row(row, test[row].to_numpy(), test, cutoff),
             }
             if row != PRIMARY:
                 item.update(
@@ -469,6 +519,7 @@ def main(argv: list[str] | None = None) -> None:
             {
                 "what": "the sealed test (docs/sealed_test_protocol.md), one run",
                 "rows": {k: list(v) for k, v in FINAL_ROWS.items()},
+                "resnet18": final_run(cfg).name,
                 "sealed_features": SEALED_FEATURES_RUN,
                 "auc_threshold": AUC_THRESHOLD,
                 "bootstrap": {
@@ -500,6 +551,7 @@ def main(argv: list[str] | None = None) -> None:
             "what": "rehearsal of the sealed test on open boxes (protocol section 4, step 2)",
             "test_boxes": f"fold {REHEARSAL_FOLD} of repeat {REHEARSAL_REPEAT}",
             "rows": {k: list(v) for k, v in FINAL_ROWS.items()},
+            "resnet18": f"{CV_RUN}, network of fold {REHEARSAL_FOLD}",
             "auc_threshold": AUC_THRESHOLD,
             "bootstrap": {
                 "resamples": BOOTSTRAP_RESAMPLES,

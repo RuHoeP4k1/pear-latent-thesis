@@ -28,7 +28,8 @@ def _():
 
     **Outputs.** None (tables only).
 
-    **Status.** **In use.** 18 December 2026. The ResNet-18 row is added when it exists.
+    **Status.** **In use.** 18 December 2026. The rehearsal includes the ResNet-18 since 23 December
+    2026; the real test needs the network of `pearlatent.resnet_final`.
     """)
     return
 
