@@ -21,7 +21,7 @@ unverified assumptions are in `docs/log.md`. Private details: `private/` (not in
 - Paused by Ruben until he has sat down with Hugo about the generated pears.
 
 **Next, in order**
-1. [ ] **Talk with Hugo about his generated pears** (Ruben). Show notebooks 31 and 32 and the noisy
+1. [ ] **Talk with Hugo about his generated pears** (Ruben mails him, meeting planned for early January). Show notebooks 31 and 32 and the noisy
    share (31 %, question 75). Until then no new analysis on them. Afterwards, the remaining steps of
    the plan (`docs/methods_counterfactuals.md` section 17): scores and histograms, precision and
    recall (Kynkäänniemi 2019, k = 3), FID with Med3D; record them in section 17.
@@ -50,8 +50,7 @@ CPU (`uv sync --extra cpu`); Hugo's repository `../Synthetic_CT_pear` at 183112f
 ## Open questions
 
 Full text and history: `docs/log.md`, "Open questions". Still open (number: subject):
-- For Hugo: 21 (test or validation set for MAE 0.0022), 63 (voxel size of the 2526 originals),
-  72 (raise the representation-alignment note?), 75 (stray voxels in 31 % of the generated pears).
+- For Hugo: 75 (stray voxels in 31 % of the generated pears). 21, 63 and 72 closed on 23 December.
 - For Wouter Saeys: 60 (EPO on a measured stretch factor: accepted form?).
 - For Ruben: 11 (grades against visible voids), 14 (reference coordinates for the deviation map),
   15 (four-way arrays in Solo), 24 (fit on cells inside the fruit only?), 27 (test-set bootstrap

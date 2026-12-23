@@ -225,8 +225,6 @@ earlier references stay valid.
 
 11. Cavity-label issues: grades that disagree with visible voids (to back with the cavity
     cross-check, if built).
-21. The preprint reports MAE 0.0022 on the test set (section 3.1.1) and MAE 0.0025 on the
-    validation set (Table D.1), with the same SSIM and PSNR. Which numbers belong to which set?
 
 For Ruben, added 21 Oct:
 24. Fit PCA and PLS on all 32,768 cells or only on cells inside the fruit (body masks in
@@ -319,11 +317,6 @@ For Ruben (not Hugo), added 10 Oct:
 15. Whether Solo accepts a four-way array for N-way partial least squares. The documentation found
     does not say. Test with a small synthetic array (fruit × 8 × 8 × 8) before relying on it.
 
-For Hugo, added 27 Nov:
-63. Voxel size of the 2526 originals: the headers say 1 mm; the preprint gives 0.6267 mm (for
-    2425). Ruben says the same procedure was followed; a written confirmation from Hugo would
-    close the `# UNVERIFIED` in `pearlatent.real_size`. Only the mm values depend on it.
-
 For Ruben, added 27 Nov:
 65. On healthy fruit the latent and CT height-radius scores rise with real size (+0.30 to
     +0.39 after EPO). Either the model uses size, or larger grade 0 fruit hide browning that the
@@ -348,12 +341,27 @@ For Ruben, added 15 Dec (ResNet-18):
     the second recipe with seed 369 would follow the order fixed before the runs. Decide before
     the sealed test is opened.
 
-For Ruben, added 2 Dec:
+Closed on 23 Dec (Ruben: only questions that block the work go to Hugo), full text kept:
+
+21. The preprint reports MAE 0.0022 on the test set (section 3.1.1) and MAE 0.0025 on the
+    validation set (Table D.1), with the same SSIM and PSNR. Which numbers belong to which set?
+    Closed: stated as a limit in the thesis.
+63. Voxel size of the 2526 originals: the headers say 1 mm; the preprint gives 0.6267 mm (for
+    2425). Ruben says the same procedure was followed; a written confirmation from Hugo would
+    close the `# UNVERIFIED` in `pearlatent.real_size`. Only the mm values depend on it.
+    Closed: stated as an assumption in the thesis; the `# UNVERIFIED` in the code stays.
 72. Raise the representation-alignment note (`docs/NOTE_representation-alignment_2026-12-02.md`)
     with Hugo as an optional section after the sealed test, or drop it? (brief Q5)
+    Closed: dropped.
 
 ## Decided
 
+- 23 Dec (Ruben): grade 1 is described as "separates from healthy fruit only weakly (AUC 0.66), too weakly to
+  detect reliably", not as "not separable"; grades are a reference only (`docs/methods_plsda.md` section 26).
+- 23 Dec (Ruben): only what blocks the work goes to Hugo: question 75 stays; 21 and 63 become limits stated in
+  the thesis; 72 (representation alignment) dropped.
+- 23 Dec (Ruben): `CLAUDE.md` holds only what every session needs; its facts are in `docs/facts.md`. Editing an open
+  notebook is allowed. Originals: `docs/archive/instructions_2026-12-23/`.
 - 18 Dec (Ruben): Hugo's generated pears are not excluded for noise or shape; pears with more than
   300 stray voxels outside the fruit get the flag `noisy` and are coloured, not dropped. They are
   never used for fitting, only projected and scored (`docs/outlier_rule.md` section 13).
@@ -458,6 +466,12 @@ stricter than grouping by box, so the splits stay valid; only the name is loose.
 ## Session log
 
 Newest first. One entry per session, three to six lines.
+
+### 2026-12-23 — instruction files cleaned up
+- `CLAUDE.md` from 186 to 50 lines, facts to `docs/facts.md`, notebook procedures to `thesis-notebook`.
+- The data hook also blocks loading sealed fruit in a notebook (except notebook 04), and
+  `load_features` refuses `include_sealed=True` in a running notebook.
+- Three decisions under "Decided"; mail to Hugo on the generated pears drafted outside git.
 
 ### 2026-12-18/19 — Hugo's generated pears downloaded, flagged, encoded, projected
 - Decided (Ruben): no exclusion of generated pears; flag `noisy` at > 300 stray voxels (1,856 of

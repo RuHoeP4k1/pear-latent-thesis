@@ -125,7 +125,9 @@ with SD; the primary row). The deviation-from-healthy map with persistence summa
 14 December 2026 (Ruben): it was never started and concerns the grid, not the primary row.
 
 Models, each on the unfolded array: PLS-DA, cumulative-link models on the out-of-fold PLS-DA
-prediction (Ruben, 7 November 2026; before: on PLS scores)
+prediction (Ruben, 7 November 2026; before: on PLS scores). *Amendment, 23 December 2026 (Ruben): the
+grades are reported once, with three ordered binary PLS-DA models on the primary row
+(`docs/methods_plsda.md` section 26), as a reference only; the cumulative-link model is superseded.*
 (penalised logistic regression dropped 21 October 2026, Ruben: in p ≫ n data it does about what
 PLS-DA does). Number of PLS components: chosen by eye at the elbow of the mean RMSECV curve over the 20
 repeats (Ruben, 2 November 2026), then one fit on the 12 boxes (`docs/cv_explained.md`, section 4). Plus one extra model row after the core study: N-way partial least squares (Bro 1996) on

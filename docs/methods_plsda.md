@@ -388,6 +388,11 @@ over the body cells without their outer layer (6-neighbour erosion, one cell, ab
 outer layer straddles skin and air and varies in every fruit. Chosen by looking: CT SD over all
 body cells, grade 0 against 1 on cavity-free fruit, AUC 0.53; without 1, 2 or 3 layers 0.82.
 
+*Added 23 December 2026, from a scratch check of 7 December (Claude; no saved run, cavity-free fruit):*
+the 0.82 is mostly air around the seeds, not browned tissue. On the long sections the SD gives 0.79 (CT)
+and 0.78 (decoded). Without the air, grade 0 against 1: CT 0.61, decoded 0.53 (3D at 32³: 0.48 to 0.54);
+grade 0 against 2 and 3: CT 0.93, decoded 0.91.
+
 Example: a fruit whose interior cells are 0.84 everywhere except a patch of 0.78 has a larger
 interior SD than a fruit at 0.84 everywhere, even if its mean hardly moves.
 
@@ -1163,8 +1168,12 @@ fruit positive (and 11 of 141 grade 0).
 Right grade 68 %, within one grade 94 %, quadratic weighted kappa 0.834 (ordinal model of
 notebook 12 on the same row: 0.807). Calls out of order: 7 of 305 fruit.
 
-**Reading.** A model trained to find grade 1 does no better than one that was not: grade 1 is not
-separable from healthy fruit in the latent, not merely unread. The second weak step is 2 | 3 (26 of 48
+**Reading.** A model trained to find grade 1 does no better than one that was not. Grade 1 separates from
+healthy fruit only weakly (AUC 0.66), too weakly to detect reliably, even when a model is trained for it.
+*(Reworded 23 December 2026, Ruben; before: "grade 1 is not separable from healthy fruit in the latent,
+not merely unread". The interval 0.58 to 0.78 lies above 0.5.)* ResNet-18 run 2, trained on the grades,
+called no fruit grade 1 either, but that is weak evidence: its threshold gaps start at 0.86, and with two
+equal gaps below about 1.1 a middle grade is never called (`docs/methods_resnet.md` sections 11d and 11e). The second weak step is 2 | 3 (26 of 48
 grade 2 fruit assigned 3). This 4 × 4 table replaces notebook 12 as the grade table (supplement at
 most); notebook 12 stays as the record. Not extended to the other rows (Ruben: the grade question
 gets one section, no more).

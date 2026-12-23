@@ -27,6 +27,7 @@ data/             raw data, read-only, ignored by git
 derived/          rebuildable intermediates such as latents, ignored by git
 results/          per-run outputs with run.json, ignored by git
 reports/figures/  figures that go into the thesis (committed)
+docs/facts.md     data, latent, pipeline, statistics, machines, commands
 docs/workflow.md  machines, setup, GPU, remote marimo
 docs/log.md       session log, decisions, full open questions (moved from HANDOFF.md)
 CLAUDE.md         rulebook for Claude Code

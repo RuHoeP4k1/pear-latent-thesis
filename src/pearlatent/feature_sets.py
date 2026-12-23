@@ -37,6 +37,7 @@ Two control rows of the audit of 14 December 2026 (`pearlatent.audit_run`), same
 
 from __future__ import annotations
 
+import marimo as mo
 import numpy as np
 import polars as pl
 
@@ -79,9 +80,12 @@ def load_features(
     `tissue_features`, 512 for `med3d`).
 
     In: the config, the feature set name, the fruit wanted. Out: float32 rows. Raises when a
-    fruit is not in the feature set or when a sealed fruit is asked for without
-    `include_sealed`.
+    fruit is not in the feature set, when a sealed fruit is asked for without
+    `include_sealed`, or when `include_sealed` is used in a running notebook (sealed fruit are only
+    read by scripts).
     """
+    if include_sealed and mo.running_in_notebook():
+        raise RuntimeError("sealed fruit are never loaded in a notebook; use a script")
     if name == "tissue_features":
         return _load_tissue_features(cfg, fruit_ids, include_sealed)
     if name == "ct_128_hr_sd":

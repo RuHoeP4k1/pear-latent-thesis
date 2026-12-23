@@ -1,11 +1,11 @@
 ---
 name: workstation-run
-description: How to prepare, launch and collect long or GPU jobs on the MeBioS lab workstation (Windows, reached by Remote Desktop) — ResNet-18 baseline. Load before writing anything that will run on the workstation or when the user asks to run something on the GPU.
+description: How to prepare, launch and collect long or GPU jobs on the MeBioS lab workstation (Windows, reached by Remote Desktop), such as the ResNet-18 baseline and long decoding runs. Load before writing anything that will run on the workstation or when the user asks to run something on the GPU.
 ---
 
 # Running work on the lab workstation
 
-The lab workstation runs **Windows** (checked 9 December 2026; it was assumed to be Linux before).
+The lab workstation runs **Windows**.
 Ruben reaches it by Remote Desktop from the Windows App on the Mac (access details:
 `private/workstation.md`, not in git). There is no SSH and no tmux. Commands run in
 PowerShell inside the remote session. Ruben has no administrator rights there.
@@ -40,7 +40,7 @@ uv run python -m pearlatent.resnet_baseline 2>&1 | Tee-Object -FilePath resnet_r
 - Keep the PowerShell window open; closing it stops the job.
 - A Windows restart (updates) stops the job. `resnet_baseline` saves weights at the end of each
   fold and cannot resume mid-run. Whether automatic restarts or a limit on disconnected sessions
-  exist was asked to Hugo on 9 December 2026; check `docs/log.md` for the answer.
+  exist is not known, so check that the job is still running when you reconnect.
 - Data loading with `num_workers > 0` on Windows starts new Python processes (spawn) and needs
   the `if __name__ == "__main__":` guard; both ResNet scripts have it.
 

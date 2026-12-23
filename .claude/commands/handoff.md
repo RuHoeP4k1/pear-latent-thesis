@@ -28,7 +28,10 @@ session-start hook prints the whole file.
    decisions first. Decisions also go under "Decided" there.
 5. Private details (student number, workstation access, meeting briefs) go to `private/`, never
    into a tracked file: the repository is public.
-6. Plain literal language, no metaphors.
+6. Methods record: a method rule fixed or changed in this session (definition, bins, averaging, correction, model
+   decision) goes into the matching `docs/methods_*.md`, dated, with the old rule if it changed and a small
+   numeric example.
+7. Plain literal language, no metaphors.
 
 Then list uncommitted changes and propose a commit message. Do not commit or push unless Ruben
 says so. $ARGUMENTS

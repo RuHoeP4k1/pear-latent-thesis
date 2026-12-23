@@ -51,6 +51,13 @@ def test_sealed_fruit_refused_unless_asked(tmp_path):
     assert load_features(cfg, "ct_32", ["2526_F01"], include_sealed=True)[0, 0] == 2
 
 
+def test_sealed_fruit_refused_in_a_running_notebook(tmp_path, monkeypatch):
+    cfg = _fake_run(tmp_path)
+    monkeypatch.setattr("marimo.running_in_notebook", lambda: True)
+    with pytest.raises(RuntimeError, match="notebook"):
+        load_features(cfg, "ct_32", ["2526_F01"], include_sealed=True)
+
+
 def test_unknown_feature_set(tmp_path):
     with pytest.raises(ValueError, match="unknown"):
         load_features(_Config(tmp_path), "resnet", ["2526_A01"])
