@@ -41,7 +41,7 @@ def _():
     `manifest.parquet` (fruit_id, season, box, storage, file_stem, row), `features.parquet`
     (pooled features per fruit), `run.json`.
 
-    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. draft
+    **Status.** **Record only:** kept as the record of a finished step; not part of the current results.
     """)
     return
 

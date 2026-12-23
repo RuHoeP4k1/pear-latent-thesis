@@ -44,7 +44,7 @@ def _():
     box cross-validation, and Hugo's 61 usable 2425 validation fruit. **Outputs.**
     `derived/figures/26_*.png`.
 
-    **Status.** in use, 14 December 2026. Test boxes F, J, M not used.
+    **Status.** **In use.** 14 December 2026. Test boxes F, J, M not used.
 
     **Ruben is asked for something in sections 1, 2 and 3.**
     """)

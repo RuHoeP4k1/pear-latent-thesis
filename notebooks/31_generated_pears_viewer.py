@@ -30,7 +30,7 @@ def _():
 
     **Outputs.** None; viewing only.
 
-    **Status.** draft (18 December 2026).
+    **Status.** **In use** for the talk with Hugo. 18 December 2026.
 
     How to use it:
     1. **Random sample** first: pears drawn at random (not chosen by Claude), raw, no colouring. Count
@@ -191,7 +191,7 @@ def _(cut_x, cut_y, cut_z, mask, one_contrast, show_mask, stray, volume, volume_
         ("cross-section", volume[:, :, cut_z.value], mask[:, :, cut_z.value], "upper"),
     ]
     _fig, _axes = plt.subplots(1, 3, figsize=(14, 5))
-    for _ax, (_title, _img, _m, _origin) in zip(_axes, _cuts):
+    for _ax, (_title, _img, _m, _origin) in zip(_axes, _cuts, strict=True):
         _ax.imshow(_img, cmap="gray", origin=_origin, vmin=0, vmax=_vmax)
         if show_mask.value:
             _ax.contour(_m.astype(float), levels=[0.5], colors="red", linewidths=0.8, origin=_origin)

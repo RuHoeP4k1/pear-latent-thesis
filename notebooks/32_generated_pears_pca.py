@@ -40,7 +40,8 @@ def _():
 
     **Outputs.** None (figures in the notebook).
 
-    **Status.** draft (18 December 2026).
+    **Status.** **In use** for the talk with Hugo. 18 December 2026; not yet read by Ruben, and the PCA
+    changed on 23 December (without Hugo's training fruit).
 
     **How it is made.** PCA fitted on the real pears only, centred, not scaled (as every other
     analysis in this thesis). The generated and decoded pears are projected into that PCA; they do
@@ -221,7 +222,9 @@ def _(decoded, edited, generated, pc_x, pc_y, projections, real, space):
     _ax.set_title("(a) real pears by season")
     # (b) real pears by defective grade
     _ax = _axes[0, 1]
-    for _grade, _c in zip(range(4), ["#bbbbbb", "#f2c14e", "#e07a1f", "#8b0000"]):
+    for _grade, _c in zip(
+        range(4), ["#bbbbbb", "#f2c14e", "#e07a1f", "#8b0000"], strict=True
+    ):
         _m = (real["defective"] == _grade).to_numpy()
         _ax.scatter(
             _real[_m, _i],
@@ -289,7 +292,7 @@ def _(decoded, edited, generated, pc_x, pc_y, projections, real, space):
             )
             _k = _rows["k"].to_numpy()
             _d = np.array([_decoded_row[f] for f in _rows["fruit_id"]])
-            for _a_row, _b_row in zip(_d, _k):
+            for _a_row, _b_row in zip(_d, _k, strict=True):
                 _ax.plot(
                     [_decoded[_a_row, _i], _edited[_b_row, _i]],
                     [_decoded[_a_row, _j], _edited[_b_row, _j]],

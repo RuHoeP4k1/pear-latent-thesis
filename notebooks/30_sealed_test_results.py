@@ -28,7 +28,7 @@ def _():
 
     **Outputs.** None (tables only).
 
-    **Status.** in use, 18 December 2026. The ResNet-18 row is added when it exists.
+    **Status.** **In use.** 18 December 2026. The ResNet-18 row is added when it exists.
     """)
     return
 

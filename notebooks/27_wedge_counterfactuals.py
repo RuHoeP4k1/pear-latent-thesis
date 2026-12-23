@@ -80,8 +80,9 @@ def _():
     **Outputs.** `derived/figures/27_<run>_*.png`; in the run folder `compare_plausibility.parquet` and
     `compare_body.parquet` (section 7, made by a button).
 
-    **Status.** **In use.** 16 December 2026: full set of 188 pears decoded and scored; sections 1 to 7 not yet read
-    by Ruben. Nothing in here is a result until it has been read and written into the methods.
+    **Status.** **In use.** 16 December 2026: full set of 188 pears decoded and scored. Section 7 was read
+    with Ruben on 18 December and is written up in the methods, section 18. The other sections are not a
+    result until they have been read and written there too.
 
     **How to read it.** Sections 1 and 2 say what was made; 3 checks that decoding alone does not
     decide; 4 lets you look at any pear; 5 and 6 ask whether the judges follow the edit;

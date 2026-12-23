@@ -28,12 +28,12 @@ def _():
 
     **Inputs.** The saved out-of-fold scores of the five PLS-DA rows on the 305 open fruit (mean of
     the 20 repeats, at the frozen LVs) and their frozen Youden cut-offs
-    (`pearlatent.main_comparison`). Nothing is refitted. The ResNet-18 row is added once its runs
-    are on the Mac.
+    (`pearlatent.main_comparison`). Nothing is refitted. The ResNet-18 row is still to be added
+    (its runs are in `results/`, `docs/methods_resnet.md` section 11e).
 
     **Outputs.** None (tables only).
 
-    **Status.** **In use.** draft, 18 December 2026.
+    **Status.** **In use.** 18 December 2026.
     """)
     return
 

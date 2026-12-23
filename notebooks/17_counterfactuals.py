@@ -53,7 +53,7 @@ def _():
     counts and numbers in the text can differ from the output. Final numbers:
     `docs/methods_plsda.md`, section 25.
 
-    **Status.** **Superseded by notebook 27:** kept as the record. draft, 9 November 2026.
+    **Status.** **Superseded by notebook 27:** kept as the record. Written 9 November 2026.
     """)
     return
 
@@ -449,7 +449,7 @@ def _(STEP_NAMES, cfg, cutoff_youden_epo, epo_steps, examples):
     score_figure, _axes = plt.subplots(
         2, 2, figsize=(10, 4.6), sharex=True, sharey=True
     )
-    for _ax, _fruit in zip(_axes.ravel(), _fruit_order):
+    for _ax, _fruit in zip(_axes.ravel(), _fruit_order, strict=True):
         for _y, _name in enumerate(STEP_NAMES):
             _match = epo_steps.filter(
                 (pl.col("fruit_id") == _fruit) & (pl.col("step_name") == _name)

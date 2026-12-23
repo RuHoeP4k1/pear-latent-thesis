@@ -37,9 +37,10 @@ def _():
     **Inputs.** `results/<ORDERED_RUN_DIR>/` (`predictions.npy`: target, repeat, fruit, LV;
     `curves.parquet`; `fruit.parquet`) and the saved primary run for comparison.
 
-    **Outputs.** None yet (figures once the LVs are chosen).
+    **Outputs.** None (figures and tables in the notebook).
 
-    **Status.** **In use.** draft, 18 December 2026. LVs to be chosen by Ruben in section 1.
+    **Status.** **In use.** 18 December 2026. LVs chosen by Ruben in section 1: 2, 2, 2. Results:
+    `docs/methods_plsda.md`, section 26.
     """)
     return
 
@@ -98,8 +99,8 @@ def _(curves):
 @app.cell(hide_code=True)
 def _():
     mo.md(r"""
-    Fill in the LVs of each model at the elbow of its curve. Section 2 appears when all three
-    are filled.
+    LVs per model, chosen by Ruben at the elbow of its curve (18 December 2026, before the results
+    were shown).
     """)
     return
 

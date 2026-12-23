@@ -54,7 +54,7 @@ def _():
     In script mode: `uv run python notebooks/14_plsda_other_targets.py -- --target severity_defective
     --representation hugo_vae --lv 3 --save yes`.
 
-    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. draft, 9 November 2026.
+    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. Written 9 November 2026.
     """)
     return
 

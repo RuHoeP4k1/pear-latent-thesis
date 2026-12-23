@@ -33,7 +33,7 @@ def _():
     per season, disagreements between derived and stored label columns, labelled fruit without a
     volume (17 expected in 2526) and volumes without a label.
 
-    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. draft
+    **Status.** **Record only:** kept as the record of a finished step; not part of the current results.
     """)
     return
 

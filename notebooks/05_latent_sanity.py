@@ -40,7 +40,7 @@ def _():
 
     **Outputs.** None. Figures only.
 
-    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. draft
+    **Status.** **Record only:** kept as the record of a finished step; not part of the current results.
     """)
     return
 
@@ -180,7 +180,7 @@ def _(latents):
         (sd_per_cell[middle, :, :].T, "Standard deviation, long section"),
         (sd_per_cell[:, :, middle], "Standard deviation, cross-section"),
     ]
-    for _ax, (_picture, _title) in zip(_axes.flat, _pictures):
+    for _ax, (_picture, _title) in zip(_axes.flat, _pictures, strict=True):
         # origin="lower" puts the calyx (low end of the axis) at the bottom.
         _image = _ax.imshow(_picture, origin="lower", cmap="viridis")
         _ax.set_title(_title)
@@ -607,9 +607,14 @@ def _(cfg, latents, mean_per_cell, middle, picked_row):
             _limit,
         ),
     ]
-    for _row_axes, (_long, _cross, _name, _cmap, _lim) in zip(_axes, _rows):
+    for _row_axes, (_long, _cross, _name, _cmap, _lim) in zip(
+        _axes, _rows, strict=True
+    ):
         for _ax, _picture, _view in zip(
-            _row_axes, [_long, _cross], ["long section", "cross-section"]
+            _row_axes,
+            [_long, _cross],
+            ["long section", "cross-section"],
+            strict=True,
         ):
             if _lim is None:
                 _image = _ax.imshow(_picture, origin="lower", cmap=_cmap)

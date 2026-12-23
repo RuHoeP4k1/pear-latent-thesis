@@ -55,7 +55,8 @@ def _():
     **Definitions** (fixed on 23 October 2026 before the numbers were computed): see the
     docstring of `pearlatent.step0` and `pearlatent.reconstruction`.
 
-    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. draft
+    **Status.** **In use.** Its reconstruction errors and contrast retention are R01 and R02 in
+    `docs/results.md`, computed again on 23 December 2026 on the 305 fruit.
     """)
     return
 
@@ -1009,6 +1010,7 @@ def _(cfg, example_volumes, gif_direction, save_gif, volume_choice):
             (_rec, "reconstruction", "gray", (0, 1)),
             (_rec - _ct, "residual", "RdBu_r", (-0.3, 0.3)),
         ],
+        strict=True,
     ):
         _images.append(
             (

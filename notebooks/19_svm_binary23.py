@@ -49,7 +49,7 @@ def _():
     counts and numbers in the text can differ from the output. Final numbers:
     `docs/methods_plsda.md`, section 25.
 
-    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. draft. One check row, not a new main line (`pearlatent.svm`, module docstring).
+    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. One check row, not a new main line (`pearlatent.svm`, module docstring).
 
     Reading guide: same 315 fruit, same 20 × 4-fold box partitions and same bootstrap seed as
     the PLS-DA rows. Only the 12 open boxes are used.

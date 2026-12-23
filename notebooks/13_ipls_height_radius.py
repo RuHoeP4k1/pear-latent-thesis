@@ -11,13 +11,15 @@ with app.setup(hide_code=True):
     import matplotlib.pyplot as plt
     import numpy as np
     import polars as pl
+    from sklearn.cross_decomposition import PLSRegression
+    from sklearn.metrics import roc_auc_score
 
     from pearlatent.config import load_config
     from pearlatent.feature_sets import load_features
-    from pearlatent.height_radius import RADIUS_METHOD
-    from pearlatent.nuisance import box_bootstrap, healthy_fruit_correlations
     from pearlatent.fruit_table import drop_faulty_volumes, open_fruit
+    from pearlatent.height_radius import RADIUS_METHOD
     from pearlatent.ipls import forward_ipls, interval_rmsecv
+    from pearlatent.nuisance import box_bootstrap, healthy_fruit_correlations
     from pearlatent.plsda import (
         CUTOFF,
         box_bootstrap_auc,
@@ -32,8 +34,6 @@ with app.setup(hide_code=True):
         new_run_dir,
         write_run_record,
     )
-    from sklearn.cross_decomposition import PLSRegression
-    from sklearn.metrics import roc_auc_score
     from pearlatent.step0 import N_LATENT_HEIGHT_BINS, N_LATENT_RADIUS_BINS, cell_bins
 
 
@@ -87,7 +87,7 @@ def _():
     counts and numbers in the text can differ from the output. Final numbers:
     `docs/methods_plsda.md`, section 25.
 
-    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. draft, 7 November 2026; section 3 added 22 November 2026.
+    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. Written 7 November 2026; section 3 added 22 November 2026.
     """)
     return
 
@@ -315,7 +315,9 @@ def _(fruit, row_choice, run_button):
     n_heights_choice = mo.ui.dropdown(
         options={
             f"{_k} (RMSECV {_r:.3f})": _k
-            for _k, _r in zip(height_path["step"], height_path["rmsecv"])
+            for _k, _r in zip(
+                height_path["step"], height_path["rmsecv"], strict=True
+            )
         },
         value=f"{_best} (RMSECV {height_path['rmsecv'][_best - 1]:.3f})",
         label="Step 1: number of height intervals (default: lowest point of the path)",
@@ -359,7 +361,7 @@ def _(fruit_ids, height_path, n_heights_choice, row_choice):
     n_rings_choice = mo.ui.dropdown(
         options={
             f"{_k} (RMSECV {_r:.3f})": _k
-            for _k, _r in zip(_path["step"], _path["rmsecv"])
+            for _k, _r in zip(_path["step"], _path["rmsecv"], strict=True)
         },
         value=f"{_best} (RMSECV {_path['rmsecv'][_best - 1]:.3f})",
         label="Step 2: number of rings (default: lowest point of the path)",

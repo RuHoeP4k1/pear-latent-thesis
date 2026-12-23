@@ -47,16 +47,14 @@ def _():
     variable (LV) that is 96 numbers instead of 32,768 for the grid, 28 instead of 160 for
     height × ring.
 
-    **Inputs.** The runs of `pearlatent.npls_run` (315 open 2526 fruit, 20 × 4-fold box
+    **Inputs.** The runs of `pearlatent.npls_run` (305 open 2526 fruit, 20 × 4-fold box
     cross-validation, centring only, with and without EPO on the stretch factor); the saved
     PLS-DA runs. **Outputs.** `derived/figures/25_*.png`.
 
-    **Fruit list (18 December 2026).** The text was written on the 315 open 2526 fruit; since the
-    second cut check of 14 December the code runs on 305 (`docs/outlier_rule.md`, section 11), so
-    counts and numbers in the text can differ from the output. Final numbers:
-    `docs/methods_plsda.md`, section 25.
+    **Fruit list.** Runs and figures are on the 305 fruit since 14 December (`docs/outlier_rule.md`,
+    section 11). The numbers of LVs were chosen on the curves of the 315 fruit and not looked at again.
 
-    **Status.** **In use.** draft, 6 December 2026. LVs chosen by Ruben the same day (section 2). Method and the
+    **Status.** **In use.** 6 December 2026. LVs chosen by Ruben the same day (section 2). Method and the
     check against MATLAB, Solo and TensorLy: `docs/methods_npls.md`. Test boxes not used.
     """)
     return
@@ -221,7 +219,7 @@ def _(CHOSEN_LV, npls_run, pls_run):
 @app.cell(hide_code=True)
 def _():
     mo.md(r"""
-    ## 4. The weight profiles (one fit on all 315 fruit, with EPO)
+    ## 4. The weight profiles (one fit on all 305 fruit, with EPO)
 
     Each LV is the product of the profiles in its row. A positive product means: a higher value
     there goes with non-consumable. The sign of each LV is carried by the first panel; in the

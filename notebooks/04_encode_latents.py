@@ -4,15 +4,15 @@ __generated_with = "0.25.1"
 app = marimo.App(width="medium", app_title="04 Encode latents")
 
 with app.setup:
+    import json
+    import time
+
     import marimo as mo
     import numpy as np
     import polars as pl
 
     from pearlatent.config import load_config
     from pearlatent.device import describe_device
-    import json
-    import time
-
     from pearlatent.encode_run import (
         CHUNK_SIZE,
         assemble,
@@ -68,7 +68,7 @@ def _():
     with radius one third of the widest body radius) are defined in `pearlatent.reconstruction`,
     fixed on 13 October 2026 before any reconstruction was seen. No labels are read.
 
-    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. draft. Tested on the laptop with `--encoder random_init --limit 2`
+    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. Tested on the laptop with `--encoder random_init --limit 2`
     (5 October 2026); reconstruction added 13 October 2026.
 
     Run on the laptop (plugged in):

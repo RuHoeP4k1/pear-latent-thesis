@@ -62,7 +62,7 @@ def _():
     counts and numbers in the text can differ from the output. Final numbers:
     `docs/methods_plsda.md`, section 25.
 
-    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. draft
+    **Status.** **Record only:** kept as the record of a finished step; not part of the current results.
     """)
     return
 
@@ -326,7 +326,7 @@ def _(fruit, is_2526, pc_scores, representation_name):
         ("stalk_length", "stalk length (voxels)"),
         ("body_voxels", "body voxels"),
     ]
-    for _ax, (_column, _label) in zip(_axes[:2], _continuous):
+    for _ax, (_column, _label) in zip(_axes[:2], _continuous, strict=True):
         _points = _ax.scatter(
             _x[is_2526],
             _y[is_2526],
@@ -338,7 +338,9 @@ def _(fruit, is_2526, pc_scores, representation_name):
         _ax.set_title(f"2526, coloured by {_label}")
     # Defective grade: one colour per grade, light to dark.
     _grade = fruit.filter(pl.Series(is_2526))["defective"].to_numpy()
-    for _g, _colour in zip(range(4), ["#c6dbef", "#6baed6", "#2171b5", "#08306b"]):
+    for _g, _colour in zip(
+        range(4), ["#c6dbef", "#6baed6", "#2171b5", "#08306b"], strict=True
+    ):
         _axes[2].scatter(
             _x[is_2526][_grade == _g],
             _y[is_2526][_grade == _g],

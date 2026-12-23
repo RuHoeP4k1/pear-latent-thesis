@@ -38,7 +38,7 @@ def _():
     14 December; on the 305 fruit after the second cut check the final numbers are in
     `docs/methods_plsda.md`, section 25.
 
-    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. draft, 21 November 2026, for Ruben to read and correct.
+    **Status.** **Record only:** kept as the record of a finished step; not part of the current results. Written 21 November 2026, for Ruben to read and correct.
     """)
     return
 
