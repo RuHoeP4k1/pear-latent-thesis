@@ -34,8 +34,8 @@ unverified assumptions are in `docs/log.md`. Private details: `private/` (not in
    share (31 %, question 75). Until then no new analysis on them. Afterwards, the remaining steps of
    the plan (`docs/methods_counterfactuals.md` section 17): scores and histograms, precision and
    recall (Kynkäänniemi 2019, k = 3), FID with Med3D; record them in section 17.
-2. [ ] **Sealed-test ResNet**: code written and rehearsed (`docs/methods_resnet.md` section 13). Ruben confirms one
-   network, second recipe, seed 369 (question 74). Push, then on the lab workstation `uv run python -m
+2. [ ] **Sealed-test ResNet**: code written and rehearsed (`docs/methods_resnet.md` section 13). One
+   network, second recipe, seed 369 (Ruben, 23 December). Waits for a workstation slot from Hugo; then there `uv run python -m
    pearlatent.resnet_final --smoke`, then without `--smoke`; copy the `*_resnet18_final` folder to `results/` on the Mac.
 3. [ ] **Sealed test**: after the ResNet row, Ruben says go:
    `uv run python -m pearlatent.sealed_test --sealed --go` (runs once; refuses a second run).
@@ -65,5 +65,4 @@ Full text and history: `docs/log.md`, "Open questions". Still open (number: subj
   47 (density-distribution residual row?), 53 (grade 0/1 and 2/3 label noise, wording), 55 (stalk in
   the counterfactual direction), 56 (I09, N17 neck cuts), 58 (spread of healthy SVM scores),
   61 (part of a counterfactual step lost), 65 (size on healthy fruit), 67 (ordinal step: probability or
-  log-odds), 69 (stretch check on the ResNet), 73 (report the corrected grade head as it is),
-  74 (sealed-test ResNet recipe; see Next 2).
+  log-odds), 69 (stretch check on the ResNet), 73 (report the corrected grade head as it is).

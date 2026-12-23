@@ -12,7 +12,6 @@ CV = `docs/cv_explained.md`; SEAL = `docs/sealed_test_protocol.md`; BOX = `docs/
 
 | Subject | What conflicts | Settled by |
 |---|---|---|
-| ResNet-18 in the sealed test | Decided 28 November and approved 18 December: one network on the 12 open boxes, 2 of them for early stopping. `HANDOFF.md` carries Claude's proposal to average the 4 fold networks (question 74). **The decision stands until Ruben changes it.** On 23 December Ruben remembered it as the 4 networks, which need no new training. The code for the one network is written (`pearlatent.resnet_final`: second recipe, seed 369) | Ruben, before the sealed test |
 | Random encoder | `CHARTER.md` says dropped (Hugo, 29 October), but it is a control row in the final results and carries a claim (C03). When it came back: UNKNOWN. Ruben, 23 December, not sure: without it nothing shows that training the encoder helps, though that is fairly obvious | Ruben: a charter amendment, or drop the claim |
 
 ## Question and scope
@@ -89,6 +88,7 @@ CV = `docs/cv_explained.md`; SEAL = `docs/sealed_test_protocol.md`; BOX = `docs/
 
 | Date | Decision | Reason | Replaced | Who | Source |
 |---|---|---|---|---|---|
+| 23 Dec | Sealed test: one new network on the 12 open boxes, second recipe, seed 369; boxes K and L for early stopping; cut-off 0.532 from cross-validation | one fit on the open boxes, as the PLS-DA rows; confirms 28 November and 18 December | proposal to average the 4 fold networks (question 74) | Ruben | RES s. 13 |
 | 14 Dec | Second recipe beside Hugo's defaults: recomputed averages and augmentation; seeds 369, 370, 371 | the first run overfitted and its loss jumped | | Ruben | RES s. 11b, 11e |
 | 14 Dec | Own learning rate for the grade thresholds | the old head could not call grade 1 or 2 | first grade head | Ruben | RES s. 11d |
 | 9 Dec | Mixed precision with a gradient scaler | float32 does not fit in 8 GB | float32 | Ruben | RES s. 6a |
