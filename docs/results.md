@@ -127,6 +127,7 @@ paired comparison (R57) uses the same partition for both. Record: `docs/methods_
 | ID | Result | Output | Checked |
 |---|---|---|---|
 | R47 | Healthy pears browned over 360°, Med3D flips: 99 of 136 along the pattern (73 %), 59 along w (43 %); difference 29 percentage points (21 to 36) | `scores.parquet` | yes |
+| R60 | R47 and R48 with **Med3D with EPO** as the judge (check, 23 December): healthy pears 74 of 140 along the pattern (53 %), 41 along w (29 %), difference 24 points (16 to 31); bad pears 19 of 24 against 17, 8 points (0 to 22). Same direction, fewer flips. Not done for the control (R53) and the narrower edits | scratch check on the saved Med3D features, not saved; without EPO it gives the saved scores exactly | yes |
 | R48 | Bad pears healed, Med3D flips: 25 of 32 (78 %) against 22 (69 %); 9 percentage points (2 to 20) | `scores.parquet` | yes |
 | R49 | Distance to real grade 3 pears after decoding: unedited 5.88, pattern 4.83, w 4.90; pattern minus w −0.07 (−0.13 to −0.01). In the latent: 3.99, 3.10, 3.09; +0.02 (−0.01 to +0.04) | `compare_plausibility.parquet` | yes |
 | R50 | The same distance for real grade 3 pears: latent 3.02, decoded 4.06 | output file UNKNOWN | docs only |
