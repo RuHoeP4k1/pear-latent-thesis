@@ -10,6 +10,9 @@ and intensity descriptors (`pearlatent.descriptors`, run `DESCRIPTORS_RUN_DIR`).
 
 Faulty volumes (`docs/outlier_rule.md`) are not dropped here: notebook 05 shows them, so it needs
 them in the table. `drop_faulty_volumes` drops them where a notebook wants them gone.
+
+Hugo's 528 encoder-training fruit are dropped by `open_fruit` unless asked for (charter rule 2;
+23 December 2026): notebook 32 had fitted a PCA on them, because every caller had to drop them itself.
 """
 
 from __future__ import annotations
@@ -79,11 +82,14 @@ def attach_labels(
     return out
 
 
-def open_fruit(cfg) -> pl.DataFrame:
+def open_fruit(cfg, include_hugo_training: bool = False) -> pl.DataFrame:
     """`attach_labels` on the current encoding and descriptors runs (`pearlatent.runs`).
 
-    In: the config. Out: one row per open fruit (940 on 28 October 2026), faulty volumes
-    included.
+    In: the config; `include_hugo_training` keeps the 528 fruit Hugo's encoder was trained
+    on, only for the comparison of reconstruction errors in Step 0 (charter rule 2). Out: one row
+    per open fruit (412: 346 of 2526 and 66 validation fruit of 2425; 940 with the training
+    fruit), faulty volumes included. `position` still is the row in `latents.npy`. Prints how
+    many fruit went in and came out.
     """
     from pearlatent.labels import load_labels
     from pearlatent.runs import DESCRIPTORS_RUN_DIR, ENCODING_RUN_DIR
@@ -91,7 +97,17 @@ def open_fruit(cfg) -> pl.DataFrame:
     derived = cfg.path("derived_dir")
     manifest = pl.read_parquet(derived / ENCODING_RUN_DIR / "manifest.parquet")
     descriptors = pl.read_parquet(derived / DESCRIPTORS_RUN_DIR / "descriptors.parquet")
-    return attach_labels(manifest, load_labels(cfg), descriptors)
+    fruit = attach_labels(manifest, load_labels(cfg), descriptors)
+    if include_hugo_training:
+        print(f"open_fruit: {fruit.height} fruit, Hugo's training fruit included")
+        return fruit
+    # ne_missing: the split is empty for 2526, and those fruit stay.
+    out = fruit.filter(pl.col("hugo_split").ne_missing("train"))
+    print(
+        f"open_fruit: {fruit.height} fruit in, {fruit.height - out.height} of Hugo's training"
+        f" fruit removed, {out.height} out"
+    )
+    return out
 
 
 def drop_faulty_volumes(fruit: pl.DataFrame, decisions_file: Path) -> pl.DataFrame:

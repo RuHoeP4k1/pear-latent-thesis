@@ -75,7 +75,8 @@ def _(cfg, descriptor_dir, run_dir):
     # is the row in the list of all 1,093 volumes, so it is NOT the place in latents.npy);
     # the grades, `defective`, the cause of the defect (charter rule 5) and the shape, stalk
     # and intensity descriptors. It stops if a fruit has no grade or no descriptors.
-    fruit = open_fruit(cfg)
+    # Hugo's 528 training fruit are kept here: this is the record of the first look, October 2026.
+    fruit = open_fruit(cfg, include_hugo_training=True)
     # The descriptors on their own, for the descriptor screen in section 9.
     descriptors = pl.read_parquet(descriptor_dir / "descriptors.parquet")
 

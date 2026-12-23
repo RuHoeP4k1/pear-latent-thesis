@@ -32,8 +32,9 @@ def _():
     our encoder and in Med3D features? Do the noisy ones (`docs/outlier_rule.md` section 13) stand
     apart? Pictures only; no numbers are drawn from them yet.
 
-    **Inputs.** Real pears: latents of `ENCODING_RUN` and the Med3D run (open fruit, faulty volumes
-    dropped). Generated pears: latents `derived/latents/hugo_vae/20261218T174511Z_synthetic`, Med3D
+    **Inputs.** Real pears: latents of `ENCODING_RUN` and the Med3D run (open fruit, without Hugo's
+    528 encoder-training fruit and without faulty volumes; the training fruit were in this PCA until
+    23 December 2026, against charter rule 2). Generated pears: latents `derived/latents/hugo_vae/20261218T174511Z_synthetic`, Med3D
     features and stray counts `derived/synthetic/20261218T163708Z_check_med3d`. Decoded real pears:
     the 188 `decoded` volumes of the wedge run (latent re-encoded from the decoded volume, `mu_back`).
 
@@ -61,13 +62,12 @@ def _():
 
 @app.cell
 def _(cfg, derived):
-    # Real pears: the open fruit of the analysis, faulty volumes dropped (docs/outlier_rule.md).
+    # Real pears: the open fruit of the analysis, without Hugo's encoder-training fruit (charter
+    # rule 2) and without faulty volumes (docs/outlier_rule.md).
     _all = open_fruit(cfg)
     real = drop_faulty_volumes(_all, derived / "volume_decisions.csv").with_columns(
         pl.when(pl.col("season") == "2526")
         .then(pl.lit("real 2526"))
-        .when(pl.col("hugo_split") == "train")
-        .then(pl.lit("real 2425, Hugo's training"))
         .otherwise(pl.lit("real 2425, Hugo's validation"))
         .alias("real_group")
     )
@@ -206,7 +206,6 @@ def _(decoded, edited, generated, pc_x, pc_y, projections, real, space):
     # (a) real pears by season and Hugo's split
     _ax = _axes[0, 0]
     for _g, _c in [
-        ("real 2425, Hugo's training", "tab:blue"),
         ("real 2425, Hugo's validation", "tab:cyan"),
         ("real 2526", "tab:red"),
     ]:

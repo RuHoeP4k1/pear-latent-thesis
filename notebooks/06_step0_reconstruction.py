@@ -85,8 +85,9 @@ def _(cfg, run_dir):
     reconstruction = pl.read_parquet(run_dir / "reconstruction.parquet")
     # Grades, `defective`, cause (charter rule 5) and descriptors of every open fruit
     # (`pearlatent.fruit_table.open_fruit`), without the manifest columns this notebook
-    # does not use.
-    _open = open_fruit(cfg).drop(
+    # does not use. With Hugo's training fruit: their reconstruction error is compared with that of
+    # unseen fruit, as a separate group (charter rule 2, the one permitted use).
+    _open = open_fruit(cfg, include_hugo_training=True).drop(
         "row", "file_stem", "hugo_training", "sealed", "decode"
     )
 
