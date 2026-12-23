@@ -13,7 +13,8 @@ CV = `docs/cv_explained.md`; SEAL = `docs/sealed_test_protocol.md`; BOX = `docs/
 | Subject | What conflicts | Settled by |
 |---|---|---|
 | ResNet-18 in the sealed test | Decided 28 November and approved 18 December: one network on the 12 open boxes, 2 of them for early stopping. `HANDOFF.md` carries Claude's proposal to average the 4 fold networks (question 74). **The decision stands until Ruben changes it** | Ruben, before the sealed test |
-| Random encoder | `CHARTER.md` says dropped (Hugo, 29 October), but it is a control row in the final results and carries a claim (C03). When and why it came back: UNKNOWN | Ruben: a charter amendment, or drop the claim |
+| Random encoder | `CHARTER.md` says dropped (Hugo, 29 October), but it is a control row in the final results and carries a claim (C03). When it came back: UNKNOWN. Ruben, 23 December, not sure: without it nothing shows that training the encoder helps, though that is fairly obvious | Ruben: a charter amendment, or drop the claim |
+| Med3D and the stretch | The reason for EPO on the latent rows only was that the other rows do not follow the stretch (27 November). At the 4 LVs chosen on 14 December Med3D does follow it (R56) | Ruben, before the sealed test |
 
 ## Question and scope
 
@@ -45,6 +46,13 @@ CV = `docs/cv_explained.md`; SEAL = `docs/sealed_test_protocol.md`; BOX = `docs/
 | 13 Oct | Hugo's 528 training fruit out of all analysis, except one Step 0 comparison; his 66 test fruit sealed; his 66 validation fruit usable | the encoder has seen the 528 | | Ruben | LOG, CH rule 2 |
 | 13 Oct | Rot fruit stay in | rot is hardly a problem in 2526 | | Hugo | CH rule 10 |
 
+## Notebooks and writing
+
+| Date | Decision | Reason | Replaced | Who | Source |
+|---|---|---|---|---|---|
+| 23 Dec | Notebooks 10, 11, 12, 14, 16, 17, 19, 20, 22, 24 go to `notebooks/archive/`; "notebook NN" keeps its number. Stretch and size: notebook 33, on 305 fruit | superseded or finished | | Ruben | this table |
+| 23 Dec | The thesis spends little text on what was not done or not chosen | keep the weight on what was done | | Ruben | this table |
+
 ## Validation and statistics
 
 | Date | Decision | Reason | Replaced | Who | Source |
@@ -52,9 +60,9 @@ CV = `docs/cv_explained.md`; SEAL = `docs/sealed_test_protocol.md`; BOX = `docs/
 | 18 Dec | Sealed test protocol approved: Youden as main cut-off, 0.92 is a threshold and not a pass mark, part B without criterion | fixed before the test; see the source per point | | Ruben | SEAL s. 6 |
 | 27 Nov | AUC within thirds of real size reported beside the AUC | real size goes with defects | | Ruben | LOG, PLS s. 22 |
 | 7 Nov | Box-mean and within-box split of the score dropped | repeats the within-box AUC; cannot separate a box effect from defect rate | check B | Ruben | CH rule 8 |
-| 2 Nov | LVs by eye at the elbow of the mean RMSECV curve | the elbow is where more LVs leave the error the same; why it replaced the test: UNKNOWN | van der Voet test (23 Oct) | Ruben | CV s. 4 |
+| 2 Nov | LVs by eye at the elbow of the mean RMSECV curve | the elbow is where more LVs leave the error the same; chosen by eye because it is convenient (Ruben, 23 December) | van der Voet test (23 Oct) | Ruben | CV s. 4 |
 | 2 Nov | Youden cut-off beside 0.5 | 0.5 found only 73 % of the bad fruit | 0.5 only | Ruben | CV s. 4 |
-| 21 Oct | Design A: 20 repeats of 4-fold box cross-validation, no inner split, one fit, test once. The slight optimism is stated | reason for leaving out the inner split: UNKNOWN | nested design (13 Oct) | Ruben | LOG, CV s. 4 |
+| 21 Oct | Design A: 20 repeats of 4-fold box cross-validation, no inner split, one fit, test once. The slight optimism is stated | no inner split: one cross-validation to choose the hyperparameters is simpler, and is how Ruben's courses teach it (Ruben, 23 December) | nested design (13 Oct) | Ruben | LOG, CV s. 4 |
 | 21 Oct | 20 repeats instead of 5 | 5 balanced partitions overlap strongly | 5 repeats | Ruben | BOX s. 6 |
 | 13 Oct | Test boxes drawn at random (seed 369) among sets within ±30 %: F, J, M | principle agreed with Hugo; why not the ranking variant: UNKNOWN | "best 20, draw among them" | Ruben | LOG, CH rule 3 |
 | 13 Oct | Intervals by bootstrap over whole boxes, paired for comparisons | fruit of one box are not independent | | Ruben | CV s. 6 and 7 |
@@ -71,7 +79,7 @@ CV = `docs/cv_explained.md`; SEAL = `docs/sealed_test_protocol.md`; BOX = `docs/
 | 27 Nov | Stretch removed with EPO on the measured stretch factor, latent rows only; real size stays | stretch is an artefact of the rescaling, size is biology; the other rows do not follow the stretch | EPO on healthy PC 1 | Ruben | LOG, PLS s. 23 |
 | 20 Nov | One SVM as a check, not a main row | a weighted sum of cells cannot form a spread | "SVM not added" (2 Nov) | Ruben | PLS s. 15 |
 | 20 Nov | Core-only rows dropped | no gain, link with size worse | | Ruben | PLS s. 16 |
-| 9 Nov | SD per height-radius bin added; later the primary row | found by looking, in a scratch run after the earlier rows had been seen. When and why it became primary: UNKNOWN | means only | Ruben | PLS s. 13 |
+| 9 Nov | SD per height-radius bin added; later the primary row | found by looking, in a scratch run after the earlier rows had been seen. Primary because it performed best and the first look at the data showed clear bands (Ruben, 23 December); the height-radius idea itself is older and comes from rotation invariance (7 November). When: UNKNOWN | means only | Ruben | PLS s. 13 |
 | 7 Nov | Height-radius bins as model rows | the maps showed the grades in a clear order; a ring mean does not depend on how the pear is turned | dropped on 10 Oct | Ruben | PLS s. 10 |
 | 2 Nov | Tissue features and Med3D as comparison rows | UNKNOWN | | Ruben | PLS s. 4 and 5 |
 | 26 Oct | Step 0 decodes `mu`, not `vae(x)` | `mu` is what the models use; `vae(x)` adds noise | | Ruben | LOG |

@@ -46,6 +46,10 @@ def _():
     fruit, the saved out-of-fold predictions of the two latent runs. The sealed test boxes are
     not loaded.
 
+    **Does not run to the end since 14 December 2026:** the example fruit are drawn again from the 305
+    fruit, and not every newly drawn fruit has saved steps, so section 5 stops with an IndexError. Current
+    version of this work: notebook 27.
+
     **Outputs.** `derived/figures/17_counterfactual_fruit.png`.
 
     **Fruit list (18 December 2026).** The text was written on the 315 open 2526 fruit; since the

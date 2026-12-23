@@ -19,7 +19,7 @@ Windows: `scripts\setup.ps1`.
 ## Layout
 
 ```
-notebooks/        marimo notebooks, one question each (NN_name.py)
+notebooks/        marimo notebooks, one question each (NN_name.py); finished ones in archive/, same number
 src/pearlatent/   shared code imported by notebooks (config, device, splits, labels, runs)
 tests/            pytest tests for src/pearlatent
 config/           local.example.toml (committed), local.toml (per machine, ignored)

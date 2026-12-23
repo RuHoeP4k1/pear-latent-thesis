@@ -9,6 +9,7 @@ with app.setup:
     import marimo as mo
     import matplotlib.pyplot as plt
     import numpy as np
+    import plotly.graph_objects as go
     import polars as pl
     from sklearn.decomposition import PCA
 
@@ -41,7 +42,7 @@ def _():
     **Outputs.** None (figures in the notebook).
 
     **Status.** **In use** for the talk with Hugo. 18 December 2026; not yet read by Ruben, and the PCA
-    changed on 23 December (without Hugo's training fruit).
+    changed on 23 December (without Hugo's training fruit); parallel coordinates added the same day.
 
     **How it is made.** PCA fitted on the real pears only, centred, not scaled (as every other
     analysis in this thesis). The generated and decoded pears are projected into that PCA; they do
@@ -336,6 +337,131 @@ def _():
     runs from the decoded unedited pear (black) to its edited version, along the pattern in (e)
     and along the weights w in (f); red healthy pears browned, blue bad pears healed.
     """)
+    return
+
+
+@app.cell(hide_code=True)
+def _():
+    mo.md(r"""
+    ## Parallel coordinates: many PCs at once
+
+    A 2D plot shows two PCs, so a group that stands apart on another PC stays hidden. Here each
+    vertical axis is one PC and each line is one pear. **Look for** axes where a group's lines leave
+    the range of the real pears. Drag along an axis to keep only the lines that pass there; drag an
+    axis name to move it.
+
+    Choose the PCs and the groups below; the space (latent or Med3D) is the choice at the top. The
+    generated pears shown are a random draw (seed 369), because 6,000 lines hide each other;
+    a group can still lie on top of another one, so switch groups off to see what is below. PCs are
+    in units of the real pears' standard deviation, so 0 is the mean real pear and ±3 is unusual for
+    a real pear.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _():
+    group_colours = {
+        "real, healthy (0, 1)": "#9a9a9a",
+        "real, bad (2, 3)": "#c0392b",
+        "generated, clean": "#2e8b57",
+        "generated, noisy": "#7d3c98",
+        "decoded real": "#111111",
+        "edited along the pattern, 360°": "#e08e0b",
+        "edited along w, 360°": "#2874a6",
+    }
+    shown_pcs = mo.ui.multiselect(
+        [f"PC{i}" for i in range(1, 11)],
+        value=[f"PC{i}" for i in range(1, 9)],
+        label="PCs",
+    )
+    shown_groups = mo.ui.multiselect(
+        list(group_colours), value=list(group_colours)[:3], label="Groups"
+    )
+    n_generated = mo.ui.slider(
+        50, 1500, step=50, value=100, label="Generated pears per group", show_value=True
+    )
+    mo.hstack([shown_pcs, shown_groups, n_generated], justify="start", wrap=True)
+    return group_colours, n_generated, shown_groups, shown_pcs
+
+
+@app.cell(hide_code=True)
+def _(
+    edited,
+    generated,
+    group_colours,
+    n_generated,
+    projections,
+    real,
+    shown_groups,
+    shown_pcs,
+    space,
+):
+    mo.stop(
+        not shown_pcs.value or not shown_groups.value,
+        mo.md("_Choose at least one PC and one group._"),
+    )
+    _, _real, _decoded, _gen, _edited = projections[space.value]
+    _bad = (real["defective"] >= 2).to_numpy()
+    _noisy = generated["noisy"].to_numpy()
+    _step = edited["step"].to_numpy()
+    _rng = np.random.default_rng(369)
+
+    def _draw(mask):
+        _rows = np.flatnonzero(mask)
+        return _rng.choice(_rows, min(n_generated.value, len(_rows)), replace=False)
+
+    _all = {
+        "real, healthy (0, 1)": _real[~_bad],
+        "real, bad (2, 3)": _real[_bad],
+        "generated, clean": _gen[_draw(~_noisy)],
+        "generated, noisy": _gen[_draw(_noisy)],
+        "decoded real": _decoded,
+        "edited along the pattern, 360°": _edited[_step == "wedge_360"],
+        "edited along w, 360°": _edited[_step == "normal_360"],
+    }
+    _names = [g for g in group_colours if g in shown_groups.value]
+    _values = np.concatenate([_all[g] for g in _names]) / _real.std(axis=0)
+    _code = np.concatenate([np.full(len(_all[g]), k) for k, g in enumerate(_names)])
+    print("lines: " + ", ".join(f"{g} {len(_all[g])}" for g in _names))
+    # One colour band per group.
+    _n = len(_names)
+    _scale = [
+        [_edge / _n, group_colours[g]]
+        for k, g in enumerate(_names)
+        for _edge in (k, k + 1)
+    ]
+    # The same range on every axis, so the spread of the PCs can be compared.
+    _picked = sorted(int(p[2:]) - 1 for p in shown_pcs.value)
+    _limit = float(np.ceil(np.abs(_values[:, _picked]).max()))
+    parallel_figure = go.Figure(
+        go.Parcoords(
+            dimensions=[
+                dict(
+                    label="group",
+                    values=_code,
+                    range=[-0.5, _n - 0.5],
+                    tickvals=list(range(_n)),
+                    ticktext=_names,
+                ),
+                *[
+                    dict(
+                        label=f"PC{p + 1}",
+                        values=_values[:, p],
+                        range=[-_limit, _limit],
+                    )
+                    for p in _picked
+                ],
+            ],
+            line=dict(color=_code, colorscale=_scale, cmin=-0.5, cmax=_n - 0.5),
+        )
+    )
+    parallel_figure.update_layout(
+        height=500,
+        margin=dict(l=190, r=40, t=80, b=30),
+        title=f"{space.value}: PC scores in SD of the real pears",
+    )
+    parallel_figure
     return
 
 

@@ -31,7 +31,12 @@ from pearlatent.runs import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-NOTEBOOKS = sorted((ROOT / "notebooks").glob("*.py"))
+NOTEBOOKS = sorted(
+    [
+        *(ROOT / "notebooks").glob("*.py"),
+        *(ROOT / "notebooks" / "archive").glob("*.py"),
+    ]
+)
 
 # May ask for Hugo's training fruit: 06 is the Step 0 comparison of the charter; 05 is the record of
 # the first look at the latents in October 2026 (Ruben, 23 December 2026: kept as it was).

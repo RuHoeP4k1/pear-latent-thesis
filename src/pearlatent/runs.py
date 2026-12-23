@@ -19,9 +19,10 @@ RAW_CT_32_RUN_DIR = "raw_ct_32/20261005T142026Z_raw_ct_32"
 DESCRIPTORS_RUN_DIR = "descriptors/20261023T155219Z_descriptors"
 # Stretch factor and real size from Hugo's 2526 originals (27 November 2026, `pearlatent.real_size`).
 REAL_SIZE_RUN_DIR = "real_size/20261127T125309Z_real_size"
-# Which rows follow the stretch or real size; AUC within size thirds (27 November 2026,
-# `pearlatent.stretch_check`, in results/; methods sections 21 and 22).
-STRETCH_CHECK_RUN_DIR = "20261127T144545Z_stretch_check"
+# Which rows follow the stretch or real size; AUC within size thirds (`pearlatent.stretch_check`,
+# in results/; methods sections 21 and 22). Rerun on the 305 fruit on 23 December 2026; the run on
+# the 315 fruit is 20261127T144545Z_stretch_check.
+STRETCH_CHECK_RUN_DIR = "20261223T103248Z_stretch_check"
 TISSUE_FEATURES_RUN_DIR = "tissue_features/20261102T151947Z_tissue_features"
 MED3D_RUN_DIR = "med3d/20261102T185107Z_med3d_resnet18"
 # logvar of the encoder for the open 2526 fruit and Hugo's 66 validation fruit (9 November
@@ -59,6 +60,17 @@ PLSDA_BINARY23_RUN_DIRS = {
     "ct_32_hr": "20261214T161145Z_plsda_binary23_ct_32_hr",
     "hugo_vae_hr_sd": "20261214T161146Z_plsda_binary23_hugo_vae_hr_sd",
     "ct_32_hr_sd": "20261214T161147Z_plsda_binary23_ct_32_hr_sd",
+}
+
+# ResNet-18 trained from scratch, 305 open fruit, one partition (repeat 1 of the outer folds), 14
+# December 2026 (`pearlatent.resnet_baseline`; `docs/methods_resnet.md`, section 11e).
+RESNET_RUN_DIRS = {
+    "second recipe, seed 369": "20261214T164832Z_resnet18_binary23_bn_aug",
+    "second recipe, seed 370": "20261214T182543Z_resnet18_binary23_bn_aug_seed370",
+    "second recipe, seed 371": "20261214T192048Z_resnet18_binary23_bn_aug_seed371",
+    "recomputed averages only": "20261214T205555Z_resnet18_binary23_bn",
+    "Hugo's defaults": "20261214T212957Z_resnet18_binary23",
+    "trained on the grades": "20261214T173224Z_resnet18_grades_bn_aug_thresholds",
 }
 
 

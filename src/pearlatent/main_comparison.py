@@ -4,7 +4,7 @@ For the main comparison of the models (Ruben, 14 December 2026): a 4 × 2 table 
 grade against called consumable or not at the row's Youden cut-off) and the AUC between neighbouring
 grades. Nothing is refitted: the scores are the saved means of the 20 out-of-fold predictions on the
 305 open fruit, at the LVs of `pearlatent.sealed_test.FINAL_ROWS`, and the cut-offs are the frozen
-ones of the protocol. The ResNet-18 row is added when its runs are on the Mac.
+ones of the protocol. The ResNet-18 scores (`resnet_scores`) come from one partition, not 20.
 """
 
 from __future__ import annotations
@@ -18,7 +18,10 @@ ROW_NAMES = {
     "tissue_features": "Tissue features",
     "ct_128_hr_sd": "CT 128³ height-radius mean + SD, EPO",
     "ct_32_hr_sd": "CT 32³ height-radius mean + SD",
+    "resnet18": "ResNet-18 (second recipe, seed 369; one partition)",
 }
+# The seed fixed before the runs (`docs/methods_resnet.md`, section 11b).
+RESNET_ROW = "second recipe, seed 369"
 
 
 def final_row_scores(cfg) -> tuple[pl.DataFrame, dict[str, float]]:
@@ -59,6 +62,55 @@ def final_row_scores(cfg) -> tuple[pl.DataFrame, dict[str, float]]:
         table = table.with_columns(pl.Series(row, score))
     cutoffs = {row: frozen_cutoff(cfg, row) for row in FINAL_ROWS}
     return table, cutoffs
+
+
+def resnet_scores(cfg, table: pl.DataFrame) -> pl.DataFrame:
+    """Out-of-fold probability of every ResNet-18 run, one column per run, in the fruit order of `table`.
+
+    Every fruit is predicted once, by the network that did not see its box. Raises when a run does
+    not hold exactly the fruit of `table`, or when its label differs.
+    """
+    from pearlatent.runs import RESNET_RUN_DIRS
+
+    out = table.select("fruit_id")
+    label = (table["defective"] >= 2).cast(pl.Int64).to_list()
+    for name, run in RESNET_RUN_DIRS.items():
+        saved = pl.read_parquet(
+            cfg.path("results_dir") / run / "oof_predictions.parquet"
+        )
+        if set(saved["fruit_id"]) != set(out["fruit_id"]):
+            raise ValueError(f"{name}: not the same fruit")
+        saved = out.select("fruit_id").join(
+            saved, on="fruit_id", validate="1:1", maintain_order="left"
+        )
+        if (saved["defective"] >= 2).cast(pl.Int64).to_list() != label:
+            raise ValueError(f"{name}: labels differ")
+        out = out.with_columns(saved["probability"].cast(pl.Float64).alias(name))
+    return out
+
+
+def compare_with_resnet(
+    score: np.ndarray, table: pl.DataFrame, resnet: pl.DataFrame
+) -> pl.DataFrame:
+    """AUC of `score` minus the AUC of each ResNet-18 run, paired box bootstrap, on `binary_23`."""
+    from pearlatent.plsda import paired_box_bootstrap_auc_difference
+
+    y = (table["defective"] >= 2).cast(pl.Int64).to_numpy()
+    rows = []
+    for name in resnet.columns[1:]:
+        d = paired_box_bootstrap_auc_difference(
+            score, resnet[name].to_numpy(), y, table["box"].to_numpy()
+        )
+        rows.append(
+            {
+                "ResNet-18 run": name,
+                "AUC ResNet-18": round(d["auc_b"], 3),
+                "difference": round(d["difference"], 3),
+                "95 % low": round(d["lower_95"], 3),
+                "95 % high": round(d["upper_95"], 3),
+            }
+        )
+    return pl.DataFrame(rows)
 
 
 def four_by_two(table: pl.DataFrame, row: str, cutoff: float) -> pl.DataFrame:

@@ -67,7 +67,7 @@ def _():
 def _():
     cfg = load_config()
     CLASSES = [0, 1, 2, 3]
-    # Script mode: uv run python notebooks/11_plsda_multiclass.py -- --target defective
+    # Script mode: uv run python notebooks/archive/11_plsda_multiclass.py -- --target defective
     #   --representation ct_32 --lv 5,1,1,5 --save yes
     args = mo.cli_args()
     return CLASSES, args, cfg

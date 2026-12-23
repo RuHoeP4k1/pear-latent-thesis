@@ -77,7 +77,8 @@ Run `20261214T161248Z_audit` (`pearlatent.audit_run`, d094a73, dirty), notebook 
 | R30 | One repeat instead of the mean of 20: 0.969 on average | `classifiers.parquet` | yes |
 | R31 | Within-box AUC of the primary row 0.976 | R03 `predictions.parquet` | yes |
 | R32 | Partial link of the score with the stretch in healthy fruit, before and after EPO: 0.20 to 0.05 (−0.14 to +0.23); with real volume 0.41 to 0.36 (+0.23 to +0.51) | R03 `scores.json` | yes |
-| R33 | Real volume alone: AUC 0.795 (0.720 to 0.864) | `fruit.parquet`; saved run on 315 fruit: 0.787 (`20261127T144545Z_stretch_check/size_auc.parquet`, 3021b45, dirty) | yes |
+| R33 | Real volume alone: AUC 0.795 (0.720 to 0.864) | `20261223T103248Z_stretch_check/size_auc.parquet`, d3106be, dirty (315 fruit: 0.787, `20261127T144545Z_stretch_check`) | yes |
+| R56 | Partial link of the **Med3D** score with the stretch in healthy fruit: −0.42 (−0.62 to −0.18) at 4 LVs. On 315 fruit at 7 LVs: −0.12 (−0.30 to +0.12). On the same 305 fruit at 7 LVs: −0.15 (−0.32 to +0.07), so the change comes from the LVs | `20261223T103248Z_stretch_check/stretch_check.parquet`, notebook 33; the 7 LV value on 305 fruit is a scratch check, not saved | yes |
 
 ## 5. Another season (2425)
 
@@ -92,8 +93,8 @@ Models of 2526 on Hugo's 61 usable validation fruit: 32 good, 29 bad (grades 30 
 
 ## 6. ResNet-18 trained from scratch
 
-`pearlatent.resnet_baseline`, commit 1bda219. **One** partition, so not directly comparable with the mean of 20 above. The
-paired comparison with PLS-DA is not done. Record: `docs/methods_resnet.md` section 11e. Output `oof_predictions.parquet`.
+`pearlatent.resnet_baseline`, commit 1bda219. **One** partition, so not directly comparable with the mean of 20 above; the
+paired comparison (R57) uses the same partition for both. Record: `docs/methods_resnet.md` section 11e. Output `oof_predictions.parquet`.
 
 | ID | Settings | AUC | Run | Checked |
 |---|---|---|---|---|
@@ -104,13 +105,18 @@ paired comparison with PLS-DA is not done. Record: `docs/methods_resnet.md` sect
 | R42 | Hugo's defaults | 0.923 (0.879 to 0.953) | `20261214T212957Z_resnet18_binary23` | yes |
 | R43 | Trained on the grades: AUC from P(≥ 2); weighted kappa 0.773; no fruit called grade 1 | 0.960 (0.944 to 0.976) | `20261214T173224Z_resnet18_grades_bn_aug_thresholds` | yes |
 
+| ID | Primary latent row minus ResNet-18, same fruit, same partition (latent AUC on it 0.971) | Output | Checked |
+|---|---|---|---|
+| R57 | Seed 369 +0.012 (−0.006 to +0.034); seed 370 +0.013 (−0.005 to +0.036); seed 371 +0.027 (+0.003 to +0.064); recomputed averages only +0.043 (+0.013 to +0.087); Hugo's defaults +0.048 (+0.021 to +0.092); trained on the grades +0.011 (−0.005 to +0.027). With the latent mean of 20: the same within 0.001 | notebook 29 section 4, not saved | yes |
+| R58 | Partial link of the ResNet-18 score with the stretch in healthy fruit: −0.05 to −0.16 over the six runs, every interval contains 0 | scratch check of 23 December, not saved | yes |
+
 ## 7. Extra model rows
 
 | ID | Result | Run | Checked |
 |---|---|---|---|
 | R44 | N-PLS with the LVs chosen on 315 fruit. Grid 0.911, with EPO 0.914; means 0.950, with EPO 0.938; mean + SD 0.969, with EPO 0.967. N-PLS minus PLS-DA between −0.008 and +0.008, every interval contains 0. **Ruben has not looked at the curves on 305 fruit** | `pearlatent.npls_run`, six runs `20261214T161450Z` to `161516Z_npls_binary23_*`, d094a73, dirty, `predictions.npy` | yes |
 | R45 | Interval PLS, **315 fruit**: heights 1, 2, 4, 5, 7, 10, 11, 3 LVs, AUC 0.966; the selection was made on the same boxes | `20261122T162303Z_ipls_selection_hugo_vae_hr_sd`, 40e97f7, `scores.json` | yes |
-| R46 | SD of the CT inside the fruit, **315 fruit**: grade 0 against browning 1, no cavity 0.82 (0.74 to 0.90); the same SD in the latent 0.50 (0.40 to 0.60). Measure found by trying | notebook 15, `20261109T171633Z_interior_spread/summary.parquet`, d451c6b | yes |
+| R46 | SD of the CT inside the fruit, **315 fruit**: grade 0 against browning 1, no cavity 0.82 (0.74 to 0.90); the same SD in the latent 0.50 (0.40 to 0.60). Measure found by trying. The 0.82 is mostly air around the seeds: without air 0.61 (`docs/methods_plsda.md` section 13, scratch check) | notebook 15, `20261109T171633Z_interior_spread/summary.parquet`, d451c6b | yes |
 
 ## 8. Counterfactual pears
 
@@ -139,5 +145,4 @@ paired comparison with PLS-DA is not done. Record: `docs/methods_resnet.md` sect
 | Result | Waits for |
 |---|---|
 | Sealed test (boxes F, J, M; Hugo's 66 test fruit) | ResNet row, then Ruben's go. No sealed prediction exists |
-| ResNet-18 against PLS-DA, paired over boxes | next step 2 in `HANDOFF.md` |
 | Generated pears: scores, precision and recall, FID | the talk with Hugo |

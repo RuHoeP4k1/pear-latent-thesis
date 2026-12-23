@@ -51,7 +51,7 @@ def _():
     **Outputs.** `results/<run_id>_plsda_<target>_<representation>/` (only when saved):
     per-fruit predictions, curves, scores and `run.json`.
 
-    In script mode: `uv run python notebooks/14_plsda_other_targets.py -- --target severity_defective
+    In script mode: `uv run python notebooks/archive/14_plsda_other_targets.py -- --target severity_defective
     --representation hugo_vae --lv 3 --save yes`.
 
     **Status.** **Record only:** kept as the record of a finished step; not part of the current results. Written 9 November 2026.
