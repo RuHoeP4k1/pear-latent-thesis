@@ -46,3 +46,11 @@ def test_the_sealed_test_stops_before_reading_sealed_fruit_without_the_network(
     monkeypatch.setattr(sealed_test, "sealed_fruit_with_labels", forbidden)
     with pytest.raises(SystemExit, match="found 0"):
         sealed_test.real_test(_Config(tmp_path))
+
+
+def test_med3d_with_epo_is_a_check_beside_the_approved_row():
+    from pearlatent.sealed_test import CHECK_ROWS, FINAL_ROWS
+
+    lv, scaled, epo = FINAL_ROWS["med3d"]
+    assert not epo
+    assert CHECK_ROWS == {"med3d_epo": (lv, scaled, True)}

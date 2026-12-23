@@ -88,3 +88,16 @@ Approved by Ruben on 18 December 2026, with these choices:
   the test.
 - **Part B:** looked at, no criterion; the 2425 cut-off is already known not to transfer
   (`docs/methods_plsda.md`, section 24). Per storage group only if Hugo says which fruit were stored.
+
+## 7. Addition before the test (Ruben, 23 December 2026)
+
+No sealed score existed when this was added. Sections 1 to 6 are unchanged.
+
+**One extra row, as a check: Med3D with EPO on the stretch** (4 LVs, scaled, as the Med3D row; cut-off frozen
+from `20261223T105101Z_plsda_binary23_med3d_epo_stretch`). The Med3D row without EPO stays the comparison.
+
+- **Why a check:** at 4 LVs the Med3D score of healthy pears follows the stretch (−0.42, −0.62 to −0.18). With EPO: −0.10
+  (−0.26 to +0.11). On the open boxes the AUC is 0.968 without and 0.960 with EPO (`docs/results.md`, R56 and R59).
+- **Why not the main row:** Med3D is the outside reference and stays as approved. EPO lowers its AUC, so correcting it
+  this late could look like weakening the competitor.
+- **Reported:** both rows, whatever they give.

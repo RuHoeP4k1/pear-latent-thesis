@@ -15,6 +15,7 @@ import polars as pl
 ROW_NAMES = {
     "hugo_vae_hr_sd": "Latent height-radius mean + SD, EPO (primary)",
     "med3d": "Med3D",
+    "med3d_epo": "Med3D with EPO (check)",
     "tissue_features": "Tissue features",
     "ct_128_hr_sd": "CT 128³ height-radius mean + SD, EPO",
     "ct_32_hr_sd": "CT 32³ height-radius mean + SD",

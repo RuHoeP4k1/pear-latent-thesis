@@ -47,6 +47,10 @@ EPO_STRETCH_RUN_DIRS = {
     "hugo_vae_hr_sd": "20261214T161247Z_plsda_binary23_hugo_vae_hr_sd_epo_stretch",
 }
 
+# Med3D with the same EPO, 4 LVs: a check beside the Med3D row, not a replacement (Ruben, 23 December
+# 2026; `docs/sealed_test_protocol.md`, section 7).
+MED3D_EPO_RUN_DIR = "20261223T105101Z_plsda_binary23_med3d_epo_stretch"
+
 # The PLS-DA runs on binary_23 in use, without EPO (folders under `results_dir`), on the 305 open
 # fruit after the second cut check, LVs confirmed by Ruben, Med3D 7 to 4 (14 December 2026,
 # `pearlatent.final_rows_run`; `docs/methods_plsda.md`, section 25). The runs on the 315 fruit of

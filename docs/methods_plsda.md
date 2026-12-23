@@ -1067,7 +1067,8 @@ between batches. Figures `26_scores_2526.png` and `26_transfer_2425.png`.
 
 *Added 23 December 2026:* the stretch check was rerun on these rows (`STRETCH_CHECK_RUN_DIR`, notebook 33). At
 4 LVs Med3D follows the stretch (partial −0.42, −0.62 to −0.18), so the reason in section 23 for giving EPO to the
-latent rows only no longer holds for Med3D. Nothing is changed yet; see `docs/decisions.md`, open conflicts.
+latent rows only no longer holds for Med3D. Med3D stays without EPO; the version with EPO goes beside it as a check
+(`docs/sealed_test_protocol.md`, section 7).
 
 **Why.** Two changes on the same day; these numbers replace those of sections 7 to 24 for the final
 rows, and the old sections stay as the record of 315 fruit:

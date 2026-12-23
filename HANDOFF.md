@@ -13,7 +13,7 @@ unverified assumptions are in `docs/log.md`. Private details: `private/` (not in
   coordinates now: look at it again.
 - Ten finished notebooks in `notebooks/archive/`. New: 33 (stretch and size, 305 fruit), 29 has the ResNet-18
   and the paired comparison (R57). Med3D follows the stretch at 4 LVs (R56); with EPO the AUC is 0.960
-  (R59). The sealed test protocol is unchanged.
+  (R59). The sealed test has it as an extra check row (protocol section 7).
 - Tests of the box splits, the 528 and the sealed fruit: `tests/test_thesis_validity.py`. Reviewers in
   `.claude/agents/`, run only when Ruben asks.
 

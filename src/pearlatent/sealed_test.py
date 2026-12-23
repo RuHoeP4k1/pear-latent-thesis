@@ -59,6 +59,11 @@ FINAL_ROWS = {
     "ct_32_hr_sd": (3, False, False),
 }
 PRIMARY = "hugo_vae_hr_sd"
+# Protocol section 7: a check beside the Med3D row, same LVs and scaling, with EPO. Kept out of
+# FINAL_ROWS so that the main comparison (notebook 29) stays the approved rows.
+CHECK_ROWS = {"med3d_epo": (4, True, True)}
+TESTED_ROWS = {**FINAL_ROWS, **CHECK_ROWS}
+FEATURES_OF = {"med3d_epo": "med3d"}  # rows that use the features of another row
 AUC_THRESHOLD = (
     0.92  # protocol section 3: at or above, consistent with cross-validation
 )
@@ -81,7 +86,7 @@ def saved_out_of_fold(cfg, row: str) -> tuple[np.ndarray, list[str]]:
     """
     from pearlatent.runs import AUDIT_RUN_DIR
 
-    if row in ("med3d", "tissue_features"):
+    if row in ("med3d", "med3d_epo", "tissue_features"):
         # Not in the audit rows: the caller re-runs that fold of the cross-validation instead.
         raise KeyError(row)
     results = cfg.path("results_dir")
@@ -97,10 +102,16 @@ def saved_out_of_fold(cfg, row: str) -> tuple[np.ndarray, list[str]]:
 def frozen_cutoff(cfg, row: str) -> float:
     """Youden cut-off of the row, from the mean of its 20 out-of-fold predictions (protocol section 2)."""
     from pearlatent.plsda import youden_cutoff
-    from pearlatent.runs import EPO_STRETCH_RUN_DIRS, PLSDA_BINARY23_RUN_DIRS
+    from pearlatent.runs import (
+        EPO_STRETCH_RUN_DIRS,
+        MED3D_EPO_RUN_DIR,
+        PLSDA_BINARY23_RUN_DIRS,
+    )
 
     results = cfg.path("results_dir")
-    if row == PRIMARY:
+    if row == "med3d_epo":
+        run = results / MED3D_EPO_RUN_DIR
+    elif row == PRIMARY:
         run = results / EPO_STRETCH_RUN_DIRS[row]
     elif row in PLSDA_BINARY23_RUN_DIRS:
         run = results / PLSDA_BINARY23_RUN_DIRS[row]
@@ -108,9 +119,9 @@ def frozen_cutoff(cfg, row: str) -> float:
         run = None
     if run is not None:
         scores = json.loads((run / "scores.json").read_text())
-        if scores["n_lv"] != FINAL_ROWS[row][0]:
+        if scores["n_lv"] != TESTED_ROWS[row][0]:
             raise ValueError(
-                f"{row}: saved run has {scores['n_lv']} LVs, protocol says {FINAL_ROWS[row][0]}"
+                f"{row}: saved run has {scores['n_lv']} LVs, protocol says {TESTED_ROWS[row][0]}"
             )
         return float(scores["youden"]["cutoff"])
     # CT 128³ with EPO has no run of its own: from the audit rows, with the audit's labels.
@@ -244,8 +255,10 @@ def rehearsal(cfg) -> pl.DataFrame:
     )
 
     rows, scores = [], {}
-    for row, (n_lv, scale, epo) in FINAL_ROWS.items():
-        x = load_features(cfg, row, fruit["fruit_id"].to_list()).astype(float)
+    for row, (n_lv, scale, epo) in TESTED_ROWS.items():
+        x = load_features(
+            cfg, FEATURES_OF.get(row, row), fruit["fruit_id"].to_list()
+        ).astype(float)
         epo_train = (
             (
                 (train["defective"] == 0).to_numpy(),
@@ -392,9 +405,12 @@ def real_test(cfg) -> tuple[pl.DataFrame, pl.DataFrame]:
         "binary_23",
         "cause",
     )
-    for row, (n_lv, scale, epo) in FINAL_ROWS.items():
-        x_train = load_features(cfg, row, train["fruit_id"].to_list()).astype(float)
-        x_test = sealed_test_features(cfg, row, sealed["fruit_id"].to_list())
+    for row, (n_lv, scale, epo) in TESTED_ROWS.items():
+        features = FEATURES_OF.get(row, row)
+        x_train = load_features(cfg, features, train["fruit_id"].to_list()).astype(
+            float
+        )
+        x_test = sealed_test_features(cfg, features, sealed["fruit_id"].to_list())
         score = fit_and_score(
             x_train,
             train["binary_23"].to_numpy(),
@@ -413,7 +429,7 @@ def real_test(cfg) -> tuple[pl.DataFrame, pl.DataFrame]:
     scores = scores.with_columns(
         pl.Series(ROW, predict(cfg, resnet_run / "best.pth", volumes))
     )
-    cutoffs = {row: frozen_cutoff(cfg, row) for row in FINAL_ROWS}
+    cutoffs = {row: frozen_cutoff(cfg, row) for row in TESTED_ROWS}
     cutoffs[ROW] = resnet_cutoff(cfg)
 
     parts = {
@@ -471,7 +487,7 @@ def check_against_saved(
         # Med3D and tissue features: run that one fold of the cross-validation again here.
         from pearlatent.plsda import cross_validated_predictions
 
-        n_lv, scale, _ = FINAL_ROWS[row]
+        n_lv, scale, epo = TESTED_ROWS[row]
         folds = pl.read_csv(
             cfg.path("derived_dir") / "outer_folds_20" / "outer_folds.csv"
         )
@@ -483,6 +499,7 @@ def check_against_saved(
             one_repeat,
             scale=scale,
             max_components=n_lv,
+            epo_stretch=epo_inputs(fruit) if epo else None,
         )[0, is_test, n_lv - 1]
     difference = float(np.abs(score - reference).max())
     if difference > 1e-6:
@@ -518,7 +535,7 @@ def main(argv: list[str] | None = None) -> None:
             out_dir,
             {
                 "what": "the sealed test (docs/sealed_test_protocol.md), one run",
-                "rows": {k: list(v) for k, v in FINAL_ROWS.items()},
+                "rows": {k: list(v) for k, v in TESTED_ROWS.items()},
                 "resnet18": final_run(cfg).name,
                 "sealed_features": SEALED_FEATURES_RUN,
                 "auc_threshold": AUC_THRESHOLD,
@@ -550,7 +567,7 @@ def main(argv: list[str] | None = None) -> None:
         {
             "what": "rehearsal of the sealed test on open boxes (protocol section 4, step 2)",
             "test_boxes": f"fold {REHEARSAL_FOLD} of repeat {REHEARSAL_REPEAT}",
-            "rows": {k: list(v) for k, v in FINAL_ROWS.items()},
+            "rows": {k: list(v) for k, v in TESTED_ROWS.items()},
             "resnet18": f"{CV_RUN}, network of fold {REHEARSAL_FOLD}",
             "auc_threshold": AUC_THRESHOLD,
             "bootstrap": {
